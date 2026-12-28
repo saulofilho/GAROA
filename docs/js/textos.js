@@ -128,6 +128,22 @@ Você já aceitou 1.|You have accepted 1 so far.
 Com 5, a cidade vira mais do mesmo.|At 5, the city becomes more of the same.
 Aceitar agrada agora.|Accepting pleases people now.
 Recusar custa apoio.|Refusing costs support.
+casa alagada|flooded home
+casas alagadas|flooded homes
+família fora|family gone
+famílias fora|families gone
+No começo: 2h48|At the start: 2h48
+mais quente: Encosta|hottest: Hillside
+Mão|Hand
+Arraste para andar pela cidade.|Drag to move around the city.
+Cidade|City
+Bônus|Bonus
+Menu|Menu
+Fechar|Close
+Números|Numbers
+Modo claro|Light mode
+Modo escuro|Dark mode
+Obras|Works
 casa debaixo d’água|home under water
 casas debaixo d’água|homes under water
 casa alagada na última chuva|home flooded in the last rain

@@ -14,6 +14,10 @@ The city is invented, inspired by São Paulo, and built entirely from Portuguese
 
 ## How to play
 
+![The game screen: the map fills everything, with the works on the left, the four numbers on top and the City window open](img/tela.jpg)
+
+The map fills the whole screen. **City**, **Animals**, **Bonus** and **Menu**, at the top right, open windows you can drag. The screen is dark; light mode is in the Menu.
+
 A game lasts 20 years. In the dry season you have works to spend. Then you make it rain and just watch: water runs down the terrain, backs up in the pipe, takes the street, and people climb onto their roofs.
 
 ![Rain: the brown flood runs along the avenue, on top of the buried stream](img/chuva.webp)
@@ -38,7 +42,7 @@ Along the way there is an election every 4 years, eight proposals from people wh
 
 ## Bonuses
 
-One disaster a year, if you want it: alien invasion, hurricane, earthquake, hailstorm, rat infestation and cockroach attack. Nobody loses their home. They cost support and show up in the final tally.
+Under the **Bonus** button, at the top right. One disaster a year, if you want it: alien invasion, hurricane, earthquake, hailstorm, rat infestation and cockroach attack. Nobody loses their home. They cost support and show up in the final tally.
 
 ![A purple flying saucer takes an empty building with a beam of light](img/alien.webp)
 
@@ -53,6 +57,8 @@ One disaster a year, if you want it: alien invasion, hurricane, earthquake, hail
 | F | full screen |
 | hold space, A, T, Q | ground, rent, traffic, heat |
 | scroll, arrows, right button | moves around the map |
+| H | the hand, to drag the map; on a phone, use two fingers |
+| Esc | closes the window |
 
 The tutorial has eight steps and takes place in the real city. The game is in Portuguese and English. Your game is saved in your browser only.
 

@@ -288,7 +288,8 @@ parecer sem custo, elas precisam deixar marca maior. Nenhum robô trouxe a lontr
 - **Tutorial:** oito passos na região do Elevado, na cidade de verdade. Aparece na primeira visita e pode ser pulado.
 - **Inglês:** o jogo é escrito em português e `textos.js` troca cada frase na tela. Abre no idioma do navegador; `?lang=en` força.
 - **Antes e depois:** no balanço, uma régua compara o ano 1 com agora e salva um PNG. GIF ficou de fora.
-- **Tela cheia:** botão ou tecla F.
+- **Tela:** o mapa ocupa a janela inteira, como no SimCity. Obras à esquerda, números em cima, mapinha e chuva à direita; Cidade,
+  Bichos, Bônus e Menu abrem janelas que se arrastam. Modo escuro de saída, claro no Menu. O navegador entra em tela cheia com F.
 
 **Bônus.** Um desastre por ano, só se o jogador quiser. Ninguém perde a casa, custa 6 de apoio e o balanço conta.
 

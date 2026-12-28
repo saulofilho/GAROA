@@ -16,7 +16,7 @@ for (const p of PROPOSTAS) { [p.quem, p.titulo, p.texto, p.depois].forEach(ve); 
 for (const b of BICHOS) { ve(b.nome); ve(` 3${b.un || ''} de ${b.meta}${b.un || ''} ${b.quer}.`); }
 for (const b of BONUS) { const w = novaCidade(); ve(b.nome); ve(obra(w, b.id, 4600).texto); ve(obra(w, b.id, 4600).texto); } { const w = novaCidade(); w.entulho[50] = 3; ve(obra(w, 'rato', 60).texto); }
 for (const p of PASSOS) { ve(p.titulo); ve(p.texto); if (p.sim) ve(p.sim); }
-const h = readFileSync(new URL('../docs/index.html', import.meta.url), 'utf8').replace(/<(style|script|head)[^]*?<\/\1>/g, ''); for (const m of h.slice(h.indexOf('<main>')).matchAll(/>([^<>]+)</g)) ve(m[1]); for (const m of h.matchAll(/(?:title|aria-label)="([^"]+)"/g)) ve(m[1]);
+const h = readFileSync(new URL('../docs/index.html', import.meta.url), 'utf8').replace(/<(style|script|head)[^]*?<\/\1>/g, ''); for (const m of h.slice(h.indexOf('<header')).matchAll(/>([^<>]+)</g)) ve(m[1]); for (const m of h.matchAll(/(?:title|aria-label)="([^"]+)"/g)) ve(m[1]);
 // as frases fixas do jogo: aspas simples que comecam com maiuscula ou parecem frase
 const j = readFileSync(new URL('../docs/js/jogo.js', import.meta.url), 'utf8'); for (const m of j.matchAll(/'([^'\n]{3,})'/g)) { const s = m[1].trim(); if (/^[A-ZÁÉÍÓÚÂÊÔ][^=<>{}();]*[a-zà-ú.?!]$/.test(s) && !/^(BUTTON|Arrow|Enter|Escape|English|Português)/.test(s) && /[a-zà-ú]{3}/.test(s) && !/^Pode(m)?$/.test(s)) ve(s); }
 console.log(faltam.size ? `ERRO  ${faltam.size} frases sem ingles:\n` + [...faltam].join('\n') : `ok    ${n} textos, todos com ingles`); process.exit(faltam.size ? 1 : 0);

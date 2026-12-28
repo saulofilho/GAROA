@@ -12,6 +12,10 @@ A cidade é inventada, inspirada em São Paulo, e toda feita em pedra portuguesa
 
 ## Como se joga
 
+![A tela do jogo: o mapa ocupa tudo, com as obras à esquerda, os quatro números em cima e a janela Cidade aberta](img/tela.jpg)
+
+O mapa ocupa a tela inteira. **Cidade**, **Bichos**, **Bônus** e **Menu**, no alto à direita, abrem janelas que você pode arrastar. A tela é escura; o modo claro está no Menu.
+
 Uma partida tem 20 anos. Na seca você tem obras para gastar. Depois você faz chover e só olha: a água desce pelo relevo, entope no cano, invade a rua, e os moradores sobem no telhado.
 
 ![Chuva: a enchente marrom corre pela avenida, em cima do córrego enterrado](img/chuva.webp)
@@ -36,7 +40,7 @@ No caminho há eleição a cada 4 anos, oito propostas de quem quer uma pista no
 
 ## Bônus
 
-Um desastre por ano, se você quiser: invasão alienígena, furacão, terremoto, chuva de granizo, infestação de ratos e ataque de baratas. Ninguém perde a casa neles. Custam apoio e ficam anotados no balanço final.
+No botão **Bônus**, no alto à direita. Um desastre por ano, se você quiser: invasão alienígena, furacão, terremoto, chuva de granizo, infestação de ratos e ataque de baratas. Ninguém perde a casa neles. Custam apoio e ficam anotados no balanço final.
 
 ![Um disco voador roxo leva um prédio vazio com um facho de luz](img/alien.webp)
 
@@ -51,6 +55,8 @@ Um desastre por ano, se você quiser: invasão alienígena, furacão, terremoto,
 | F | tela cheia |
 | segurar espaço, A, T, Q | o chão, aluguel, trânsito, calor |
 | rolagem, setas, botão direito | anda pelo mapa |
+| H | a mão, para arrastar o mapa; no celular, use dois dedos |
+| Esc | fecha a janela |
 
 O tutorial tem oito passos e acontece na cidade de verdade. O jogo está em português e inglês. A partida fica salva só no seu navegador.
 

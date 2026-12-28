@@ -1,4 +1,4 @@
-// O chao de pedra portuguesa. A cidade tem 480 x 480 pedras; a janela mostra 160 x 160, mais a moldura.
+// O chao de pedra portuguesa. A cidade tem 480 x 480 pedras; a janela mostra o que couber na tela.
 import { L, id, hash, regiao, ENCOSTA, ANTIGO, CORREGOS } from '../sim/mapa.js';
 import { sobElevado, ELEV_X, ELEV_Y, NO_CORREGO } from '../sim/terreno.js';
 import { sombra } from '../sim/calor.js';
@@ -8,19 +8,19 @@ export const K = {}; for (const [k, v] of Object.entries({ preto: '#232326', gra
 const lerp = (a, b, t) => a + (b - a) * t;
 export function noise(x, y, s = 0) { const i = Math.floor(x), j = Math.floor(y), f = t => t * t * (3 - 2 * t), u = f(x - i), v = f(y - j); return lerp(lerp(hash(i, j, s), hash(i + 1, j, s), u), lerp(hash(i, j + 1, s), hash(i + 1, j + 1, s), u), v); }
 
-export function tesselar() {
-  const n = S * S, junta = new Uint8Array(T * T), dono = new Int32Array(T * T), px = new Float32Array(n), py = new Float32Array(n);
-  for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { px[j * S + i] = (i + .5 + (hash(i, j, 1) - .5) * .42) * E; py[j * S + i] = (j + .5 + (hash(i, j, 2) - .5) * .42) * E; }
-  for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) {
+export function tesselar(W = S, H = S) {
+  const n = W * H, TW = W * E, TH = H * E, junta = new Uint8Array(TW * TH), dono = new Int32Array(TW * TH), px = new Float32Array(n), py = new Float32Array(n);
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { px[j * W + i] = (i + .5 + (hash(i, j, 1) - .5) * .42) * E; py[j * W + i] = (j + .5 + (hash(i, j, 2) - .5) * .42) * E; }
+  for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) {
     const ci = x / E | 0, cj = y / E | 0; let a = 1e9, b = 1e9, q = 0;
-    for (let j = Math.max(0, cj - 1); j <= Math.min(S - 1, cj + 1); j++) for (let i = Math.max(0, ci - 1); i <= Math.min(S - 1, ci + 1); i++) {
-      const k = j * S + i, dx = Math.abs(x + .5 - px[k]), dy = Math.abs(y + .5 - py[k]), d = Math.max(dx, dy) * .7 + (dx + dy) * .3;
+    for (let j = Math.max(0, cj - 1); j <= Math.min(H - 1, cj + 1); j++) for (let i = Math.max(0, ci - 1); i <= Math.min(W - 1, ci + 1); i++) {
+      const k = j * W + i, dx = Math.abs(x + .5 - px[k]), dy = Math.abs(y + .5 - py[k]), d = Math.max(dx, dy) * .7 + (dx + dy) * .3;
       if (d < a) { b = a; a = d; q = k; } else if (d < b) b = d;
     }
-    dono[y * T + x] = q; const r = b - a; junta[y * T + x] = r < .75 ? 0 : r < 1.7 ? 1 : (y + .5 < py[q] && x + .5 < px[q] && r < 3) ? 3 : 2;
+    dono[y * TW + x] = q; const r = b - a; junta[y * TW + x] = r < .75 ? 0 : r < 1.7 ? 1 : (y + .5 < py[q] && x + .5 < px[q] && r < 3) ? 3 : 2;
   }
   const ini = new Int32Array(n + 1); for (const q of dono) ini[q + 1]++; for (let i = 0; i < n; i++) ini[i + 1] += ini[i];
-  const at = ini.slice(), lista = new Int32Array(T * T); dono.forEach((q, i) => { lista[at[q]++] = i; });
+  const at = ini.slice(), lista = new Int32Array(TW * TH); dono.forEach((q, i) => { lista[at[q]++] = i; });
   return { junta, ini, lista };
 }
 // linhas de agua alisadas, e a distancia de cada pedra ate a mais proxima
