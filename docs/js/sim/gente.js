@@ -5,6 +5,7 @@ import { calor } from './calor.js';
 import { sorteia, responde } from './propostas.js';
 import { vePorPerto } from './bichos.js';
 import { PARTIDOS, base, campanha, cobra, pesquisa, retrato } from './eleicao.js';
+import { roda, revisa } from './trens.js';
 import { BONUS, solta, nojo } from './bonus.js';
 import { L, H, TUDO, novaTerra, hash, aplica, envelhece, regiao, trilhoPronto, ELEV_X, ELEV_Y } from './terreno.js';
 export const REGRA = { jardim: 4, rio: 5, teto: 75, alaga: 22, sobe: 14, desce: 9, folga: 50, volta: 40, longe: 10, luz: 8, trilho: 8, sombra: .8, torre: 45 };
@@ -73,6 +74,7 @@ export const desfecho = (casas, v, dia, grau) => casas > SECO ? null : v.g.fora 
 export function obra(v, verbo, c) {
   if (verbo === 'aceitar' || verbo === 'recusar') return responde(v, verbo === 'aceitar', PARTIDOS[v.partido].recusa);
   if (verbo === 'partido' || verbo === 'comicio' || verbo === 'promessa') return campanha(v, verbo, c, emCampanha(v));
+  if (verbo === 'revisao') return revisa(v, c);
   if (BONUS.some(b => b.id === verbo)) return solta(v, verbo, c);
   const n = v.dono[c], a = aplica(v, verbo, c); if (a.ok && verbo === 'reformar') reforma(v, n); return a;
 }
@@ -89,6 +91,7 @@ export function fechaAno(v, h) {
   const r = viraAno(v, h.al); r.verba = verbaDoAno(r, v, h.dia); r.antes = v.apoio;
   v.apoio = Math.max(0, Math.min(100, v.apoio + (humor(v, h, r.foi) - v.apoio) * .3));
   if (v.ano % MANDATO === 0) r.promessa = cobra(v, h);
+  r.falhas = roda(v);
   if (emCampanha(v)) { r.urna = pesquisa(v, h, ANTES, MINIMO); r.eleicao = r.urna.total >= 50; if (!r.eleicao) v.cassado = true; }
   v.comicios = []; v.ult = base(v, h);
   envelhece(v); v.bichos = vePorPerto(v).filter(b => b.veio).length; sorteia(v); return r;

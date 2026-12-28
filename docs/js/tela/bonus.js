@@ -3,7 +3,7 @@ import { K, P, N, NH } from './pedra.js';
 import { reduz } from './personagens.js';
 import { L, H, hash } from '../sim/terreno.js';
 import { caminho, RAIO } from '../sim/bonus.js';
-export const DURA = { alien: 9, furacao: 8, terremoto: 5, granizo: 6, rato: 6, barata: 6 };
+export const DURA = { alien: 9, furacao: 8, terremoto: 5, granizo: 6, rato: 6, barata: 6, faisca: 6 };
 const px = c => [(c % L + .5) * P, ((c / L | 0) + .5) * P], ROXO = [150, 96, 190], RATO = [62, 57, 60], CAUDA = [196, 150, 146], BARATA = [158, 74, 34], GELO = [214, 234, 240];
 // em que segundo a pedra (i, j) troca para a cidade nova
 export function quando(b, i, j) {
@@ -34,6 +34,7 @@ export function desenha(b, t, poe) {
     const [a0, b0] = px(b.ninho); for (let q = 0; q < 190; q++) { const u = t - hash(q, 1) * 2.2; if (u < 0) continue; const a = hash(q, 2) * 6.283 + Math.sin(u * 3 + q) * .35, r = Math.min(75, u * (12 + hash(q, 3) * 12)), X = a0 + Math.cos(a) * r | 0, Y = b0 + Math.sin(a) * r | 0, s = Math.cos(a) > 0 ? 1 : -1; poe(X, Y, RATO); poe(X + s, Y, RATO); poe(X + 2 * s, Y, K.preto); poe(X, Y - 1, RATO); poe(X - s, Y, CAUDA); if ((t * 8 + q | 0) % 2) poe(X - 2 * s, Y, CAUDA); }
     for (let q = 0; q < 26; q++) { const u = t - .3 - hash(q, 71) * 1.8; if (u < 0) continue; const a = hash(q, 72) * 6.283 + Math.sin(u * 2 + q) * .3, r = Math.min(82, 6 + u * (14 + hash(q, 73) * 10)); forma(BICHO.rato[(t * 7 + q | 0) % 2], a0 + Math.cos(a) * r | 0, b0 + Math.sin(a) * r | 0, Math.cos(a), poe); }
     chefe('rato', 48, a0 | 0, b0 + 8 + (Math.sin(t * 6) > 0 ? 0 : 1) | 0, 1, poe);
+  } else if (b.id === 'faisca') { if (b.onde.length) { const [a, e] = px(b.onde[0]); chefe('faisca', 48, a - 34 | 0, e - 12 + (Math.sin(t * 8) > 0 ? 0 : 1) | 0, 1, poe); }
   } else if (b.onde.length) { for (let q = 0; q < 3000; q++) { const u = t - hash(q, 1) * 2.6; if (u < 0) continue; const [a0, b0] = px(b.onde[hash(q, 2) * b.onde.length | 0]), v = 5 + hash(q, 3) * 10, a = hash(q, 4) * 6.283 + Math.sin((u * 2 | 0) * 9 + q) * .8, r = u * v; const X = a0 + Math.cos(a) * r | 0, Y = b0 + Math.sin(a) * r | 0; poe(X, Y, BARATA); poe(X + 1, Y, BARATA); poe(X + (q & 1 ? 2 : -1), Y - (q >> 1 & 1), K.preto); }
     for (let q = 0; q < 90; q++) { const u = t - hash(q, 81) * 2.4; if (u < 0) continue; const [a0, b0] = px(b.onde[hash(q, 82) * b.onde.length | 0]), a = hash(q, 83) * 6.283 + Math.sin((u * 2 | 0) * 5 + q) * .7, r = u * (6 + hash(q, 84) * 9); forma(BICHO.barata[(t * 11 + q | 0) % 2], a0 + Math.cos(a) * r | 0, b0 + Math.sin(a) * r | 0, Math.cos(a), poe); }
     let m = 1e9, p = [x, y]; for (const c of b.onde) { const [a, e] = px(c), d = Math.hypot(a - x, e - y); if (d < m) { m = d; p = [a, e]; } } chefe('barata', 48, p[0] | 0, p[1] + 8 + (Math.sin(t * 6) > 0 ? 0 : 1) | 0, 1, poe); }

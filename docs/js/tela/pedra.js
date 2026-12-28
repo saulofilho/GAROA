@@ -2,6 +2,7 @@
 import { L, H, id, hash, regiao, naPista, ENCOSTA, ANTIGO, CORREGOS } from '../sim/mapa.js';
 import { sobElevado, ELEV_X, ELEV_Y, NO_CORREGO } from '../sim/terreno.js';
 import { sombra } from '../sim/calor.js';
+import { LINHAS } from '../sim/trens.js';
 export const P = 5, MOLD = 5, E = 7, N = L * P, NH = H * P; // N x NH pedras na cidade
 export const SW = 210, SH = 160; // a moldura da cidade de longe, em pedras
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
@@ -50,6 +51,9 @@ export function le(c, k) {
 }
 const base = new Uint8Array(N * NH * 3), alto = new Float32Array(N * NH);
 export const teto = new Uint8Array(N * NH), ponte = new Uint8Array(N * NH), cor = new Uint8Array(N * NH * 3); // telhado, ponte e a cor final de cada pedra
+// as vias elevadas do trem e do metro, e as bocas das estacoes de tunel
+export const VIA = new Uint8Array(L * H), TUNEL = new Uint8Array(L * H); const PLATA = new Uint8Array(L * H), BOCA = new Uint8Array(L * H);
+LINHAS.forEach((l, n) => { l.via.forEach((c, k) => { VIA[c] = n + 1; if (l.estacoes.some(e => Math.abs(e - k) < 2)) PLATA[c] = 1; }); for (const c of l.tunel) TUNEL[c] = 1; for (const c of l.bocas || []) BOCA[c] = 1; });
 const TOM = [[K.telha, K.telha2], [K.barro2, K.barro], [K.prata, K.cinza]];
 
 function pedra(v, i, j, limpo) {
@@ -57,7 +61,10 @@ function pedra(v, i, j, limpo) {
   teto[k] = ponte[k] = 0; alto[k] = 0; let q;
   const rua = (x, y) => x >= 0 && y >= 0 && x < L && y < H && (v.chao[id(x, y)] === 'rua' || v.chao[id(x, y)] === 'avenida');
   const tr = v.tri[c] && ch !== 'jardim' ? v.trilho[v.tri[c] - 1] : null;
-  if (sobElevado(v, c)) { // o Elevado, visto de cima
+  const tl = VIA[c];
+  if (tl) { const l = LINHAS[tl - 1], u = l.hor ? b : a, w = l.hor ? i : j, z = tl === 1 ? K.verm : K.azul; teto[k] = 1; alto[k] = PLATA[c] ? 5 : 3; q = PLATA[c] ? (u === 0 || u === 4 ? z : u === 2 ? (w % 5 === 2 ? z : K.prata) : K.branco) : u === 0 || u === 4 ? K.preto : u === 2 ? (w % 2 ? K.barro : K.preto) : K.prata; }
+  else if (BOCA[c]) { teto[k] = 1; alto[k] = 1; q = a === 0 || b === 0 || a === 4 || b === 4 ? K.azul : a === 2 && b === 2 ? K.azul : K.branco; }
+  else if (sobElevado(v, c)) { // o Elevado, visto de cima
     const s = (y - ELEV_Y) >> 3, w = j - ELEV_Y * P, inteiro = v.elev.every(Boolean), ponta = (w % 40 === 0 && s && !v.elev[s - 1]) || (w % 40 === 39 && s < 3 && !v.elev[s + 1]);
     teto[k] = 1; alto[k] = 6; q = ponta ? K.telha : a === 0 || a === 4 ? K.branco : inteiro ? (a === 2 && j % 6 < 3 ? K.prata : K.preto) : h < .05 ? K.amar : h < .09 ? K.verm : h < .5 ? K.cinza : K.prata;
   } else if (tr) { const u = tr.h ? b : a, w = tr.h ? i : j; ponte[k] = 1; q = tr.falta > 0 ? ((i + j) % 6 < 3 ? K.amar : K.preto) : u === 1 || u === 3 ? K.branco : u === 2 ? (w % 2 ? K.barroE : K.verdeE) : h < .5 ? K.verde : K.verdeE; }
@@ -96,9 +103,9 @@ function pedra(v, i, j, limpo) {
     const beira = (a === 0 && rua(x - 1, y)) || (a === 4 && rua(x + 1, y)) || (b === 0 && rua(x, y - 1)) || (b === 4 && rua(x, y + 1));
     if (beira) q = (i + j) % 4 < 2 ? K.branco : K.preto; else if (ch === 'patio') q = a === 2 && b !== 2 ? K.prata : h < .2 ? K.grafite : K.grafite2; else q = h < .16 ? K.cinza : K.prata;
   }
-  const e = v.entulho[c]; if (e && hash(i, j, 51) < Math.min(.9, .25 + e / 9)) { q = [K.branco, K.prata, K.telha, K.preto, K.cinza][Math.floor(hash(i, j, 52) * 5)]; alto[k] = 1; }
+  const e = v.entulho[c]; if (e && !tl && hash(i, j, 51) < Math.min(.9, .25 + e / 9)) { q = [K.branco, K.prata, K.telha, K.preto, K.cinza][Math.floor(hash(i, j, 52) * 5)]; alto[k] = 1; }
   // a copa: de uma pedra so, na muda, ate cinco pedras de largura
-  if (v.arv[c] && d < 0) {
+  if (v.arv[c] && d < 0 && !tl && !BOCA[c]) {
     const s = sombra(v.arv[c]), viva = v.via[c] && ch !== 'jardim', ox = viva && !hor ? 0 : viva ? 2 : 2, oy = viva && hor ? 0 : 2, r = Math.hypot(a - ox, b - oy), R = viva ? .6 + 1.7 * s : .6 + 2 * s;
     if (r < R) { const flor = hash(c, 8), f = r / R; if (R > 1.2) alto[k] = 1 + 3 * s; q = R < 1.2 ? K.verdeC : flor < .1 ? (f < .45 ? K.branco : K.rosa) : flor < .18 ? (f < .45 ? K.barro2 : K.amar) : f < .35 ? K.verdeC : f < .72 ? K.verde : K.verdeE; }
   }

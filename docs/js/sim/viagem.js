@@ -1,6 +1,7 @@
 // Ida ao trabalho, no Centro. Cada familia escolhe carro ou transporte pelo tempo, e o tempo depende de quanta
 // gente escolheu o mesmo caminho. Mais duas correntes so atravessam a cidade. Minutos de jogo, nao medidos na rua.
 import { L, H, TUDO, id, regiao, REGIOES, ELEV_X, ELEV_Y, trilhoPronto } from './terreno.js';
+import { atraso } from './trens.js';
 export const V = { rua: .3, avenida: .2, elevado: .08, onibus: .3, trilho: .13, pe: .8, capRua: 110, capAv: 300, capElev: 900, oesteLeste: 900, sulNorte: 900, longe: 42, carro: 7, limite: 179 };
 export const E0 = TUDO, T0 = E0 + 32, NOS = T0 + TUDO; // rua, em cima do Elevado, em cima do trilho
 export const elevadoInteiro = v => v.elev.every(Boolean);
@@ -69,6 +70,6 @@ export function transito(v) {
     for (let c = 0; c < n; c++) fluxo[c] += (novo[c] - fluxo[c]) / k;
   }
   const carga = new Float32Array(n); for (let c = 0; c < n; c++) carga[c] = cap[c] ? fluxo[c] / cap[c] : 0;
-  return { dia: gente ? Math.round(2 * (V.longe + soma / gente)) : 0, regioes: reg.map(([s, q]) => q ? Math.round(2 * (V.longe + s / q)) : 0), gente, carros: gente ? deCarro / gente : 0, passam, fluxo, carga, custo, cbus, rotas, de };
+  return { dia: gente ? Math.round(2 * (V.longe + soma / gente)) + atraso(v) : 0, regioes: reg.map(([s, q]) => q ? Math.round(2 * (V.longe + s / q)) : 0), gente, carros: gente ? deCarro / gente : 0, passam, fluxo, carga, custo, cbus, rotas, de };
 }
 export const relogio = m => `${m / 60 | 0}h${String(m % 60).padStart(2, '0')}`;

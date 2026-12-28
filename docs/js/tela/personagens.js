@@ -74,6 +74,16 @@ const QUEM = {
   furacao(T) { for (let k = 0; k < 9; k++) T.bola(24 + Math.sin(k * 1.1) * 3.4 * (1 - k / 10), 7 + k * 4.4, 20 - k * 2.1, 4 - k * .22, k % 2 ? 'prata' : 'azul', { luz: k % 2 ? 0 : .08 }); T.olho(18, 11, 3.6, 'preto', 1, 0).olho(30, 11, 3.6, 'preto', -1, 0).traco(13, 5, 21, 8, .9, 'preto').traco(35, 5, 27, 8, .9, 'preto').bola(24, 19, 5, 2.6, 'preto'); T.caixa(3, 30, 6, 5, 'verm', .6).traco(41, 24, 44, 33, 1, 'barro').bola(41, 22, 3.6, 3, 'verde').caixa(37, 40, 7, 3, 'amar', .6); },
   terremoto(T) { T.bola(24, 28, 22, 20, 'barro').traco(24, 6, 20, 15, 1, 'preto').traco(20, 15, 27, 22, 1, 'preto').traco(27, 22, 23, 28, 1, 'preto').traco(8, 25, 14, 28, .8, 'preto').traco(41, 20, 36, 25, .8, 'preto'); T.olho(15, 24, 4.4, 'preto', 1, 1).olho(33, 24, 4.4, 'preto', -1, 1).traco(9, 18, 20, 21, 1.5, 'barro', -3).traco(39, 18, 28, 21, 1.5, 'barro', -3); T.bola(24, 37, 10, 5, 'preto'); for (const [x, y, h] of [[17, 33, 4], [22, 33, 3], [27, 33, 4], [31, 34, 3], [20, 39, 3], [26, 39, 3]]) T.caixa(x, y, 3, h, 'branco', .8); T.caixa(4, 1, 7, 11, 'prata', .5).caixa(37, 3, 6, 9, 'verm', .5).pinta([[6, 4], [8, 4], [6, 7], [8, 7]], 'amar', 3); },
   granizo(T) { T.bola(14, 15, 11, 9, 'prata').bola(33, 14, 12, 10, 'prata').bola(23, 11, 13, 10, 'prata', { luz: .1 }).bola(24, 20, 20, 7, 'prata', { luz: -.1 }).olho(18, 16, 3.4, 'preto', 0, 1).olho(30, 16, 3.4, 'preto', 0, 1).traco(13, 10, 21, 13, 1, 'preto').traco(35, 10, 27, 13, 1, 'preto').traco(20, 23, 28, 23, .8, 'preto'); for (const [x, y, g] of [[8, 33, 3], [17, 38, 4], [27, 32, 3.4], [37, 37, 4], [12, 45, 2.6], [30, 45, 3], [42, 29, 2.4]]) T.bola(x, y, g, g, 'azul', { luz: .3 }), T.traco(x + 1, y - g - 6, x, y - g - 2, .5, 'azul', 1); },
+  // Ze Faisca: maquinista de pane. Quepe chamuscado, oculos de solda e um fio na mao
+  faisca(T) {
+    T.bola(24, 54, 21, 16, 'azul', { luz: -.05 }).traco(16, 39, 22, 47, 1.8, 'azul', 1).traco(32, 39, 26, 47, 1.8, 'azul', 1).bola(24, 42, 5, 4, 'branco'); T.pinta([[24, 45], [24, 47], [15, 44], [16, 44]], 'amar', 3);
+    T.bola(9, 24, 3.4, 4.6, 'pele').bola(39, 24, 3.4, 4.6, 'pele').bola(24, 25, 14.5, 14, 'pele').bola(24, 34, 9, 5.4, 'pele', { luz: .04 });
+    for (const [x, y, a, b] of [[9, 17, 3, 12], [12, 15, 7, 7], [38, 16, 44, 10], [36, 14, 41, 5], [8, 20, 1, 19], [40, 19, 47, 17]]) T.traco(x, y, a, b, 1.3, 'preto', 1);
+    T.bola(24, 10, 16, 7.5, 'azul').bola(24, 14, 18, 3, 'preto', { luz: .08 }).caixa(20, 7, 9, 5, 'amar', .7).pinta([[24, 8], [23, 9], [24, 9], [25, 9], [24, 10], [22, 9]], 'preto', 0).pinta([[33, 5], [34, 6], [35, 6], [34, 4]], 'preto', 1);
+    for (const x of [17, 31]) T.bola(x, 23, 5.6, 5.4, 'prata').bola(x, 23, 4, 3.8, 'verde', { luz: .2 }).pinta([[x - 2, 21], [x - 1, 21], [x - 2, 22]], 'branco', 4); T.pinta([...linha(22, 26, 22), ...linha(22, 26, 23)], 'prata', 1);
+    T.bola(24, 28, 3.4, 2.8, 'pele', { luz: .14 }).pinta([...linha(17, 31, 33), ...linha(18, 30, 34)], 'preto', 0); for (const x of [18, 21, 27, 30]) T.caixa(x, 33, 2, 2, 'branco', .9); T.pinta([[12, 28], [13, 29], [12, 30], [35, 29], [34, 31], [36, 31], [16, 37], [29, 38]], 'preto', 2);
+    T.traco(46, 47, 41, 39, 1.2, 'verm').traco(41, 39, 43, 34, 1.2, 'verm').bola(42, 41, 3, 2.6, 'pele'); for (const [x, y, a, b] of [[43, 32, 40, 28], [40, 28, 44, 27], [44, 27, 41, 22], [44, 32, 47, 28]]) T.traco(x, y, a, b, .7, 'amar', 2); T.pinta([[38, 31], [46, 24], [39, 25]], 'branco', 4);
+  },
   // ---------- candidatos ----------
   // Tia Enxurrada: guarda-chuva virado, galocha na mao, capa amarela
   chao(T) {
@@ -98,6 +108,7 @@ export const FICHA = {
   rato: ['Tonico Ratazana', 'Corretor de entulho', 'Caçamba na porta? Vista privilegiada. Em dois anos eu derrubo qualquer aluguel.', 'Sai do entulho mais perto do alvo. O aluguel em volta cai por 2 anos.'],
   alien: ['Fiscal Zorb', 'Vistoria interplanetária', 'Prédio vazio com gente na rua. No meu planeta isso é crime. Vou recolher as provas.', 'Leva os 6 prédios vazios mais perto do alvo, sem deixar entulho.'],
   furacao: ['Ventania', 'Destelhadora autônoma', 'Árvore, galpão, outdoor de candidato. Eu não escolho lado.', 'Cruza a cidade na altura do alvo. Derruba árvores e galpões.'],
+  faisca: ['Zé Faísca', 'Maquinista de pane', 'Eu avisei na escala, avisei no rádio e avisei no grupo. Agora desce todo mundo.', 'Para a linha mais perto do alvo: uma vez é pane, na outra é fogo, depois descarrila.'],
   terremoto: ['Seu Abalo', 'Demolição sem alvará', 'Trinco o cano, solto o rio e nem peço nota fiscal.', 'Racha o cano, abre trechos do córrego e derruba prédio vazio. Deixa muito entulho.'],
   granizo: ['Pedrita Gelada', 'Terceirizada do clima', 'Muda nova é a minha preferida. Capô de carro também.', 'Mata mudas em volta do alvo e entope bueiros.'],
 };
@@ -114,9 +125,20 @@ const CORPO = {
   'Jataí'(T) { T.bola(19, 10, 11, 5, 'azul', { giro: .5, luz: .32 }).bola(30, 8, 11, 4.6, 'azul', { giro: -.5, luz: .36 }).bola(13, 22, 10, 7, 'amar', { giro: -.3 }).traco(11, 17, 15, 28, 1.1, 'preto').traco(6, 19, 9, 28, 1.1, 'preto').traco(17, 16, 20, 26, 1.1, 'preto').bola(26, 18, 7, 6.6, 'amar', { luz: -.05 }).bola(37, 17, 7, 6.4, 'amar').bola(39, 15.5, 3, 3.6, 'verde', { luz: .05 }).pinta([[38, 14]], 'branco', 4).traco(38, 11, 41, 4, .6, 'preto', 1).traco(41, 11, 46, 6, .6, 'preto', 1).traco(23, 23, 19, 32, .7, 'preto', 1).traco(27, 24, 27, 33, .7, 'preto', 1).traco(31, 22, 35, 31, .7, 'preto', 1).bola(19, 32, 2.6, 2.2, 'verm', { luz: .25 }); },
   'Vaga-lume'(T) { T.bola(9, 23, 9, 8, 'verde', { luz: .4, semBorda: true }).bola(9, 23, 6, 5, 'amar', { luz: .45, semBorda: true }).bola(18, 11, 10, 4, 'azul', { giro: .45, luz: .2 }).bola(22, 19, 12, 6.6, 'preto', { luz: .12 }).traco(12, 17, 32, 16, .6, 'barro', 1).bola(33, 19, 5.4, 5.6, 'verm').bola(39, 19, 4.4, 4.2, 'preto', { luz: .1 }).olho(40, 18, 1.8, 'preto', 0, 0).traco(41, 15, 46, 9, .6, 'preto', 2).traco(39, 15, 41, 7, .6, 'preto', 2).traco(20, 25, 17, 32, .7, 'preto', 2).traco(26, 25, 26, 33, .7, 'preto', 2).traco(32, 24, 36, 32, .7, 'preto', 2); for (const [x, y] of [[4, 6], [44, 29], [31, 4]]) T.pinta([[x, y], [x + 1, y], [x, y + 1], [x + 1, y + 1]], 'amar', 4); },
 };
+// o trem visto de lado, 96 x 40, para a janela Trens: 'trem-ok', 'metro-fogo'...
+function deLado(T, linha, estado) {
+  const cor = linha === 'trem' ? 'verm' : 'azul', torto = estado === 'descarrila';
+  T.caixa(0, 33, 96, 3, 'prata', .5); for (let x = 1; x < 96; x += 6) T.caixa(x, 36, 3, 3, 'barro', .4);
+  const vagao = (x, y, frente, giro = 0) => { const V = tela(44, 24); V.caixa(1, 2, 42, 17, 'prata', .72).caixa(1, 12, 42, 4, cor, .6).caixa(2, 0, 40, 3, 'prata', .3); for (const a of frente ? [5, 13, 21] : [4, 12, 28, 36]) V.caixa(a, 5, 6, 5, 'azul', estado === 'fogo' ? .1 : .75); for (const a of frente ? [28] : [20]) V.caixa(a, 4, 6, 14, 'prata', .35); if (frente) V.caixa(36, 4, 7, 7, 'preto', .5).caixa(40, 13, 3, 2, 'amar', .9); for (const a of [7, 13, 30, 36]) V.bola(a, 20, 2.6, 2.6, 'preto'); V.contorno();
+    const c = Math.cos(giro), s = Math.sin(giro); for (let j = -4; j < 34; j++) for (let i = -4; i < 52; i++) { const u = Math.round((i - 22) * c + (j - 12) * s + 22), w = Math.round((j - 12) * c - (i - 22) * s + 12); if (u >= 0 && w >= 0 && u < 44 && w < 24 && V.px[w * 44 + u]) T.poe(x + i, y + j, V.px[w * 44 + u]); } };
+  vagao(3, torto ? 8 : 11, false, torto ? -.16 : 0); vagao(torto ? 49 : 48, torto ? 12 : 11, true, torto ? .3 : 0);
+  if (estado === 'pane') { T.pinta([[90, 6], [91, 6], [90, 7], [91, 7]], 'amar', 4); for (const [x, q] of [[8, 'verm'], [20, 'amar'], [33, 'azul'], [60, 'verde'], [74, 'roxo'], [84, 'branco']]) T.bola(x, 26, 2, 2, 'moreno').caixa(x - 2, 28, 4, 5, q, .6).traco(x - 1, 33, x - 2, 36, .5, 'preto').traco(x + 1, 33, x + 2, 36, .5, 'preto'); }
+  if (estado === 'fogo') { for (const [x, y, g] of [[30, 6, 6], [40, 3, 6], [52, 4, 5], [62, 3, 4]]) T.bola(x, y, g * 1.3, g, 'preto', { luz: .1, semBorda: true }); for (const [x, h, g] of [[22, 9, 4], [30, 14, 6], [39, 11, 5], [47, 15, 5], [56, 9, 4]]) { T.bola(x, 14, g, h * .8, 'verm', { luz: .35, semBorda: true }).bola(x, 17, g * .7, h * .5, 'amar', { luz: .3, semBorda: true }); } }
+  if (torto) for (const [x, y] of [[44, 31], [48, 34], [52, 30], [40, 35], [90, 34], [2, 34]]) T.bola(x, y, 2, 1.6, 'barro');
+}
 export const NOMES = Object.keys(CORPO);
 const prontos = {};
-export function figura(nome) { if (prontos[nome]) return prontos[nome]; const T = QUEM[nome] ? tela(48, 48) : tela(48, 36); (QUEM[nome] || CORPO[nome])(T); return prontos[nome] = T.contorno(); }
+export function figura(nome) { if (prontos[nome]) return prontos[nome]; const tr = nome.split('-'), eTrem = tr[0] === 'trem' || tr[0] === 'metro', T = eTrem ? tela(96, 40) : QUEM[nome] ? tela(48, 48) : tela(48, 36); if (eTrem) deLado(T, ...tr); else (QUEM[nome] || CORPO[nome])(T); return prontos[nome] = T.contorno(); }
 // num canvas; fundo: 'visor' (tela verde quadriculada, como um radio de obra), 'ceu', 'chao', 'concreto' ou nada
 export function mostra(cv, nome, fundo) {
   const f = figura(nome), { w, h, px } = f; cv.width = w; cv.height = h; const g = cv.getContext('2d'), d = g.createImageData(w, h);

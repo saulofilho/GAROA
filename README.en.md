@@ -16,7 +16,7 @@ The city is invented, inspired by São Paulo, and built entirely from Portuguese
 
 ![The game screen: the map fills everything, with the works on the left, the four numbers on top and the Election window open](img/tela.jpg)
 
-The map fills the whole screen. **City**, **Animals**, **Election**, **Bonus** and **Menu**, at the top right, open windows you can drag. The screen is dark; light mode is in the Menu.
+The map fills the whole screen. **City**, **Animals**, **Election**, **Trains**, **Bonus** and **Menu**, at the top right, open windows you can drag. The screen is dark; light mode is in the Menu.
 
 A game lasts 20 years. In the dry season you have works to spend. Then you make it rain and just watch: water runs down the terrain, backs up in the pipe, takes the street, and people climb onto their roofs.
 
@@ -46,11 +46,17 @@ Every 4 years the campaign opens: three rallies, one promise on TV and the vote 
 | --- | --- |
 | ![Six piped streams and the big river's old, winding bed](img/chao.webp) | ![Heat map: blue in the rich districts and the lake, orange and red elsewhere](img/calor.webp) |
 
+## Train and metro
+
+The city already has a train line and a metro line, and nobody has overhauled either in years. The longer you wait, the worse the failure: first a breakdown, then a fire, then a derailment. Nobody gets hurt, but everyone's trip takes longer and you lose support until you repair it. An overhaul costs 5 works; a repair costs 6 to 22.
+
+![Left, a burning carriage with two fire trucks; right, three carriages off the track and a crane](img/trens.webp)
+
 ## Bonuses
 
-The **Bonus** button, at the top right, opens the Undesirables Agency: Mrs. Crusty (cockroaches), Tony Ratso (rats), Inspector Zorb (aliens), a hurricane, an earthquake and hail. Pick one a year, send it and click the map. The idea of hiring undesirables comes from the game *Constructor* (1997); the characters are our own. Nobody loses their home. They cost support and show up in the final tally.
+The **Bonus** button, at the top right, opens the Undesirables Agency: Mrs. Crusty (cockroaches), Tony Ratso (rats), Inspector Zorb (aliens), Joe Sparks (rail breakdowns), a hurricane, an earthquake and hail. Pick one a year, send it and click the map. The idea of hiring undesirables comes from the game *Constructor* (1997); the characters are our own. Nobody loses their home. They cost support and show up in the final tally.
 
-![Pixel art portraits of the six undesirables and the nine animals and insects](img/personagens.webp)
+![Pixel art portraits of six undesirables and the nine animals and insects](img/personagens.webp)
 
 ![Mrs. Crusty comes out of the piped stream, surrounded by cockroaches, in the middle of the avenue](img/barata.webp)
 
@@ -88,9 +94,15 @@ node tools/teste.mjs
 node tools/teste-idioma.mjs
 ```
 
-The first command serves the game at `localhost:9643`. The second has 17 bots play up to 20 years, and checks that three different strategies win and that a single idea is never enough. The third checks that every sentence has an English version.
+The first command serves the game at `localhost:9643`. The second has 18 bots play up to 20 years, and checks that three different strategies win and that a single idea is never enough. The third checks that every sentence has an English version.
 
 The rain, heat and rent numbers were tuned for the game. They are not measurements of São Paulo.
+
+## Other looks for the map
+
+The [map study](https://saulofilho.github.io/GAROA/estudo/) (in Portuguese) shows the same city, in year 1 and year 15, in four looks: Calçada (the one in the game), Carta (paper map), Candeia (night) and Guia de ruas (street guide). Carta and Candeia start from two works by MEK lab, [CarDOSgraphy](https://lab.mektxt.com/cardosgraphy/) and [Taperlight](https://lab.mektxt.com/taperlight/), with all artwork drawn here.
+
+![The city in the four looks: paving stone, paper map, night with lit windows and street guide](img/estudo.webp)
 
 ## Font
 

@@ -317,6 +317,18 @@ Pedido do usuário. Onde esta seção diverge das anteriores, vale esta.
 - **Robôs:** 17 partidas. Plantar antes de cuidar da água só ganha com campanha no ano 4.
 - **Partidas salvas:** a chave agora é `garoa-cidade-3`; as antigas não continuam.
 
+## Trem, metrô e estudo do mapa
+
+Pedido do usuário.
+
+- **Linhas** (`sim/trens.js`): o trem corre na marginal; o metrô sai dos Jardins no túnel, passa pelo Centro e fica elevado do Elevado para leste. "O chão" mostra o túnel. Já existem no ano 1 e não mudam casa nem água.
+- **Desgaste:** 12% de risco por ano sem revisão. Até 4 anos é pane, até 7 é fogo, depois descarrila. Cada falha soma 3, 6 ou 10 minutos por dia, tira 2, 3 ou 5 de apoio, e mais 2 por ano parada.
+- **Conserto:** 6, 14 ou 22 obras. Revisão, 5. Ninguém se fere.
+- **Zé Faísca** é o sétimo da Agência: provoca as três falhas, uma por vez.
+- **Robôs:** 18 partidas. Quem nunca revisa ainda ganha, com a viagem 9 minutos mais longa e 15 pontos de apoio a menos.
+- **Partidas salvas:** a chave agora é `garoa-cidade-4`.
+- **Estudo do mapa** (`docs/estudo/`): a mesma partida em Calçada, Carta, Candeia e Guia de ruas. `tools/estudo.mjs` refaz os dados. O jogo continua em Calçada até o usuário escolher.
+
 ## Fatos que calibram
 
 Vieram de resumos de busca (28/12/2026). **Conferir cada um na fonte original antes de aparecer no jogo.**

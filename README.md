@@ -14,7 +14,7 @@ A cidade é inventada, inspirada em São Paulo, e toda feita em pedra portuguesa
 
 ![A tela do jogo: o mapa ocupa tudo, com as obras à esquerda, os quatro números em cima e a janela Eleição aberta](img/tela.jpg)
 
-O mapa ocupa a tela inteira. **Cidade**, **Bichos**, **Eleição**, **Bônus** e **Menu**, no alto à direita, abrem janelas que você pode arrastar. A tela é escura; o modo claro está no Menu.
+O mapa ocupa a tela inteira. **Cidade**, **Bichos**, **Eleição**, **Trens**, **Bônus** e **Menu**, no alto à direita, abrem janelas que você pode arrastar. A tela é escura; o modo claro está no Menu.
 
 Uma partida tem 20 anos. Na seca você tem obras para gastar. Depois você faz chover e só olha: a água desce pelo relevo, entope no cano, invade a rua, e os moradores sobem no telhado.
 
@@ -44,11 +44,17 @@ A cada 4 anos a campanha abre: três comícios, uma promessa na TV e a apuraçã
 | --- | --- |
 | ![Os seis córregos no cano e o leito antigo do rio grande, com curvas](img/chao.webp) | ![Mapa de calor: azul nos bairros ricos e no lago, laranja e vermelho no resto](img/calor.webp) |
 
+## Trem e metrô
+
+A cidade já vem com uma linha de trem e uma de metrô, e ninguém revisa nenhuma das duas há anos. Quanto mais tempo sem revisão, pior a falha: primeiro pane, depois fogo, depois descarrilamento. Ninguém se fere, mas a viagem de todo mundo demora mais e você perde apoio até consertar. Revisar custa 5 obras; consertar custa de 6 a 22.
+
+![À esquerda, um vagão pegando fogo com dois caminhões de bombeiro; à direita, três vagões fora do trilho e uma grua](img/trens.webp)
+
 ## Bônus
 
-O botão **Bônus**, no alto à direita, abre a Agência de Indesejáveis: Dona Cascuda (baratas), Tonico Ratazana (ratos), Fiscal Zorb (alienígenas), furacão, terremoto e granizo. Escolha um por ano, mande e clique no mapa. A ideia de contratar gente indesejável vem do jogo *Constructor* (1997); os personagens são daqui. Ninguém perde a casa neles. Custam apoio e ficam anotados no balanço final.
+O botão **Bônus**, no alto à direita, abre a Agência de Indesejáveis: Dona Cascuda (baratas), Tonico Ratazana (ratos), Fiscal Zorb (alienígenas), Zé Faísca (pane nos trilhos), furacão, terremoto e granizo. Escolha um por ano, mande e clique no mapa. A ideia de contratar gente indesejável vem do jogo *Constructor* (1997); os personagens são daqui. Ninguém perde a casa neles. Custam apoio e ficam anotados no balanço final.
 
-![Retratos em pixel art dos seis indesejáveis e dos nove bichos e insetos](img/personagens.webp)
+![Retratos em pixel art de seis indesejáveis e dos nove bichos e insetos](img/personagens.webp)
 
 ![Dona Cascuda sai do córrego no cano, cercada de baratas, no meio da avenida](img/barata.webp)
 
@@ -86,11 +92,17 @@ node tools/teste.mjs
 node tools/teste-idioma.mjs
 ```
 
-O primeiro comando abre o jogo em `localhost:9643`. O segundo põe 17 robôs para jogar até 20 anos e confere que três estratégias diferentes ganham e que uma ideia só nunca basta. O terceiro confere que toda frase tem inglês.
+O primeiro comando abre o jogo em `localhost:9643`. O segundo põe 18 robôs para jogar até 20 anos e confere que três estratégias diferentes ganham e que uma ideia só nunca basta. O terceiro confere que toda frase tem inglês.
 
 Os números de chuva, calor e aluguel foram ajustados para o jogo. Não são medidas de São Paulo.
 
 O caminho até aqui está no [plano](PLAN.md) e no [mood board](https://saulofilho.github.io/GAROA/moodboard/).
+
+## Outros desenhos para o mapa
+
+O [estudo do mapa](https://saulofilho.github.io/GAROA/estudo/) mostra a mesma cidade, no ano 1 e no ano 15, em quatro desenhos: Calçada (o do jogo), Carta, Candeia e Guia de ruas. Carta e Candeia partem de dois trabalhos do MEK lab, [CarDOSgraphy](https://lab.mektxt.com/cardosgraphy/) e [Taperlight](https://lab.mektxt.com/taperlight/), com desenhos feitos aqui.
+
+![A cidade nos quatro desenhos: pedra portuguesa, mapa de papel, noite com janelas acesas e guia de ruas](img/estudo.webp)
 
 ## Fonte
 

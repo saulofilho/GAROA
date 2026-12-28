@@ -1,10 +1,11 @@
 // O estado da cidade e o que cada verbo faz com ela. Regras puras, sem tela.
+import { novos } from './trens.js';
 import { L, H, TUDO, id, hash, novoMapa, NO_CORREGO, ELEV_X, ELEV_Y } from './mapa.js';
 export { L, H, TUDO, COLS, CEL, AREA, id, hash, regiao, REGIOES, CORREGO, CORREGOS, NO_CORREGO, PROX, DESAGUA, ELEV_X, ELEV_Y } from './mapa.js';
 export const FUNDO = { rio: 2.2, canal: 2.4, lago: 3, piscina: 3.5 };
 export function novaTerra() {
   const m = novoMapa(), n = TUDO;
-  return { ...m, vivo: m.predios.map(() => true), refo: m.predios.map(() => false), entulho: new Int16Array(n), faixa: new Uint8Array(n), trilho: [], tri: new Uint8Array(n), plantio: new Uint8Array(n), elev: [true, true, true, true], ano: 1, apoio: 50, extra: { ol: 0, sn: 0 }, partido: 0, comicios: [], promessa: null, ult: null, prop: null, viu: [], aceitas: [], bichos: 0, cassado: false, bonus: 0, bonusAno: 0, pragas: [] };
+  return { ...m, vivo: m.predios.map(() => true), refo: m.predios.map(() => false), entulho: new Int16Array(n), faixa: new Uint8Array(n), trilho: [], tri: new Uint8Array(n), plantio: new Uint8Array(n), elev: [true, true, true, true], ano: 1, apoio: 50, extra: { ol: 0, sn: 0 }, partido: 0, comicios: [], promessa: null, ult: null, prop: null, viu: [], aceitas: [], bichos: 0, cassado: false, bonus: 0, bonusAno: 0, pragas: [], trens: novos(), falhas: 0 };
 }
 export const mora = (v, n) => v.predios[n].casa || v.refo[n];
 export const montes = v => v.entulho.reduce((a, b) => a + b, 0);

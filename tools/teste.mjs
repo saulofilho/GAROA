@@ -1,4 +1,5 @@
 import { BONUS } from '../docs/js/sim/bonus.js';
+import { custoRevisao, LINHAS, TIPOS, roda, novos } from '../docs/js/sim/trens.js';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { availableParallelism } from 'node:os';
 import { avalia, montes, mora, regiao, REGIOES, CORREGO, CORREGOS, FUNDO, ELEV_X, ELEV_Y, L, H, TUDO, id, hash } from '../docs/js/sim/terreno.js';
@@ -43,7 +44,11 @@ const robos = {
 };
 robos['ruim, com campanha'] = v => [...(v.ano === 1 ? [['partido', 1]] : []), ...(v.ano % 4 ? [] : [['comicio', 9], ['comicio', 5], ['comicio', 8], ['promessa', 2]]), ...robos['so derrubar'](v)];
 robos['boa, no Concreto'] = v => [...(v.ano === 1 ? [['partido', 1]] : []), ...(v.ano % 4 ? [] : [['comicio', 9], ['comicio', 5], ['promessa', 0]]), ...robos['faixa, moradia, agua com arvore'](v)];
-const POLITICA = ['partido', 'comicio', 'promessa'];
+// quem cuida: conserta o que parou e revisa quem passou de dois anos
+const cuida = v => v.trens.flatMap((t, i) => t.falha || t.uso > 2 ? [['revisao', i]] : []);
+for (const n of ['elevado primeiro', 'agua, moradia, arvore, sem transporte', 'agua, moradia, faixa, sem arvore', 'faixa, moradia, agua com arvore', 'arvore primeiro, agua depois', 'agua primeiro, arvore no fim', 'moradia antes, trilho, resto']) { const f = robos[n]; robos[n] = v => [...cuida(v), ...f(v)]; }
+robos['boa, sem revisar trem'] = v => robos['faixa, moradia, agua com arvore'](v).filter(a => a[0] !== 'revisao');
+const POLITICA = ['revisao', 'partido', 'comicio', 'promessa'];
 const boa = v => robos['faixa, moradia, agua com arvore'](v);
 Object.assign(robos, { 'boa, mas aceita tudo': boa, 'boa, aceita duas': boa });
 Object.assign(robos, { 'so bonus': () => [] });
@@ -54,7 +59,7 @@ function joga(nome) {
   for (let ano = 1; ano <= ANOS; ano++) {
     if (v.prop) { const q = responde[nome]?.(v) ? 'aceitar' : 'recusar', p = v.prop.i; caixa -= obra(v, q, p).custo; acoes.push([ano, q, p]); }
     if (nome === 'so bonus') obra(v, BRINCA[ano % 3 ? 0 : ano % 6], (16 + ano * 13 % 64) * L + 16 + ano * 29 % 60);
-    for (const [verbo, c] of robos[nome](v)) { if (POLITICA.includes(verbo)) { const a = obra(v, verbo, c); if (a.ok) { caixa -= a.custo; acoes.push([ano, verbo, c]); } continue; } const a = avalia(v, verbo, c); if (!a.ok) continue; if (a.custo > caixa) break; caixa -= a.custo; obra(v, verbo, c); acoes.push([ano, verbo, c]); }
+    for (const [verbo, c] of robos[nome](v)) { if (POLITICA.includes(verbo)) { if (verbo === 'revisao' && custoRevisao(v.trens[c]) > caixa) continue; const a = obra(v, verbo, c); if (a.ok) { caixa -= a.custo; acoes.push([ano, verbo, c]); } continue; } const a = avalia(v, verbo, c); if (!a.ok) continue; if (a.custo > caixa) break; caixa -= a.custo; obra(v, verbo, c); acoes.push([ano, verbo, c]); }
     const s = chove(v); pior = Math.max(pior, fecha(s)); n = casasAlagadas(s); dia = transito(v).dia; grau = calor(v).max;
     v.ultima = CORREGOS.map(() => 0); s.alagou.forEach((a, i) => { if (a) v.ultima[(v.predios[i].y / 32 | 0) + (v.predios[i].x > 79 ? 3 : 0)]++; });
     const r = fechaAno(v, { n, al: s.alagou, dia, grau }); hist.push({ n, fora: v.g.fora, al: [...s.alagou.keys()].filter(i => s.alagou[i]), dia, grau }); linha.push(`${n}/${v.g.fora}/${relogio(dia)}/${grau.toFixed(1)}/${Math.round(v.apoio)}${r.urna ? 'v' + Math.round(r.urna.total) : ''}`); if (r.urna) urnas.push([v.apoio, r.urna.total, r.eleicao]); fim = final(v, { n, dia, grau }); if (fim === 'garoa') { ganhou = ano; break; } if (v.cassado) break;
@@ -83,6 +88,9 @@ console.log('tempo por dia: hoje', relogio(HOJE), '| sem Elevado', relogio(sem),
 ok(sem > V.limite && certo < HOJE && trem < HOJE, 'derrubar o Elevado so funciona com transporte antes');
 for (const b of BONUS) { const f = () => { const v = novaCidade(); obra(v, 'plantar', 40); for (const t of [48 * L + 50, 16 * L + 80]) { v.bonusAno = 0; obra(v, b.id, t); } return v; }, v = f(), w = f(); ok(v.g.fam.every((q, i) => q === base.g.fam[i] && (!q || v.vivo[i])) && JSON.stringify([v.chao, [...v.entulho], v.apoio]) === JSON.stringify([w.chao, [...w.entulho], w.apoio]) && !obra(v, b.id, 9).ok, 'bonus ' + b.id + ': ninguem perde a casa, da sempre igual e so vale um por ano'); }
 { const v = novaCidade(); obra(v, 'terremoto', 48 * L + 50); ok(fecha(chove(v)) < 1e-9, 'o volume fecha depois do terremoto'); }
+{ const v = novaCidade(), d0 = transito(v).dia, vistos = []; v.apoio = 90; for (const x of [3, 3, 3]) { v.bonusAno = 0; const antes = v.apoio; obra(v, 'faisca', 40 * L + 77); const i = v.trens.findIndex(t => t.falha), q = v.trens[i].falha.tipo; vistos.push(q); ok(Math.abs(transito(v).dia - d0 - TIPOS[q].atraso) < 1e-9 && v.apoio < antes, 'falha ' + q + ': atrasa a viagem e custa apoio'); obra(v, 'revisao', i); ok(!v.trens[i].falha && Math.abs(transito(v).dia - d0) < 1e-9, 'consertar ' + q + ' devolve o tempo'); } ok(new Set(vistos).size === 3, 'o maquinista faz as tres falhas'); }
+ok(LINHAS.every(l => l.via.every(c => novaCidade().dono[c] < 0)), 'a via do trem nao passa por cima de casa');
+{ const w = { trens: novos(), apoio: 90, falhas: 0, ano: 0 }; let tipos = []; for (let a = 1; a <= 20; a++) { w.ano = a; for (const f of roda(w)) { tipos.push(f.tipo); } } ok(w.falhas === 2, 'sem revisao as duas linhas param em 20 anos: ' + tipos); }
 await partidas; console.log('casas alagadas / familias fora / tempo por dia / calor da pior regiao / apoio, anos 1, 5, 10, 15 e 20');
 for (const n of Object.keys(robos)) { const q = res[n]; console.log(n.padEnd(38), (q.fim || '-').padEnd(10), q.linha.filter((_, i) => !i || i % 5 === 4 || (q.linha.length < 20 && i === q.linha.length - 1)).join('  '), q.ganhou ? 'garoa no ano ' + q.ganhou : 'ate o ano ' + q.ano, '| bichos', q.bichos, 'aceitas', q.aceitas, 'sobra', q.caixa); }
 ok(Object.values(res).every(q => q.pior < 1e-9), 'o volume fecha em todas as partidas');

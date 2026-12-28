@@ -510,7 +510,53 @@ Aqui o rio já está aberto.|The river is already open here.
 Este já corre a céu aberto.|This one already runs in the open.
 Os enterrados são os córregos.|The buried ones are the streams.
 O córrego não passa aqui embaixo.|The stream does not run under here.
-O córrego está neste ponto, dentro do cano.|The stream is right here, inside the pipe.`;
+O córrego está neste ponto, dentro do cano.|The stream is right here, inside the pipe.
+Trem|Train
+Metrô|Metro
+Trens|Trains
+Pane nos trilhos|Rail breakdown
+Trem fora de serviço.|Train out of service.
+Metrô fora de serviço.|Metro out of service.
+Conserte na janela Trens.|Repair it in the Trains window.
+O trem e o metrô já estão parados.|The train and the metro are already stopped.
+Até ele ficou sem serviço.|Even he is out of work.
+Zé Faísca|Joe Sparks
+Maquinista de pane|Breakdown driver
+Eu avisei na escala, avisei no rádio e avisei no grupo.|I warned the depot, I warned the radio and I warned the group chat.
+Agora desce todo mundo.|Now everybody off.
+Para a linha mais perto do alvo: uma vez é pane, na outra é fogo, depois descarrila.|Stops the line nearest the target: first a breakdown, next a fire, then a derailment.
+Clique no mapa: onde Zé Faísca deve agir?|Click the map: where should Joe Sparks go?
+Quanto mais tempo sem revisão, pior a falha: primeiro pane, depois fogo, depois descarrilamento.|The longer without an overhaul, the worse the failure: first a breakdown, then a fire, then a derailment.
+A linha fica parada até você consertar.|The line stays shut until you repair it.
+Parada, tira 2 de apoio por ano.|While shut, it costs 2 support a year.
+Se falhar, é pane.|If it fails, it breaks down.
+Se falhar, é fogo.|If it fails, it catches fire.
+Se falhar, descarrila.|If it fails, it derails.
+Pane.|Breakdown.
+Os passageiros foram andando pela via.|The passengers walked along the track.
+Pegou fogo.|It caught fire.
+Todo mundo saiu a tempo.|Everyone got out in time.
+Descarrilou.|It derailed.
+Muito susto, nenhum ferido.|A big scare, nobody hurt.
+O trem parou por pane.|The train broke down.
+O trem pegou fogo.|The train caught fire.
+O trem descarrilou.|The train derailed.
+O metrô parou por pane.|The metro broke down.
+O metrô pegou fogo.|The metro caught fire.
+O metrô descarrilou.|The metro derailed.
+Revisão em dia.|Overhaul up to date.
+Sem risco este ano.|No risk this year.
+Mais 3 minutos por dia para a cidade.|3 more minutes a day for the city.
+4 anos sem revisão.|4 years without an overhaul.
+1 ano sem revisão.|1 year without an overhaul.
+Risco este ano: 48%.|Risk this year: 48%.
+Consertar: 6 obras|Repair: 6 works
+Revisar: 10 obras|Overhaul: 10 works
+A revisão deste ano já foi feita.|This year's overhaul is done.
+A linha voltou.|The line is back.
+Ninguém agradeceu, mas todo mundo embarcou.|Nobody said thanks, but everybody got on.
+Trilho trocado, fio trocado, freio testado.|New rails, new wire, brakes tested.
+Falhas nos trilhos|Rail failures`;
 const EN = new Map(PARES.trim().split('\n').map(l => { const i = l.indexOf('|'); return [chave(l.slice(0, i)), l.slice(i + 1).replace(new RegExp(Object.values(REG).join('|'), 'g'), '@').replace(NUM, '#')]; }));
 export const faltam = new Set();
 function uma(s) { const q = EN.get(chave(s)); if (q == null) return null; const n = s.match(NUM) || [], r = s.match(RR) || []; let i = 0, j = 0; return q.replace(/#/g, () => n[i++] ?? '').replace(/@/g, () => REG[r[j++]] ?? ''); }

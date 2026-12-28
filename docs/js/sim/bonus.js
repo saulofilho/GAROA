@@ -1,6 +1,7 @@
 // Bonus: desastres que o jogador solta quando quer, um por ano. Desfazem a cidade sem plano nenhum.
 // Ninguem perde a casa neles. Custam apoio, e o balanco conta quantos foram.
 import { L, H, TUDO, id, hash, aplica, avalia, mora, CORREGO, sobElevado, montes } from './terreno.js';
+import { apronta } from './trens.js';
 export const APOIO = -6, PRAGA = 2; // anos que rato e barata ficam
 const xy = c => [c % L, c / L | 0], longe = (a, b) => Math.hypot(a % L - b % L, (a / L | 0) - (b / L | 0));
 const noRaio = (c, r) => { const [x, y] = xy(c), l = []; for (let j = Math.max(0, y - r); j <= Math.min(H - 1, y + r); j++) for (let i = Math.max(0, x - r); i <= Math.min(L - 1, x + r); i++) if (Math.hypot(i - x, j - y) <= r) l.push(id(i, j)); return l; };
@@ -34,6 +35,7 @@ export const BONUS = [
   { id: 'barata', nome: 'Ataque de baratas', faz: (v, c) => {
     const onde = CORREGO.filter(q => v.chao[q] !== 'rio'); v.pragas.push({ tipo: 'barata', c, r: 0, ate: v.ano + PRAGA, cano: onde });
     return { onde, texto: onde.length ? `Saíram dos bueiros de ${Math.round(onde.length / CORREGO.length * 100)}% do córrego. Rio aberto não tem barata.` : 'Procuraram um cano e não acharam. O rio está aberto.' }; } },
+  { id: 'faisca', nome: 'Pane nos trilhos', faz: apronta },
 ];
 // quanto o aluguel cai na porta de uma casa por causa de rato e barata
 export function nojo(v, x, y) { let b = 0; for (const p of v.pragas) { if (p.ate <= v.ano) continue; if (p.tipo === 'rato') { if (Math.hypot(p.c % L - x, (p.c / L | 0) - y) < p.r) b = Math.max(b, 16); } else for (const q of p.cano) if (Math.abs(q % L - x) + Math.abs((q / L | 0) - y) < 5) { b = Math.max(b, 10); break; } } return b; }
