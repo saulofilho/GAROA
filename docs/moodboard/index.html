@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GAROA, uma cidade para desfazer: mood board</title>
+<style>
+@font-face{font-family:Plex;src:url(fonts/ibm-plex-sans-latin-400-normal.woff2);font-weight:400}
+@font-face{font-family:Plex;src:url(fonts/ibm-plex-sans-latin-600-normal.woff2);font-weight:600}
+*{box-sizing:border-box}
+body{margin:0;background:#cfd3d4;color:#1b1d22;font:400 17px/1.5 Plex,system-ui,sans-serif}
+main{max-width:1288px;margin:auto;padding:32px 24px 72px}
+header{max-width:62ch;margin-bottom:56px}
+h1{font-size:19px;margin:0 0 6px}
+p{margin:0 0 12px}
+section{margin-bottom:88px}
+.topo{display:grid;grid-template-columns:auto 1fr;gap:20px 40px;align-items:end;margin-bottom:22px}
+.topo canvas{height:92px;width:auto;display:block;image-rendering:pixelated}
+#lb{image-rendering:auto}
+h2{font-size:26px;line-height:1.2;margin:0 0 4px}
+.topo p{margin:0;max-width:62ch}
+.par{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+figure{margin:0}
+figcaption{padding:10px 0 0}
+figcaption b{font-weight:600}
+.par canvas{display:block;width:100%;height:auto;cursor:zoom-in}
+.pix canvas{image-rendering:pixelated}
+#a0{background:#5d6169}#a1{background:#a9cfd0}
+.barra{display:flex;height:22px;margin-top:10px}
+.barra i{display:block;min-width:2px}
+.notas{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}
+.notas p{max-width:58ch}
+button{font:600 16px Plex,sans-serif;color:#fff;background:#1b1d22;border:0;padding:11px 18px;cursor:pointer;margin-top:18px}
+button:hover{background:#3a3e47}
+:focus-visible{outline:3px solid #b8392b;outline-offset:3px}
+dialog{border:0;padding:0;background:#1b1d22;color:#fff;max-width:none;max-height:none}
+dialog::backdrop{background:#0d0e11e6}
+.regua{position:relative;touch-action:none;overflow:hidden}
+.regua canvas{display:block;width:100%;height:100%;position:absolute;inset:0}
+.regua .cima{position:absolute;inset:0}
+.regua::after{content:"";position:absolute;top:0;bottom:0;left:var(--p);width:4px;margin-left:-2px;background:#fff}
+.pe{display:flex;gap:16px;align-items:center;padding:12px 16px}
+.pe input{flex:1;accent-color:#f7c948;height:28px}
+.pe button{margin:0;background:#fff;color:#1b1d22}
+@media(max-width:760px){.par,.notas,.topo{grid-template-columns:1fr}.topo canvas{height:64px}main{padding:20px 14px 48px}.topo{align-items:start}}
+</style>
+<main>
+<header>
+<h1>GAROA, uma cidade para desfazer: mood board</h1>
+<p>O mesmo quarteirão no ano 0 e no ano 20, em duas direções visuais. Ainda não é o jogo. Os prédios, as casas e as ruas saem da mesma planta nas quatro imagens. Quem morava ali no começo continua ali no fim.</p>
+</header>
+
+<section aria-labelledby="ta">
+<div class="topo"><canvas id="la" role="img" aria-label="GAROA em letras de pixel"></canvas><div><h2 id="ta">A. Maquete</h2><p>Pixel art isométrica, como os simuladores dos anos 90. O bloco vem cortado na lateral para mostrar o que a cidade enterrou.</p></div></div>
+<div class="par pix">
+<figure><canvas id="a0" role="img" aria-label="Ano 0: viaduto congestionado, avenida alagada, torre vazia e o córrego dentro de um cano"></canvas><div class="barra" id="ba0"></div><figcaption><b>Ano 0.</b> A avenida virou rio porque o rio virou cano. Tem gente em cima do ônibus.</figcaption></figure>
+<figure><canvas id="a1" role="img" aria-label="Ano 20: córrego aberto, árvores, corredor de ônibus, feira e a torre habitada"></canvas><div class="barra" id="ba1"></div><figcaption><b>Ano 20.</b> O viaduto saiu e sobrou um pedaço, como mirante. A torre vazia tem moradores.</figcaption></figure>
+</div>
+<button data-regua="a">Comparar com a régua</button>
+<div class="notas"><p><b>A favor.</b> Tem volume, janela acesa e gente. Derrubar um viaduto dá espetáculo, e o corte mostra o rio enterrado sem explicar nada.</p><p><b>Contra.</b> Prédio alto esconde o que está atrás, então o jogo precisa girar o mapa ou baixar os prédios. Pede muito mais desenho. O gênero inteiro já tem esta cara.</p></div>
+</section>
+
+<section aria-labelledby="tb">
+<div class="topo"><canvas id="lb" role="img" aria-label="GAROA em mosaico de pedra"></canvas><div><h2 id="tb">B. Calçada</h2><p>A planta vista de cima, montada em pedra portuguesa. A cidade começa em preto, branco e vermelho. Cada pedra verde ou azul foi você que devolveu.</p></div></div>
+<div class="par">
+<figure><canvas id="b0" role="img" aria-label="Ano 0 visto de cima, em mosaico preto, branco e marrom"></canvas><div class="barra" id="bb0"></div><figcaption><b>Ano 0.</b> A enchente é uma mancha de pedra marrom que avança pedra por pedra.</figcaption></figure>
+<figure><canvas id="b1" role="img" aria-label="Ano 20 visto de cima, com rio azul e copas verdes em mosaico"></canvas><div class="barra" id="bb1"></div><figcaption><b>Ano 20.</b> O rio corre em fileiras de pedra azul. As copas crescem em anéis de pedra.</figcaption></figure>
+</div>
+<button data-regua="b">Comparar com a régua</button>
+<div class="notas"><p><b>A favor.</b> Só poderia ser São Paulo. Nada fica escondido, a água se lê de uma vez, e quebrar asfalto vira arrancar pedra e assentar outra.</p><p><b>Contra.</b> De cima, as pessoas viram pontos e a altura depende só da sombra. É mais difícil sentir pena de alguém.</p></div>
+</section>
+</main>
+<dialog aria-label="Régua entre o ano 0 e o ano 20"><div class="regua"><canvas></canvas><div class="cima"><canvas></canvas></div></div><div class="pe"><span>Ano 0</span><input type="range" min="0" max="100" value="50" aria-label="Posição da régua"><span>Ano 20</span><button>Fechar</button></div></dialog>
+<script type="module">
+import * as A from './maquete.js';
+import * as B from './calcada.js';
+const $ = s => document.querySelector(s), parado = matchMedia('(prefers-reduced-motion: reduce)').matches;
+A.letreiro($('#la')); B.letreiro($('#lb'));
+const telas = [];
+for (const [id, M, faz, w, h, ano] of [['a0', A, A.desenhar, A.W, A.H, 0], ['a1', A, A.desenhar, A.W, A.H, 20], ['b0', B, B.plano, B.T, B.T, 0], ['b1', B, B.plano, B.T, B.T, 20]]) {
+  const cv = $('#' + id); cv.width = w; cv.height = h; const ctx = cv.getContext('2d', { willReadFrequently: true });
+  const cena = faz(ano); M.quadro(cena, ctx, 0);
+  const tela = { id, cv, ctx, cena, M, vis: true }; telas.push(tela);
+  new IntersectionObserver(e => tela.vis = e.at(-1).isIntersecting).observe(cv);
+  barra(tela);
+  await new Promise(r => setTimeout(r));
+}
+// quanto cada cor ocupa, contado na propria imagem
+function barra({ id, cena }) {
+  const n = new Map(), soma = (r, g, b) => { const k = `rgb(${r | 0},${g | 0},${b | 0})`; n.set(k, (n.get(k) || 0) + 1); };
+  if (cena.base) { for (let i = 0; i < cena.base.length; i += 4) if (cena.base[i + 3]) soma(cena.base[i], cena.base[i + 1], cena.base[i + 2]); }
+  else cena.pedra.forEach(c => soma(...c));
+  const tom = k => { const [r, g, b] = k.match(/\d+/g).map(Number), M = Math.max(r, g, b), m = Math.min(r, g, b), s = M - m; if (s < 26) return r - 1000; const h = M === r ? ((g - b) / s + 6) % 6 : M === g ? (b - r) / s + 2 : (r - g) / s + 4; return Math.round(h * 2) * 1000 + M; };
+  $('#b' + id).append(...[...n].filter(e => e[1] > 20).sort((a, b) => tom(a[0]) - tom(b[0])).map(([k, v]) => { const i = document.createElement('i'); i.style.cssText = `background:${k};flex:${v}`; return i; }));
+}
+const dlg = $('dialog'), regua = $('.regua'), cima = $('.cima'), faixa = $('dialog input'), [c0, c1] = dlg.querySelectorAll('canvas'); let par = null;
+const corta = () => { cima.style.clipPath = `inset(0 0 0 ${faixa.value}%)`; regua.style.setProperty('--p', faixa.value + '%'); };
+const copia = () => par?.forEach((t, i) => { const g = [c0, c1][i].getContext('2d'); g.clearRect(0, 0, t.cv.width, t.cv.height); g.drawImage(t.cv, 0, 0); });
+function abre(l) {
+  par = telas.filter(t => t.id[0] === l); const { width: w, height: h } = par[0].cv, k = Math.min(innerWidth * .94 / w, (innerHeight - 90) / h), z = l === 'a' ? Math.max(1, Math.floor(k * devicePixelRatio) / devicePixelRatio) : k;
+  [c0, c1].forEach((c, i) => { c.width = w; c.height = h; c.style.background = l === 'a' ? ['#5d6169', '#a9cfd0'][i] : ''; c.style.imageRendering = l === 'a' ? 'pixelated' : 'auto'; });
+  regua.style.width = Math.min(innerWidth * .94, w * z) + 'px'; regua.style.aspectRatio = `${w}/${h}`; faixa.value = 50; corta(); copia(); dlg.showModal();
+}
+document.querySelectorAll('[data-regua]').forEach(b => b.onclick = () => abre(b.dataset.regua));
+telas.forEach(t => t.cv.onclick = () => abre(t.id[0]));
+faixa.oninput = corta; dlg.querySelector('button').onclick = () => dlg.close(); dlg.onclose = () => par = null;
+const arrasta = e => { if (e.type === 'pointermove' && !e.buttons) return; const r = regua.getBoundingClientRect(); faixa.value = (e.clientX - r.left) / r.width * 100; corta(); };
+regua.onpointerdown = e => { regua.setPointerCapture(e.pointerId); arrasta(e); }; regua.onpointermove = arrasta;
+let ult = 0;
+function anda(ms) { if (ms - ult > 75) { ult = ms; for (const t of telas) if (t.vis || par?.includes(t)) t.M.quadro(t.cena, t.ctx, ms / 1000); copia(); } requestAnimationFrame(anda); }
+if (!parado) requestAnimationFrame(anda);
+document.body.dataset.pronto = 1;
+</script>
+</html>

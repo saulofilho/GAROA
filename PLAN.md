@@ -1,0 +1,182 @@
+# GAROA: uma cidade para desfazer
+
+Um SimCity ao contrário. A cidade já está pronta, lotada, quente e alagando. Você ganha tirando coisas.
+
+*São Paulo era a terra da garoa. No começo do jogo só cai tempestade. Se você desfizer a cidade direito, no fim a garoa volta.*
+
+- **Nome:** GAROA, com o subtítulo *uma cidade para desfazer* (escolhido em 28/12/2026).
+- **Plataforma:** navegador, desktop primeiro. Sem conta, sem servidor, GitHub Pages em `/docs`.
+- **Idioma:** português primeiro, com botão para inglês. A piada e a raiva são daqui.
+- **Preview:** porta **9643** (livre no `launch.json`).
+
+## O que já existe
+
+*Terra Nil* é chamado de "reverse city-builder", mas lá se restaura um ecossistema devastado, sem moradores. Aqui
+**tem gente morando em cima do problema**. O jogo é desfazer a cidade sem expulsar ninguém. Numa busca rápida não
+apareceu outro jogo de derrubar viaduto e abrir rio; vale repetir a busca antes de publicar.
+
+## O mapa: inspirado, não literal
+
+Uma cidade inventada, com a anatomia de São Paulo. O mapa real teria escala demais para um jogo, e o inventado pode
+juntar os melhores problemas num lugar só. Quem é daqui reconhece cada canto; nenhuma marca ou pessoa real aparece.
+
+| região | inspiração | problema | o que ela ensina |
+|---|---|---|---|
+| Várzea | as marginais | pista onde o rio deveria encher | a água sempre volta |
+| Espigão | a Paulista | tudo impermeável, a água desce daqui | a enchente começa no alto |
+| Centro | República, Sé | prédio vazio e gente na rua | reformar antes de derrubar |
+| Elevado | o Minhocão | viaduto na janela do quarto | tirar pista sem parar a cidade |
+| Jardins murados | bairros ricos | árvore sobrando, quase ninguém morando | a sombra é mal distribuída |
+| Galpões | Mooca, Vila Leopoldina | terreno enorme, parado e asfaltado | espaço fácil, solo contaminado |
+| Encosta | favelas em morro | calor, risco, pouco serviço | urbanizar, **nunca remover** |
+| Fundão | extremo sul e leste | horas até o trabalho | transporte e emprego perto |
+| Represa | Guarapiranga, Billings | cidade avançando no manancial | o que não construir |
+
+## O ciclo: um ano por rodada
+
+1. **Seca (abril a setembro): você age.** Tem verba e apoio para poucas obras.
+2. **Chuva (outubro a março): a cidade responde.** A tempestade cai e a água corre de verdade pelo relevo. É o chefão
+   de todo ano, e não dá para fazer mais nada, só olhar.
+3. **Balanço:** uma tela curta. Onde alagou, quem perdeu a casa, quem chegou mais cedo, que bicho apareceu.
+
+Uma partida tem 20 anos e cerca de 60 a 90 minutos. A cada 4 anos há eleição: com apoio baixo, acabou.
+
+## Oito verbos
+
+| verbo | faz | cobra |
+|---|---|---|
+| **Derrubar** | libera o terreno | entulho, e casa nova *antes* para quem mora ali |
+| **Quebrar asfalto** | a chuva volta a entrar no solo | some vaga ou pista |
+| **Abrir rio** | tira o córrego do cano | precisa de margem livre; se for raso ou poluído, fede |
+| **Plantar** | sombra e água retida | leva anos para crescer; muda sem cuidado morre |
+| **Faixa de ônibus** | muita gente em pouca pista, rápido e barato | motorista furioso no primeiro ano |
+| **Trilho** | muda a cidade inteira | caro, 4 anos de obra |
+| **Reformar** | prédio vazio vira moradia | caro por unidade, mas ninguém sai do bairro |
+| **Misturar** | leva trabalho e comércio para perto de casa | efeito lento |
+
+Não existe botão de construir avenida, túnel ou piscinão no menu. Eles chegam como **propostas** de terceiros: dinheiro
+e apoio agora, problema depois. Recusar custa. O piscinão funciona, só que ocupa um quarteirão e não resolve a causa.
+
+## O que torna difícil
+
+A graça está na ordem e nos efeitos colaterais, não em clicar em árvore.
+
+- **Transporte antes, pista depois.** Tirar o viaduto com ônibus ruim trava tudo. Com ônibus bom, parte dos carros some.
+- **Parque expulsa.** Bairro melhor fica mais caro. Sem moradia protegida por perto, quem sofria com a enchente vai
+  morar mais longe, e a enchente vai junto. É o verdadeiro antagonista do jogo.
+- **Entulho existe.** Cada demolição gera caçambas, que vão para aterro (caro) ou viram base de jardim de chuva (limite).
+- **A água desce.** Consertar só a várzea adianta pouco; é preciso segurar a chuva no alto, onde ninguém reclama.
+- **O tempo da árvore.** A muda do ano 1 dá sombra no ano 8. O fim da partida se decide no começo.
+
+## Medidores: só quatro
+
+| medidor | como aparece no mapa |
+|---|---|
+| **Água** | casas alagadas na última chuva; a mancha marrom fica na parede |
+| **Calor** | o ar treme sobre o asfalto; as pessoas andam pela sombra |
+| **Tempo** | horas por dia no transporte; fila no ponto |
+| **Gente** | quem ficou, quem foi expulso; janelas acesas ou apagadas |
+
+"Gente" é o limite moral: expulsão nunca vira ponto positivo. Uma cidade verde e vazia é um dos **finais ruins**.
+
+**Finais:** garoa (os quatro bons) · condomínio-parque (lindo, e ninguém de antes mora lá) · cidade travada (derrubou
+sem transporte) · mais do mesmo (aceitou todas as propostas) · cassado.
+
+## Momentos que vendem o jogo
+
+- **Escutar o chão:** segure uma tecla e o asfalto fica transparente. Aparecem todos os rios enterrados.
+- **Derrubar o viaduto:** cai pilar por pilar, e a luz entra nos apartamentos um a um.
+- **Abrir o primeiro rio:** ele acha o caminho antigo sozinho, porque o relevo ainda lembra.
+- **Bichos como troféu:** sabiá, capivara, lontra. Cada um só volta com condições reais do mapa.
+- **Antes e depois:** no fim, uma régua desliza entre o ano 0 e o ano 20. Exporta PNG e GIF.
+
+## Visual
+
+A paleta é o placar: a cidade começa em cinza-concreto, marrom-enchente e vermelho de lanterna de carro; o verde e o azul
+**só entram quando você os devolve**. Som na mesma lógica: motor e buzina vão dando lugar a chuva, passarinho e conversa.
+
+O mood board (`docs/moodboard/`) mostra o mesmo quarteirão no ano 0 e no ano 20 em duas direções, desenhadas a partir da
+mesma planta (`planta.js`). **Escolhida: B, Calçada** (28/12/2026). A maquete saiu do jogo.
+
+| | A. Maquete | B. Calçada |
+|---|---|---|
+| o que é | pixel art isométrica, com o subsolo cortado na lateral | planta vista de cima, em pedra portuguesa |
+| ganha em | volume, gente, espetáculo de demolir | água legível, nada escondido, cara própria |
+| perde em | prédio tapa a vista; muito desenho; gênero já tem esta cara | gente vira ponto; altura só pela sombra |
+
+
+## Como funciona por dentro
+
+```
+docs/js/sim/   regras puras, sem tela, com semente fixa (roda igual no Node e no navegador)
+  terreno.js   grade 96 x 96: altura, uso, permeabilidade, rio enterrado
+  agua.js      escoamento entre células vizinhas: chuva - infiltração - galeria
+  calor.js     superfície + sombra + água, suavizado pela vizinhança
+  viagem.js    umas 24 zonas; carro, ônibus, trilho e a pé disputam por tempo
+  gente.js     aluguel, mudança, expulsão, apoio
+docs/js/tela/  canvas 2D, sprites, camadas, painel
+tools/         robôs que jogam e testes
+```
+
+- Sem framework e sem build.
+- O jogo salvo é a semente mais a lista de ações. Com isso vêm replay, desfazer na seca e partida por link.
+- **A água precisa conservar volume:** o que chove é igual ao que infiltra, escoa, sai do mapa ou alaga. É um teste.
+- **Robôs para equilibrar:** não fazer nada, só plantar e derrubar tudo têm que perder. Pelo menos três estratégias
+  diferentes têm que ganhar.
+
+## O protótipo do vale (fase 1)
+
+Abre em `localhost:9643` (`docs/index.html`). Uma célula tem 10 m; o vale tem 32 x 32, desenhado com 160 x 160 pedras.
+
+- **Obras:** 24 por ano, e o que sobra acumula. Quebrar asfalto custa 1, abrir rio 4, derrubar 5.
+- **Casa com gente não se derruba.** Só galpão, garagem e prédio vazio.
+- **A tempestade é a mesma todo ano**, para a diferença ser sempre obra sua. A mancha marrom marca até onde a água foi.
+- **Dois limites que fazem o jogo:** o cano tem vazão máxima, e a foz também, porque rio abaixo há outra cidade.
+- **Fim:** nenhuma casa alagada, e cai a garoa.
+
+`node tools/teste.mjs` confere o volume de água e joga dez robôs em paralelo (uns 3 segundos). Casas alagadas:
+
+| robô | ano 1 | ano 5 | fim |
+|---|---|---|---|
+| não fazer nada, ou só derrubar | 25 | 25 | 25 |
+| só jardim na várzea | 25 | 25 | 17 no ano 14 |
+| só abrir o rio, da foz para cima | 16 | 3 | para em 1 |
+| rio, depois jardim embaixo | 16 | 3 | **0 no ano 9** |
+| metade rio, metade jardim no alto | 18 | 6 | **0 no ano 11** |
+
+**Ainda simplificado:** quebrar rua não atrapalha o trânsito, obra não gera entulho e ninguém é expulso. Isso é das fases
+2 e 3. Os números de chuva, cano e solo foram ajustados para o jogo, não medidos em São Paulo. Jardim no alto rende
+pouco, ao contrário do que este plano supunha: rever na fase 4, com o espigão de verdade.
+
+## Fatos que calibram
+
+Vieram de resumos de busca (28/12/2026). **Conferir cada um na fonte original antes de aparecer no jogo.**
+
+| fato | uso | fonte |
+|---|---|---|
+| Rios escondidos: cerca de 3 mil km, segundo o Rios e Ruas | "escutar o chão" | [Câmara](https://www.saopaulo.sp.leg.br/blog/camara-promove-debate-sobre-os-rios-canalizados-de-sao-paulo/) |
+| Outro estudo conta 998 km subterrâneos: o número varia com o critério | mostrar as duas contas | [LabVerde, USP](https://revistas.usp.br/revistalabverde/article/download/116662/118715/227624) |
+| Superfície: Morumbi 30 °C de média, Paraisópolis até 45 °C (não é temperatura do ar) | calor | [Agência FAPESP](https://agencia.fapesp.br/diferenca-de-temperatura-em-favelas-e-bairros-vizinhos-da-capital-chega-a-15-c/56591) |
+| 2h47 por dia para quem usa transporte público (2024) | tempo inicial | [Jovem Pan](https://jovempan.com.br/?p=38842) |
+| 588 mil imóveis desocupados; o Censo não diz o motivo nem o estado deles | reformar | [Brasil 247](https://www.brasil247.com/regionais/sudeste/numero-de-imoveis-desocupados-em-sao-paulo-e-12-vezes-maior-que-a-populacao-de-rua-da-cidade-destaca-boulos) |
+| Seul trocou uma via elevada por um riacho: 3 a 4 °C a menos no auge do verão, trânsito do centro sem mudança definida | Elevado e abrir rio | [Prefeitura de Seul](https://sisul.or.kr/grobal/cheonggye/eng/WebContent/sub_history.jsp?page=ceu050203_1) |
+
+## Fases
+
+| fase | o que | pronta quando |
+|---|---|---|
+| 0 (feita) | Mood board: um quarteirão no ano 0 e no ano 20, em 2 direções visuais | você escolhe nome e visual |
+| **1 (construída, falta você jogar)** | **Protótipo de um vale:** 32 x 32, um córrego enterrado, chuva, e só derrubar, quebrar asfalto e abrir rio | dá vontade de fazer chover de novo |
+| 2 | Gente e apoio: moradia, aluguel, expulsão, verba, entulho | derrubar tudo perde |
+| 3 | Viagem: ônibus, trilho, carro, o Elevado | tirar pista funciona só na ordem certa |
+| 4 | Mapa inteiro 96 x 96, nove regiões, calor e árvores que crescem | uma partida de 20 anos fecha |
+| 5 | Propostas, eleições, bichos, finais, robôs de equilíbrio | três estratégias ganham |
+| 6 | Som, tutorial no primeiro vale, inglês, antes e depois, README, Pages | no ar |
+
+A fase 1 decide tudo: se ver a água mudar de caminho não for gostoso, o resto não salva. Custa pouco descobrir.
+
+**Fora da 1.0:** mapa real de São Paulo, outras cidades, editor, multijogador, celular.
+
+## Para decidir
+
+1. Tom: sério com humor seco (recomendado) ou sátira aberta, com vereador e construtora caricatos?
