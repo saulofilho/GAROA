@@ -6,8 +6,8 @@ const MESES = { janeiro: 'January', fevereiro: 'February', março: 'March', abri
 const DATA = new RegExp(`(${Object.keys(MESES).join('|')}) de (\\d+)`, 'g'), DATE = new RegExp(`(${Object.values(MESES).join('|')}) \\d+`, 'g');
 const chave = s => s.replace(DATA, '~').replace(RR, '@').replace(NUM, '#');
 const PARES = `
-Uma cidade para desfazer|A city to undo
-GAROA: uma cidade para desfazer|GAROA: a city to undo
+Governe se puder|Govern it if you can
+GAROA: governe se puder|GAROA: govern it if you can
 Continuar no ano #|Continue in year #
 Nova cidade|New city
 Apagar a cidade do ano #?|Erase the city in year #?
@@ -15,7 +15,7 @@ Tipo de mapa|Map style
 Tela inicial|Title screen
 Pronto|Done
 GAROA|GAROA
-uma cidade para desfazer|a city to undo
+governe se puder|govern it if you can
 Calçada|Pavement
 Pedra portuguesa, vista de cima.|Portuguese paving stone, seen from above.
 Disquete|Floppy
@@ -578,7 +578,7 @@ Ninguém agradeceu, mas todo mundo embarcou.|Nobody said thanks, but everybody g
 Trilho trocado, fio trocado, freio testado.|New rails, new wire, brakes tested.
 Falhas nos trilhos|Rail failures
 CIDADE DA|CITY OF
-CIDADE DA GAROA: uma cidade para desfazer|CITY OF GAROA: a city to undo
+CIDADE DA GAROA: governe se puder|CITY OF GAROA: govern it if you can
 Câmara|Council
 Polícia|Police
 Crises|Crises

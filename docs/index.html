@@ -5,16 +5,16 @@
 <meta name="theme-color" content="#1b1d22">
 <script>try{document.documentElement.dataset.tema=localStorage.getItem("garoa-tema")||"escuro"}catch{}</script>
 <link rel="icon" href="icone.png">
-<meta property="og:title" content="CIDADE DA GAROA: uma cidade para desfazer">
-<meta property="og:description" content="Assuma uma São Paulo que já alaga, ferve e assusta. Abra os rios, plante sombra, acenda as ruas e segure uma Câmara que rouba enquanto o dinheiro acaba. A SimCity in reverse.">
+<meta property="og:title" content="CIDADE DA GAROA: governe se puder">
+<meta property="og:description" content="Assuma uma São Paulo que já alaga, ferve e assusta. Abra os rios, plante sombra, acenda as ruas e segure uma Câmara que rouba enquanto o dinheiro acaba. Govern it if you can.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://saulofilho.github.io/GAROA/">
-<meta property="og:image" content="https://saulofilho.github.io/GAROA/capa.png?v=4">
+<meta property="og:image" content="https://saulofilho.github.io/GAROA/capa.png?v=5">
 <meta property="og:image:width" content="1600">
 <meta property="og:image:height" content="840">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" as="image" href="capa-noite.webp">
-<title>CIDADE DA GAROA: uma cidade para desfazer</title>
+<title>CIDADE DA GAROA: governe se puder</title>
 <meta name="description" content="Assuma uma São Paulo que já alaga, ferve e assusta. Abra os rios, plante sombra, acenda as ruas e segure uma Câmara que rouba enquanto o dinheiro acaba.">
 <style>
 @font-face{font-family:Plex;src:url(moodboard/fonts/ibm-plex-sans-latin-400-normal.woff2);font-weight:400}
@@ -139,7 +139,7 @@ h1{display:none}.topo{grid-template-columns:1fr auto;gap:5px 8px;padding:6px 8px
 <section class="janela lado" data-janela="policia" hidden><div class="alca"><h2>Polícia</h2><button class="fecha" aria-label="Fechar"></button></div><p id="viaturas"></p><div id="regioes"></div><h3 id="regiaoN"></h3><ul id="causas"></ul><div id="ordens"></div><p id="bases"></p></section>
 <section class="janela lado" data-janela="crises" hidden><div class="alca"><h2>Crises</h2><button class="fecha" aria-label="Fechar"></button></div><div id="pragas"></div><p id="semPraga">Nenhuma praga na cidade hoje.</p><h3>O que aconteceu</h3><ol id="jornal"></ol></section>
 <section class="janela lado" data-janela="menu" hidden><div class="alca"><h2>Menu</h2><button class="fecha" aria-label="Fechar"></button></div><div class="grade"><button id="tutorial">Tutorial</button><button id="cheia" title="Ou aperte a tecla F">Tela cheia</button><button id="som">Tudo ligado</button><button id="tema"></button><button id="lingua" data-fixo></button><button id="zera">Recomeçar</button><button id="inicio">Tela inicial</button></div><h3>Tipo de mapa</h3><div class="mapas"></div><p style="margin-top:12px;font-size:14px">Mapa: contorno do IBGE e dados © colaboradores do OpenStreetMap, em versão de jogo.</p></section>
-<dialog id="capa" aria-label="CIDADE DA GAROA: uma cidade para desfazer"><canvas id="cena" aria-hidden="true"></canvas><div class="placa"><strong class="cidadeda">CIDADE DA</strong><canvas id="titulao" role="img" aria-label="GAROA"></canvas><p>uma cidade para desfazer</p><div id="opcoes"><button id="continua"></button><button id="novaCidade">Nova cidade</button><button id="tipos">Tipo de mapa</button><button id="linguaCapa" data-fixo></button></div><div id="escolheMapa" hidden><div class="mapas"></div><button id="pronto">Pronto</button></div></div></dialog>
+<dialog id="capa" aria-label="CIDADE DA GAROA: governe se puder"><canvas id="cena" aria-hidden="true"></canvas><div class="placa"><strong class="cidadeda">CIDADE DA</strong><canvas id="titulao" role="img" aria-label="GAROA"></canvas><p>governe se puder</p><div id="opcoes"><button id="continua"></button><button id="novaCidade">Nova cidade</button><button id="tipos">Tipo de mapa</button><button id="linguaCapa" data-fixo></button></div><div id="escolheMapa" hidden><div class="mapas"></div><button id="pronto">Pronto</button></div></div></dialog>
 <dialog id="partidos"><h2>Quem vai governar?</h2><p>Nenhum dos dois é bom. Escolha o problema que você prefere ter.</p><div class="dupla"><div class="lado-p"><canvas></canvas><h3></h3><strong></strong><em></em><dl></dl><p class="bom"></p><p class="ruim"></p><button>Assumir com este</button></div><div class="lado-p"><canvas></canvas><h3></h3><strong></strong><em></em><dl></dl><p class="bom"></p><p class="ruim"></p><button>Assumir com este</button></div></div></dialog>
 <dialog id="urna"><p>Apuração</p><h2 id="urnaFrase"></h2><div id="urnaChapa" class="chapa"><div class="cand"><canvas></canvas><strong></strong><span></span><b></b></div><div class="cand"><canvas></canvas><strong></strong><span></span><b></b></div></div><div class="trilha"><i id="urnaBarra"></i></div><div id="urnaVotos" class="votos"></div><button id="urnaOk"></button></dialog>
 <dialog tabindex="-1" id="fim" aria-labelledby="fimNome"><p id="fimQuando"></p><h2 id="fimNome"></h2><p id="fimTexto"></p><table><thead><tr><th></th><td>No começo</td><td>Agora</td></tr></thead><tbody id="fimTabela"></tbody></table><canvas id="regua" aria-hidden="true"></canvas><input id="onderegua" type="range" min="0" max="100" value="50" aria-label="Começo e agora. Arraste para comparar."><small>Começo e agora. Arraste para comparar.</small><div style="margin-top:12px"><button id="segue">Olhar a cidade</button><button id="volta">Voltar um ano</button><button id="salva">Salvar imagem</button><button id="nova">Novo mandato</button></div></dialog>

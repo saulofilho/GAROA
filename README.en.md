@@ -2,7 +2,7 @@
 
 **[Play](https://saulofilho.github.io/GAROA/?lang=en)** · [Português](README.md) · **English**
 
-**A city to undo.** SimCity in reverse: you take over a São Paulo that already floods, already boils and already scares people. Time runs, money runs out, councillors steal, and you win by taking things away from the city.
+**Govern it if you can.** You become mayor of a São Paulo that already floods, already boils and already scares people. Time runs, money runs out, councillors steal, and the city only gets better if you open rivers, plant shade and light streets faster than it falls apart.
 
 In the browser, nothing to install.
 

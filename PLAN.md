@@ -386,3 +386,4 @@ Medido em 2026-12-28: quebrar uma rua só muda a viagem em até 1 minuto para me
 Depois do lançamento, a pedido, em 2026-12-28:
 - **Nomes das regiões:** inventados e bem-humorados, cada um lembrando o lugar (Peru Longe, Norte Perdido, Centrão, Solapa, Sem Pinheiros, Cobra Criada, Grito Rouco, Penhasco, Itaquase, Santo Amargo, Cadê o Campo, Graja-Uau). Os 96 distritos seguem com o nome real, porque definem o jeito de cada bairro.
 - **Carros da abertura:** `tools/carros.mjs` modela cupê, cunha e sedã em 3D e traça raio a raio, com lataria que espelha o neon. Para refazer: `node tools/capa.mjs folha.png` e `cwebp -lossless`.
+- **Subtítulo:** passou de *uma cidade para desfazer* para *governe se puder* (*govern it if you can*), porque o jogo agora é de prefeito e não mais de desmontar a cidade.

@@ -2,7 +2,7 @@
 
 **[Jogar](https://saulofilho.github.io/GAROA/)** · **Português** · [English](README.en.md)
 
-**Uma cidade para desfazer.** Um SimCity ao contrário: você assume uma São Paulo que já alaga, já ferve e já assusta. O tempo corre, o dinheiro acaba, os vereadores roubam, e você ganha tirando coisas da cidade.
+**Governe se puder.** Você assume a prefeitura de uma São Paulo que já alaga, já ferve e já assusta. O tempo corre, o dinheiro acaba, os vereadores roubam, e a cidade só melhora se você abrir rio, plantar sombra e acender rua mais depressa do que ela piora.
 
 No navegador, sem instalar nada.
 
