@@ -6,11 +6,13 @@
 
 *Garoa* is the soft drizzle São Paulo used to be known for. At the start of the game it only storms.
 
+![The title screen: a green road sign with the name GAROA and the menu, the gray city on one side and the open river with trees on the other](img/abertura.webp)
+
 | Year 1 | Year 15 |
 | --- | --- |
 | ![The city at the start: almost all gray, green in one corner only, and a straight brown river](img/antes.webp) | ![The same city later: six open rivers, gardens, red bus lanes and converted buildings in yellow](img/depois.webp) |
 
-The city is invented, inspired by São Paulo, and built entirely from Portuguese paving stone seen from above. It has twelve regions and 2,382 families, from the Airport to the Landfill.
+The city is invented, inspired by São Paulo, and built from Portuguese paving stone seen from above, or in whichever map style you pick. It has twelve regions and 2,382 families, from the Airport to the Landfill.
 
 ## How to play
 
@@ -98,11 +100,23 @@ The first command serves the game at `localhost:9643`. The second has 18 bots pl
 
 The rain, heat and rent numbers were tuned for the game. They are not measurements of São Paulo.
 
-## Other looks for the map
+## Map styles
 
-The [map study](https://saulofilho.github.io/GAROA/estudo/) (in Portuguese) shows the same city, in year 1 and year 15, in four looks: Calçada (the one in the game), Carta (paper map), Candeia (night) and Guia de ruas (street guide). Carta and Candeia start from two works by MEK lab, [CarDOSgraphy](https://lab.mektxt.com/cardosgraphy/) and [Taperlight](https://lab.mektxt.com/taperlight/), with all artwork drawn here.
+![The sign with five maps to choose from: Pavement, Floppy, Chart, Oil lamp and Street atlas](img/mapas.webp)
 
-![The city in the four looks: paving stone, paper map, night with lit windows and street guide](img/estudo.webp)
+Choose under **Map style**, on the title screen or in the **Menu** during a game. The game is the same; only the drawing changes.
+
+| map | what it looks like |
+| --- | --- |
+| Pavement (Calçada) | Portuguese paving stone, seen from above |
+| Floppy (Disquete) | 16 colours, in the spirit of the city games of 1989, with tiles drawn here |
+| Chart (Carta) | an old paper map, with buildings in elevation |
+| Oil lamp (Candeia) | night; the only lights are where people live |
+| Street atlas (Guia de ruas) | the paper street guide that lived in the glove box |
+
+The [map study](https://saulofilho.github.io/GAROA/estudo/) (in Portuguese) shows the same city, in year 1 and year 15, in all five looks, side by side. Carta and Candeia start from two works by MEK lab, [CarDOSgraphy](https://lab.mektxt.com/cardosgraphy/) and [Taperlight](https://lab.mektxt.com/taperlight/), with all artwork drawn here.
+
+![The city in four of the looks: paving stone, paper map, night with lit windows and street guide](img/estudo.webp)
 
 ## Font
 

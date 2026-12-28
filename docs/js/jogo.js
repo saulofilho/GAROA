@@ -16,14 +16,21 @@ import { mostra, reduz, FICHA } from './tela/personagens.js';
 import { PARTIDOS, PROMESSAS, COMICIOS, CUSTO_COMICIO, pesquisa } from './sim/eleicao.js';
 import { naPista, ELEVADO } from './sim/mapa.js';
 import { tr, vigia, troca, idioma, faltam } from './textos.js';
+import { ESTILOS, DESENHO, tapado, W as FW, A as FA, T as FT } from './tela/estilos.js';
+import * as Capa from './tela/capa.js';
 import { letreiro } from '../moodboard/calcada.js';
 const { L, H, TUDO, COLS, id, hash } = R, { K, P, MOLD, SW, SH, E, N, NH, cor, teto, ponte } = D;
 const $ = s => document.querySelector(s), calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const cv = $('#mapa'), ctx = cv.getContext('2d', { alpha: false }), NN = N * NH;
 // a tela inteira e o mapa: JW x JH pedras. De longe, a cidade cabe entre os paineis (longeR, em pixels do canvas)
+let mapa = 'calcada', EE = E, dens = 1, zoomF = 2; try { const m = localStorage.getItem('garoa-mapa'); if (DESENHO[m]) mapa = m; } catch { /* calcada */ } // EE: pixels do canvas por pedra
 let JW = 0, JH = 0, malha, img, ultimo, escala = 1, longeR = [0, 0, 1, 1];
 const larga = () => innerWidth > 860, FOLGA = 24; // pedras alem da borda, para os paineis nao cobrirem a cidade
 function tamanho() {
+  if (mapa !== 'calcada') { // nos outros mapas o pixel e inteiro: uma celula tem 16
+    zoomF = Math.max(larga() ? 2 : 1.5, Math.ceil(innerWidth / 1400)); dens = devicePixelRatio >= 1.5 ? 2 : 1; escala = dens; EE = 3.2 * zoomF * dens; JW = Math.ceil(innerWidth / 3.2 / zoomF); JH = Math.ceil(innerHeight / 3.2 / zoomF); cv.width = innerWidth * dens; cv.height = innerHeight * dens; cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px'; ultimo = new Int32Array(0); vista.width = Math.ceil(innerWidth / zoomF) + 1; vista.height = Math.ceil(innerHeight / zoomF) + 1; vistaI = vista.getContext('2d').createImageData(vista.width, vista.height); vistaD = new Uint32Array(vistaI.data.buffer); return encaixa();
+  }
+  EE = E;
   const q = Math.max(larga() ? 6 : 5, innerWidth / 440), w = Math.ceil(innerWidth / q), h = Math.ceil(innerHeight / q); escala = E / q;
   if (w !== JW || h !== JH) { JW = w; JH = h; malha = D.tesselar(w, h); cv.width = w * E; cv.height = h * E; cv.style.width = w * q + 'px'; cv.style.height = h * q + 'px'; img = ctx.createImageData(cv.width, cv.height); ultimo = new Int32Array(w * h).fill(-1); }
   encaixa();
@@ -32,6 +39,19 @@ function encaixa() {
   const alto = (n, e) => document.documentElement.style.setProperty(n, $(e).offsetHeight + 'px'); alto('--topo', '.topo'); alto('--obras', '.ferramentas'); alto('--acao', '.direita');
   const b = e => $(e).getBoundingClientRect(), t = b('.topo').bottom, f = larga() ? innerHeight : b('.ferramentas').top, d = larga() ? b('.ferramentas').right : 0, e = larga() ? b('.direita').left : innerWidth, y1 = larga() ? f : Math.min(f, b('.direita').top), g = larga() ? 14 : 6, h = Math.max(90, Math.min((e - d - 2 * g) * SH / SW, y1 - t - 2 * g)), l = h * SW / SH;
   longeR = [(d + (e - d - l) / 2) * escala, (t + (y1 - t - h) / 2) * escala, l * escala, h * escala];
+}
+// ---------- a cidade nos outros mapas: duas folhas, uma para cada quadro da agua ----------
+const vista = document.createElement('canvas'), tap = new Uint8Array(NN), folhas = [null, null], fila = [], agora = () => performance.now() / 1000; let vistaI, vistaD, folhaC, folhaX, folhaI, trocas = [], agF = null, faixaF = 0, molhouF = 0;
+function naFolha([x0, y0, x1, y1], f, ag = null, fr = f) {
+  x0 = Math.max(0, x0); y0 = Math.max(0, y0); x1 = Math.min(L - 1, x1); y1 = Math.min(H - 1, y1); if (x1 < x0 || y1 < y0) return;
+  ESTILOS[mapa](v, ag, fr, { d: folhas[f], x0, y0, x1, y1, mancha: ag ? null : ultima?.pico }); if (!f) folhaX.putImageData(folhaI, 0, 0, x0 * FT, y0 * FT, (x1 - x0 + 1) * FT, (y1 - y0 + 1) * FT);
+}
+function folhaMuda(a, tudo) {
+  if (mapa === 'calcada') return; if (DESENHO[mapa].perfil) tapado(v, tap, P, N); else tap.fill(0);
+  if (!folhaC) { folhaC = document.createElement('canvas'); folhaC.width = FW; folhaC.height = FA; folhaX = folhaC.getContext('2d'); folhas[0] = new Uint32Array(FW * FA); folhas[1] = new Uint32Array(FW * FA); folhaI = new ImageData(new Uint8ClampedArray(folhas[0].buffer), FW, FA); tudo = true; }
+  if (tudo) { trocas = []; fila.length = 0; naFolha([0, 0, L - 1, H - 1], 0); for (let y = 0; y < H; y += 8) fila.push([0, y, L - 1, y + 7]); return; }
+  const q = [Math.max(0, a[0] - 1), Math.max(0, a[1] - 8), Math.min(L - 1, a[2] + 1), Math.min(H - 1, a[3] + 1)], x0 = q[0] * FT, y0 = q[1] * FT, w = (q[2] + 1) * FT - x0, h = (q[3] + 1) * FT - y0, velho = new Uint32Array(w * h); for (let j = 0; j < h; j++) velho.set(folhas[0].subarray((y0 + j) * FW + x0, (y0 + j) * FW + x0 + w), j * w);
+  naFolha(q, 0); naFolha(q, 1); if (!calmo) trocas.push({ x0, y0, w, h, velho, cx: (a[0] + a[2] + 1) * FT / 2, cy: (a[1] + a[3] + 1) * FT / 2, t0: agora() });
 }
 letreiro($('#nome')); vigia(document.body);
 
@@ -56,8 +76,8 @@ function vai(x, y) { perto = true; camX = prende(x * P - JW / 2, JW); camY = pre
 function longe() { perto = false; mapinha(); onde(); dica(); }
 const mini = $('#mini'), mctx = mini.getContext('2d'); mini.width = N / 2; mini.height = NH / 2;
 function mapinha() {
-  const g = mctx.createImageData(N / 2, NH / 2); for (let j = 0; j < NH / 2; j++) for (let i = 0; i < N / 2; i++) { const o = (j * N / 2 + i) * 4, k = (j * 2 * N + i * 2) * 3; g.data[o] = cor[k]; g.data[o + 1] = cor[k + 1]; g.data[o + 2] = cor[k + 2]; g.data[o + 3] = 255; }
-  document.documentElement.classList.toggle('longe', !perto); mctx.putImageData(g, 0, 0); if (perto) { mctx.lineWidth = 5; mctx.strokeStyle = '#1b1d22'; mctx.strokeRect(camX / 2, camY / 2, JW / 2, JH / 2); mctx.lineWidth = 2.5; mctx.strokeStyle = '#f0bf3a'; mctx.strokeRect(camX / 2, camY / 2, JW / 2, JH / 2); }
+  const g = mapa === 'calcada' && mctx.createImageData(N / 2, NH / 2); if (g) for (let j = 0; j < NH / 2; j++) for (let i = 0; i < N / 2; i++) { const o = (j * N / 2 + i) * 4, k = (j * 2 * N + i * 2) * 3; g.data[o] = cor[k]; g.data[o + 1] = cor[k + 1]; g.data[o + 2] = cor[k + 2]; g.data[o + 3] = 255; }
+  document.documentElement.classList.toggle('longe', !perto); if (g) mctx.putImageData(g, 0, 0); else if (folhaC) mctx.drawImage(folhaC, 0, 0, N / 2, NH / 2); if (perto) { mctx.lineWidth = 5; mctx.strokeStyle = '#1b1d22'; mctx.strokeRect(camX / 2, camY / 2, JW / 2, JH / 2); mctx.lineWidth = 2.5; mctx.strokeStyle = '#f0bf3a'; mctx.strokeRect(camX / 2, camY / 2, JW / 2, JH / 2); }
   $('#todo').textContent = 'Ver a cidade inteira'; $('#todo').hidden = !perto;
 }
 
@@ -66,7 +86,7 @@ let velha = null; const vez = new Float32Array(NN), manchaDe = new Float32Array(
 function redesenha(c, folga = 3) { // com uma celula, so a vizinhanca dela
   const t = performance.now() / 1000; velha = velha ? (velha.set(cor), velha) : null; let a = [0, 0, L - 1, H - 1], de = null;
   if (c != null) { const x = c % L, y = c / L | 0; a = [x - folga, y - folga, x + folga, y + folga]; de = [(x + .5) * P, (y + .5) * P]; }
-  D.cidade(v, ...a); if (!velha) { velha = cor.slice(); return; }
+  D.cidade(v, ...a); folhaMuda(a, c == null); if (!velha) { velha = cor.slice(); return; }
   const l = (q, n) => Math.max(0, Math.min(n, q)), x0 = l((a[0] - 1) * P, N), x1 = l((a[2] + 5) * P, N), y0 = l((a[1] - 4) * P, NH), y1 = l((a[3] + 4) * P, NH);
   for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) { const k = j * N + i, o = k * 3; vez[k] = velha[o] === cor[o] && velha[o + 1] === cor[o + 1] && velha[o + 2] === cor[o + 2] ? 0 : t + (de ? Math.min(1.1, Math.hypot(i - de[0], j - de[1]) * .035) + hash(k, 9) * .22 : hash(k, 9) * .6); }
 }
@@ -109,7 +129,7 @@ function trafega(dt) {
   for (const b of bondes) { b.u += b.s * dt * 3.4; if (b.u > 29.8) b.s = -1; if (b.u < 0) b.s = 1; }
 }
 const desdeFalha = [0, 0], parou = (i, tipo) => { desdeFalha[i] = performance.now() / 1000; Som.falha(tipo); };
-function poeCarro(x, y, w, h, cor, alto, vidro, freio) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const X = x + i, Y = y + j; if (X < 0 || Y < 0 || X >= N || Y >= NH) continue; const k = Y * N + X; if (teto[k] && !alto) continue; const m = w > h ? i : j; sobre[k] = m === freio ? K.verm : vidro(m) ? K.preto : cor; topo[k] = 1; } }
+function poeCarro(x, y, w, h, cor, alto, vidro, freio) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const X = x + i, Y = y + j; if (X < 0 || Y < 0 || X >= N || Y >= NH) continue; const k = Y * N + X; if ((teto[k] || tap[k]) && !alto) continue; const m = w > h ? i : j; sobre[k] = m === freio ? K.verm : vidro(m) ? K.preto : cor; topo[k] = 1; } }
 function poeTrafego() {
   for (const a of viajantes) {
     const [x0, y0] = lugar(a.r[a.i]), [x1, y1] = lugar(a.r[a.i + 1] ?? a.r[a.i]), alto = a.r[a.i] >= E0 && a.r[a.i + 1] >= E0, x = (x0 + (x1 - x0) * a.f) * P, y = (y0 + (y1 - y0) * a.f) * P, h = y0 === y1, s = h ? Math.sign(x1 - x0) : Math.sign(y1 - y0), c = a.onibus ? 5 : 3, lento = a.v < 1.7 && !a.onibus;
@@ -164,7 +184,7 @@ function quadro(t) {
   if (!s) { poeTrafego(); if (!evento) poeBichos(); }
   Trem.desenha(v, t, desdeFalha, poe, !perto);
   if (evento) B.desenha(evento, evento.t, poe);
-  for (const a of carros) { if (!s && a.rua) continue; const x = Math.round(a.x * P), y = Math.round(a.y * P), w = a.deitado ? 4 : 2, h = a.deitado ? 2 : 4; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const X = x + i, Y = y + j; if (X >= 0 && Y >= 0 && X < N && Y < NH && !teto[Y * N + X]) { const m = a.deitado ? i : j; sobre[Y * N + X] = m === 1 ? (a.cor === K.preto ? K.cinza : K.preto) : a.cor; } } }
+  for (const a of carros) { if (!s && a.rua) continue; const x = Math.round(a.x * P), y = Math.round(a.y * P), w = a.deitado ? 4 : 2, h = a.deitado ? 2 : 4; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const X = x + i, Y = y + j; if (X >= 0 && Y >= 0 && X < N && Y < NH && !teto[Y * N + X] && !tap[Y * N + X]) { const m = a.deitado ? i : j; sobre[Y * N + X] = m === 1 ? (a.cor === K.preto ? K.cinza : K.preto) : a.cor; } } }
   if (!s) {
     for (const m of mudancas) { const x = Math.round(m.x * P) + (m.deitado ? 0 : 1), y = Math.round(m.y * P) + (m.deitado ? 1 : 0), w = m.deitado ? 5 : 3, h = m.deitado ? 3 : 5; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const X = x + i, Y = y + j; if (X < 0 || Y < 0 || X >= N || Y >= NH) continue; const a = m.deitado ? i : j, frente = m.s > 0 ? a === 4 : a === 0; sobre[Y * N + X] = frente ? K.verm : (a === 2 ? K.barro2 : K.branco); topo[Y * N + X] = 1; } }
     if (Math.sin(t * 3.4) > -.2) for (const n of avisadas) { const p = v.predios[n], i = p.x * P + (p.w * P >> 1) - 1, j = p.y * P + (p.h * P >> 1) - 1; for (const [a, b, q] of [[0, 0, K.branco], [1, 0, K.branco], [0, 1, K.verm], [1, 1, K.verm]]) { sobre[(j + b) * N + i + a] = q; topo[(j + b) * N + i + a] = 1; } } // placa de aluga-se
@@ -178,6 +198,16 @@ function quadro(t) {
   if (escutando) lupa = escutando; escuta = escutando ? Math.min(N * 1.5, escuta + passoT * (perto ? 230 : 620)) : Math.max(0, escuta - passoT * (perto ? 400 : 1400));
   const alvo = verbo !== 'mao' && foco && perto && fase === 'seca' && !escutando ? R.avalia(v, verbo, foco.c) : null, oferta = v.prop && fase === 'seca', cel = oferta ? (v.prop.set ||= new Set(v.prop.celulas)) : !alvo?.ok && guiaCel && fase === 'seca' ? guiaCel : alvo ? new Set(alvo.celulas) : null, podeAlvo = oferta || (cel && cel === guiaCel) ? Math.sin(t * 5) > -.3 : alvo?.ok && alvo.custo <= verba;
   const mostraRio = verbo === 'abrir' && fase === 'seca', curva = D.curva(v.alt);
+  const lente = (k, i, j, cx, cy, c, ch, so) => {
+      let z = null;
+      if (lupa === 'aluguel') { const n = v.dono[c]; z = n >= 0 && teto[k] ? corCasa[n] : null; }
+      else if (lupa === 'calor') { const h = D.le(quente.t, k); z = h < 34 ? K.azulC : h < 38 ? K.verde : h < 41 ? K.verdeC : h < 43.5 ? K.amar : h < 45.5 ? LARANJA : K.verm; const w = teto[k] ? .8 : 1; z = [z[0] * w, z[1] * w, z[2] * w]; }
+      else if (lupa === 'transito' && D.VIA[c]) z = v.trens[D.VIA[c] - 1].falha ? K.verm : K.branco;
+      else if (lupa === 'transito') { const e = R.sobElevado(v, c), f = e ? (V.elevadoInteiro(v) ? traf.carga[E0 + cy - R.ELEV_Y] : -1) : V.pista(v, c) ? traf.carga[c] : -1; z = f < 0 ? null : v.tri[c] ? K.branco : v.faixa[c] ? K.azulC : f < .55 ? K.verde : f < .95 ? K.amar : K.verm; if (z && so && topo[k]) z = [z[0] * .45, z[1] * .45, z[2] * .45]; }
+      else if (D.RIO.d[k] < .55) z = D.RIO.d[k] > .4 ? (ch === 'rio' ? K.verde : K.branco) : Math.sin(D.RIO.s[k] * 5 - t * 5 + D.RIO.d[k] * 5) > .2 ? K.azulC : K.azul;
+      else if (D.VELHO[k] < 1.1) z = D.VELHO[k] > .95 ? K.prata : Math.sin(cy * 2 + t * 3 + D.VELHO[k] * 4) > .3 ? K.azul : K.azulE; else if (D.TUNEL[c] && (i % P === 2 || j % P === 2)) z = K.amar; else if (curva[k]) z = CURVA;
+      return z;
+  };
   const tinge = (k, i, j) => {
     const cx = i / P | 0, cy = j / P | 0, c = cy * L + cx, ch = v.chao[c], o = k * 3; let q = cor, u = o;
     let r, g, b; if (vez[k] && t < vez[k]) q = velha; r = q[u]; g = q[u + 1]; b = q[u + 2]; if (vez[k] && t >= vez[k]) { if (t < vez[k] + .13) { r = 44; g = 42; b = 40; } else vez[k] = 0; }
@@ -198,19 +228,14 @@ function quadro(t) {
     r *= luz; g *= luz; b *= luz * (1 + breu * .1);
     if (!calmo) { const x = hash(k, quadroN >> 1, 31); if (chovendo && x < .003 + chovendo * .02) { r += (238 - r) * .8; g += (236 - g) * .8; b += (232 - b) * .8; } else if (garoa && !s && x < .0035) { r += (197 - r) * .7; g += (230 - g) * .7; b += (236 - b) * .7; } }
     if (escuta && Math.hypot(i - mira[0], j - mira[1]) < escuta) {
-      let z = null;
-      if (lupa === 'aluguel') { const n = v.dono[c]; z = n >= 0 && teto[k] ? corCasa[n] : null; }
-      else if (lupa === 'calor') { const h = D.le(quente.t, k); z = h < 34 ? K.azulC : h < 38 ? K.verde : h < 41 ? K.verdeC : h < 43.5 ? K.amar : h < 45.5 ? LARANJA : K.verm; const w = teto[k] ? .8 : 1; z = [z[0] * w, z[1] * w, z[2] * w]; }
-      else if (lupa === 'transito' && D.VIA[c]) z = v.trens[D.VIA[c] - 1].falha ? K.verm : K.branco;
-      else if (lupa === 'transito') { const e = R.sobElevado(v, c), f = e ? (V.elevadoInteiro(v) ? traf.carga[E0 + cy - R.ELEV_Y] : -1) : V.pista(v, c) ? traf.carga[c] : -1; z = f < 0 ? null : v.tri[c] ? K.branco : v.faixa[c] ? K.azulC : f < .55 ? K.verde : f < .95 ? K.amar : K.verm; if (z && so && topo[k]) z = [z[0] * .45, z[1] * .45, z[2] * .45]; }
-      else if (D.RIO.d[k] < .55) z = D.RIO.d[k] > .4 ? (ch === 'rio' ? K.verde : K.branco) : Math.sin(D.RIO.s[k] * 5 - t * 5 + D.RIO.d[k] * 5) > .2 ? K.azulC : K.azul;
-      else if (D.VELHO[k] < 1.1) z = D.VELHO[k] > .95 ? K.prata : Math.sin(cy * 2 + t * 3 + D.VELHO[k] * 4) > .3 ? K.azul : K.azulE; else if (D.TUNEL[c] && (i % P === 2 || j % P === 2)) z = K.amar; else if (curva[k]) z = CURVA;
+      const z = lente(k, i, j, cx, cy, c, ch, so);
       if (z) { r = z[0]; g = z[1]; b = z[2]; } else { r = r * .2 + 8; g = g * .2 + 9; b = b * .2 + 12; }
     } else if (mostraRio && D.RIO.d[k] < .4 && ch !== 'rio' && (i + j) % 2 === 0 && Math.sin(D.RIO.s[k] * 4 - t * 4) > -.5) { r = K.azulC[0]; g = K.azulC[1]; b = K.azulC[2]; }
     if (cel?.has(c)) { const x = i % P, y = j % P, fora = (a, b2) => a < 0 || b2 < 0 || a >= L || b2 >= H || !cel.has(id(a, b2)); if ((x === 0 && fora(cx - 1, cy)) || (x === 4 && fora(cx + 1, cy)) || (y === 0 && fora(cx, cy - 1)) || (y === 4 && fora(cx, cy + 1))) { const z = podeAlvo ? K.amar : oferta || cel === guiaCel ? K.preto : K.verm; r = z[0]; g = z[1]; b = z[2]; } }
     RR = r > 255 ? 255 : r; GG = g > 255 ? 255 : g; BB = b > 255 ? 255 : b;
   };
   const tr0 = evento && !calmo ? B.treme(evento, evento.t) : 0, sx = tr0 ? Math.round((Math.random() - .5) * 2 * tr0) : 0, sy = tr0 ? Math.round((Math.random() - .5) * 2 * tr0) : 0;
+  if (mapa !== 'calcada') return quadroFolha(t, s, { cel, podeAlvo, oferta, luz, mostraRio, chovendo, lente, sx, sy });
   if (perto) {
     for (let y = 0; y < JH; y++) for (let x = 0; x < JW; x++) {
       const i = camX + sx + x, j = camY + sy + y;
@@ -219,11 +244,57 @@ function quadro(t) {
     }
     ctx.putImageData(img, 0, 0); return;
   }
-  const passo = s ? 4 : 2, d = iimg.data; // de longe, uma parte das fileiras por quadro
-  for (let j = quadroN % passo; j < NH; j += passo) for (let i = 0; i < N; i++) { const k = j * N + i; tinge(k, i, j); const o = k * 4; d[o] = RR; d[o + 1] = GG; d[o + 2] = BB; }
-  ictx.putImageData(iimg, 0, 0); const [X0, Y0, LG, AL] = longeR, M = AL * MOLD / SH, W = LG - 2 * M, HT = AL - 2 * M, Q = escala, fz = Math.max(larga() ? 11 : 8, Math.min(20, W / Q / 48)) * Q; ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fundo'); ctx.fillRect(0, 0, cv.width, cv.height); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(moldada, X0, Y0, LG, AL); ctx.drawImage(inteira, X0 + M + sx * 2, Y0 + M + sy * 2, W, HT);
+  const pula = s ? 4 : 2, d = iimg.data; // de longe, uma parte das fileiras por quadro
+  for (let j = quadroN % pula; j < NH; j += pula) for (let i = 0; i < N; i++) { const k = j * N + i; tinge(k, i, j); const o = k * 4; d[o] = RR; d[o + 1] = GG; d[o + 2] = BB; }
+  ictx.putImageData(iimg, 0, 0); const [X0, Y0, LG, AL] = longeR, M = AL * MOLD / SH, W = LG - 2 * M, HT = AL - 2 * M; ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fundo'); ctx.fillRect(0, 0, cv.width, cv.height); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(moldada, X0, Y0, LG, AL); ctx.drawImage(inteira, X0 + M + sx * 2, Y0 + M + sy * 2, W, HT); nomeia(t);
+}
+function nomeia(t) {
+  const [X0, Y0, LG, AL] = longeR, M = AL * MOLD / SH, W = LG - 2 * M, Q = escala, fz = Math.max(larga() ? 11 : 8, Math.min(20, W / Q / 48)) * Q, [fd, lt] = DESENHO[mapa].placa;
   ctx.font = `600 ${fz}px Plex, sans-serif`; ctx.textBaseline = 'middle';
-  R.REGIOES.forEach((n0, z) => { const n = tr(n0); const lado = W / COLS, x = X0 + M + z % COLS * lado, y = Y0 + M + (z / COLS | 0) * lado, aqui = (foco && R.regiao(foco.c) === z) || (z === ELEVADO && PASSOS[passo]?.ok && passo === 2 && Math.sin(t * 5) > -.3); ctx.fillStyle = aqui ? '#f0bf3a' : '#1b1d22'; const l = ctx.measureText(n).width; ctx.fillRect(x + fz * .35, y + fz * .35, l + fz * .7, fz * 1.4); ctx.fillStyle = aqui ? '#1b1d22' : '#eeece4'; ctx.fillText(n, x + fz * .7, y + fz * 1.09); if (aqui) { ctx.lineWidth = 3 * Q; ctx.strokeStyle = '#f0bf3a'; ctx.strokeRect(x + 1.5 * Q, y + 1.5 * Q, lado - 3 * Q, lado - 3 * Q); } });
+  R.REGIOES.forEach((n0, z) => { const n = tr(n0); const lado = W / COLS, x = X0 + M + z % COLS * lado, y = Y0 + M + (z / COLS | 0) * lado, aqui = (foco && R.regiao(foco.c) === z) || (z === ELEVADO && PASSOS[passo]?.ok && passo === 2 && Math.sin(t * 5) > -.3); ctx.fillStyle = aqui ? '#f0bf3a' : fd; const l = ctx.measureText(n).width; ctx.fillRect(x + fz * .35, y + fz * .35, l + fz * .7, fz * 1.4); ctx.fillStyle = aqui ? '#1b1d22' : lt; ctx.fillText(n, x + fz * .7, y + fz * 1.09); if (aqui) { ctx.lineWidth = 3 * Q; ctx.strokeStyle = '#f0bf3a'; ctx.strokeRect(x + 1.5 * Q, y + 1.5 * Q, lado - 3 * Q, lado - 3 * Q); } });
+}
+
+// ---------- os outros mapas, pixel a pixel ----------
+const hex32 = h => { const n = parseInt(h.slice(1), 16); return (255 << 24 | (n & 255) << 16 | (n >> 8 & 255) << 8 | n >> 16) >>> 0; }, rgb32 = (r, g, b) => (255 << 24 | b << 16 | g << 8 | r) >>> 0;
+let tintas = new WeakMap();
+function tinta(q) { // a cor de quem anda no mapa, no tom de cada desenho
+  let c = tintas.get(q); if (c !== undefined) return c; let [r, g, b] = q; if (mapa === 'disquete' && r > g * 1.7 && r > b * 1.7) [r, g, b] = [170, 0, 0]; else if (mapa === 'disquete') { let m = 1e9, z = null; for (let n = 0; n < 16; n++) { const i = n > 7 ? 85 : 0, p = n === 6 ? [170, 85, 0] : [(n & 4 ? 170 : 0) + i, (n & 2 ? 170 : 0) + i, (n & 1 ? 170 : 0) + i], d = (p[0] - r) ** 2 + (p[1] - g) ** 2 + (p[2] - b) ** 2; if (d < m) { m = d; z = p; } } [r, g, b] = z; } else if (mapa === 'candeia') { r *= .85; g *= .78; b *= .68; } c = rgb32(r | 0, g | 0, b | 0); tintas.set(q, c); return c;
+}
+function molhaFolha(t) { // na chuva, a folha e refeita aos poucos com a agua de agora
+  const fr = calmo ? 0 : Math.floor(t * 2.2) & 1; agF ||= new Uint8Array(TUDO); for (let c = 0; c < TUDO; c++) agF[c] = Math.min(9, prof[c] * 10 + .5);
+  if (perto) { if (t - molhouF > .16 || t < molhouF) { molhouF = t; naFolha([Math.floor(camX / P) - 1, Math.floor(camY / P) - 1, Math.ceil((camX + JW) / P) + 1, Math.ceil((camY + JH) / P) + 1], 0, agF, fr); } }
+  else { naFolha([0, faixaF, L - 1, faixaF + 7], 0, agF, fr); faixaF = (faixaF + 8) % H; }
+}
+function quadroFolha(t, s, { cel, podeAlvo, oferta, luz, mostraRio, chovendo, lente, sx, sy }) {
+  if (s) { molhaFolha(t); trocas = []; } else if (fila.length) naFolha(fila.shift(), 1);
+  const est = DESENHO[mapa], sep = c => c * luz, azul = tinta(K.azulC), borda = cel ? tinta(podeAlvo ? K.amar : oferta || cel === guiaCel ? K.preto : K.verm) : 0;
+  const naBorda = (cx, cy, x, y, m, n) => { const f = (a, b) => a < 0 || b < 0 || a >= L || b >= H || !cel.has(id(a, b)); return (x < m && f(cx - 1, cy)) || (x >= n - m && f(cx + 1, cy)) || (y < m && f(cx, cy - 1)) || (y >= n - m && f(cx, cy + 1)); };
+  const pinga = (d, w, h, n) => { if (calmo) return; for (let q = 0; q < n; q++) { let x = Math.random() * w | 0, y = Math.random() * h | 0; for (let k = 0; k < 6 && y < h && x >= 0; k++, y++) { if (k === 3) x--; const o = y * w + x, p = d[o]; if (p >>> 24) d[o] = rgb32((p & 255) * .4 + 136 | 0, (p >> 8 & 255) * .4 + 142 | 0, (p >> 16 & 255) * .4 + 146 | 0); } } };
+  if (perto) {
+    const RW = vista.width, RH = vista.height, x0 = Math.round(camX * 3.2) + sx * 3, y0 = Math.round(camY * 3.2) + sy * 3, d = folhas[s || calmo || fila.length ? 0 : Math.floor(t * 1.6) & 1], o = vistaD, fora = hex32(est.fundo), mold = hex32(est.moldura), poeira = rgb32(60, 56, 52); trocas = trocas.filter(q => t < q.t0 + 2.2);
+    for (let Y = 0; Y < RH; Y++) { const y = y0 + Y, j = y * 5 >> 4, cy = y >> 4; for (let X = 0; X < RW; X++) {
+      const x = x0 + X, u = Y * RW + X; if (x < 0 || y < 0 || x >= FW || y >= FA) { const a = Math.max(-x, -y, x - FW + 1, y - FA + 1); o[u] = a < 4 || (a > 6 && a < 9) ? mold : fora; continue; }
+      const i = x * 5 >> 4, k = j * N + i, cx = x >> 4, c = cy * L + cx; let p = d[y * FW + x];
+      for (const q of trocas) { const a = x - q.x0, b = y - q.y0; if (a < 0 || b < 0 || a >= q.w || b >= q.h) continue; const old = q.velho[b * q.w + a]; if (old === folhas[0][y * FW + x]) continue; const tt = q.t0 + Math.min(1.5, Math.hypot(x - q.cx, y - q.cy) * .009) + hash(k, 9) * .25; if (t < tt) p = old; else if (t < tt + .13) p = poeira; }
+      const so = sobre[k]; if (so) p = tinta(so);
+      if (escuta && Math.hypot(i - mira[0], j - mira[1]) < escuta) { const z = lente(k, i, j, cx, cy, c, v.chao[c], so), l = ((p & 255) + (p >> 8 & 255) + (p >> 16 & 255)) / 765; if (z) { const f = .5 + l * .55; p = rgb32(Math.min(255, z[0] * f) | 0, Math.min(255, z[1] * f) | 0, Math.min(255, z[2] * f) | 0); } else p = rgb32(l * 46 + 8 | 0, l * 46 + 9 | 0, l * 48 + 12 | 0); }
+      else if (mostraRio && D.RIO.d[k] < .4 && v.chao[c] !== 'rio' && (i + j) % 2 === 0 && Math.sin(D.RIO.s[k] * 4 - t * 4) > -.5) p = azul;
+      if (cel?.has(c) && naBorda(cx, cy, x & 15, y & 15, 2, 16)) p = borda;
+      o[u] = luz < 1 ? rgb32(sep(p & 255) | 0, sep(p >> 8 & 255) | 0, sep(p >> 16 & 255) | 0) : p;
+    } }
+    pinga(o, RW, RH, chovendo ? RW * RH * chovendo / 700 : garoa && !s ? RW * RH / 2600 : 0);
+    vista.getContext('2d').putImageData(vistaI, 0, 0); ctx.imageSmoothingEnabled = false; ctx.drawImage(vista, 0, 0, RW * zoomF * dens, RH * zoomF * dens); return;
+  }
+  const [X0, Y0, LG, AL] = longeR, M = AL * MOLD / SH, W = LG - 2 * M, HT = AL - 2 * M, d = new Uint32Array(iimg.data.buffer);
+  for (let j = 0, k = 0; j < NH; j++) for (let i = 0; i < N; i++, k++) {
+    const so = sobre[k]; let p = so ? tinta(so) : 0; const cx = i / P | 0, cy = j / P | 0, c = cy * L + cx;
+    if (escuta && Math.hypot(i - mira[0], j - mira[1]) < escuta) { const z = lente(k, i, j, cx, cy, c, v.chao[c], so); p = z ? (rgb32(z[0] | 0, z[1] | 0, z[2] | 0) & 0xffffff | 0xd0000000) >>> 0 : 0xc80c0908; }
+    else if (mostraRio && D.RIO.d[k] < .4 && v.chao[c] !== 'rio' && (i + j) % 2 === 0) p = azul;
+    if (cel?.has(c) && naBorda(cx, cy, i % P, j % P, 1, P)) p = borda; d[k] = p;
+  }
+  ictx.putImageData(iimg, 0, 0); ctx.fillStyle = est.fundo; ctx.fillRect(0, 0, cv.width, cv.height); const X = X0 + M + sx * 2, Y = Y0 + M + sy * 2, m = M * .5; ctx.fillStyle = est.moldura; ctx.fillRect(X - m, Y - m, W + 2 * m, HT + 2 * m);
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(folhaC, X, Y, W, HT); ctx.drawImage(inteira, X, Y, W, HT); if (luz < 1) { ctx.fillStyle = `rgba(0,0,0,${1 - luz})`; ctx.fillRect(X, Y, W, HT); }
+  const n = calmo ? 0 : chovendo ? 700 * chovendo : garoa && !s ? 160 : 0; ctx.fillStyle = 'rgba(230,236,240,.7)'; for (let q = 0; q < n; q++) ctx.fillRect(X + Math.random() * W, Y + Math.random() * (HT - 7 * escala), escala, 6 * escala); nomeia(t);
 }
 
 // ---------- painel ----------
@@ -260,7 +331,7 @@ function painel(logo = true) {
   $('#verba i').style.width = Math.min(100, verba / Math.max(G.VERBA, verba) * 100) + '%'; $('#sobra').textContent = verba;
   document.querySelectorAll('[data-verbo]').forEach(b => { b.setAttribute('aria-pressed', b.dataset.verbo === verbo); b.disabled = b.dataset.verbo !== 'mao' && (fase !== 'seca' || !!of); });
   $('#desfaz').disabled = fase !== 'seca' || !acoes.some(a => a[0] === ano && a[1] !== 'partido');
-  $('#chove').textContent = fase === 'chuva' ? 'Pular para o fim' : fase === 'fim' ? 'Ver o balanço' : fase === 'bonus' ? 'Agora é só olhar.' : of ? 'Responda à proposta antes' : 'Fazer chover'; $('#chove').disabled = !!of || fase === 'bonus'; $('#lingua').disabled = fase === 'chuva' || fase === 'bonus'; guia(); $('#repete').disabled = fase !== 'seca' || !hist.length;
+  $('#chove').textContent = fase === 'chuva' ? 'Pular para o fim' : fase === 'fim' ? 'Ver o balanço' : fase === 'bonus' ? 'Agora é só olhar.' : of ? 'Responda à proposta antes' : 'Fazer chover'; $('#chove').disabled = !!of || fase === 'bonus'; $('#inicio').disabled = $('#lingua').disabled = fase === 'chuva' || fase === 'bonus'; guia(); $('#repete').disabled = fase !== 'seca' || !hist.length;
   const max = Math.max(1, ...hist.flatMap(h => [h.n, h.fora])), ini = Math.max(0, hist.length - 20);
   $('#hist').replaceChildren(...hist.slice(ini).map((h, i) => { const s = document.createElement('span'); s.title = `Ano ${ini + i + 1}: ${plural(h.n, 'casa alagada', 'casas alagadas')}, ${plural(h.fora, 'família fora', 'famílias fora')}, ${V.relogio(h.dia)} por dia, ${Math.round(h.grau)}°`; for (const [q, cl] of [[h.n, 'agua'], [h.fora, 'fora']]) { const e = document.createElement('i'); e.className = cl; e.style.height = Math.max(2, q / max * 44) + 'px'; s.append(e); } return s; }));
   $('#hist').setAttribute('aria-label', hist.map((h, i) => `ano ${i + 1}: ${h.n} alagadas, ${h.fora} fora`).join('; ') || 'Sem chuvas ainda'); $('#hbox').hidden = $('#hchuva').hidden = !hist.length;
@@ -408,7 +479,7 @@ function balanco() {
   $('#segue').textContent = v.cassado ? 'Olhar a cidade' : 'Continuar a cidade'; regua(); d.showModal();
 }
 // a regua do antes e depois, e a imagem para guardar
-const retrato = w => { const c = document.createElement('canvas'), g = c.getContext('2d'), d = g.createImageData(N, NH); c.width = N; c.height = NH; D.cidade(w); for (let k = 0; k < NN; k++) { d.data[k * 4] = cor[k * 3]; d.data[k * 4 + 1] = cor[k * 3 + 1]; d.data[k * 4 + 2] = cor[k * 3 + 2]; d.data[k * 4 + 3] = 255; } g.putImageData(d, 0, 0); return c; };
+const retrato = w => { if (mapa !== 'calcada') { const c = document.createElement('canvas'), b = document.createElement('canvas'), g = c.getContext('2d'); b.width = FW; b.height = FA; c.width = N; c.height = NH; b.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(ESTILOS[mapa](w, null, 0).buffer), FW, FA), 0, 0); g.imageSmoothingQuality = 'high'; g.drawImage(b, 0, 0, N, NH); return c; } const c = document.createElement('canvas'), g = c.getContext('2d'), d = g.createImageData(N, NH); c.width = N; c.height = NH; D.cidade(w); for (let k = 0; k < NN; k++) { d.data[k * 4] = cor[k * 3]; d.data[k * 4 + 1] = cor[k * 3 + 1]; d.data[k * 4 + 2] = cor[k * 3 + 2]; d.data[k * 4 + 3] = 255; } g.putImageData(d, 0, 0); return c; };
 let fotos = null; const corta = () => { const c = $('#regua'), g = c.getContext('2d'), x = Math.round($('#onderegua').value / 100 * N); g.drawImage(fotos[1], 0, 0); if (x) g.drawImage(fotos[0], 0, 0, x, NH, 0, 0, x, NH); g.fillStyle = '#f0bf3a'; g.fillRect(x - 2, 0, 4, NH); };
 function regua() { const c = $('#regua'); c.width = N; c.height = NH; fotos = [retrato(G.novaCidade()), retrato(v)]; $('#onderegua').value = 50; corta(); }
 $('#onderegua').oninput = corta;
@@ -422,7 +493,7 @@ $('#ver').onclick = () => { const l = v.prop?.celulas; if (l) { const c = l[l.le
 // ---------- entrada ----------
 function celula(e) {
   const r = cv.getBoundingClientRect(), a = (e.clientX - r.left) * escala, b = (e.clientY - r.top) * escala, [X0, Y0, LG, AL] = longeR, M = AL * MOLD / SH, W = LG - 2 * M;
-  const i = perto ? camX + a / E : (a - X0 - M) / W * N, j = perto ? camY + b / E : (b - Y0 - M) / W * N; if (i < 0 || j < 0 || i >= N || j >= NH) return null; if (!escutando) mira = [i, j]; const x = i / P | 0, y = j / P | 0; return { c: id(x, y), x, y };
+  const i = perto ? camX + a / EE : (a - X0 - M) / W * N, j = perto ? camY + b / EE : (b - Y0 - M) / W * N; if (i < 0 || j < 0 || i >= N || j >= NH) return null; if (!escutando) mira = [i, j]; const x = i / P | 0, y = j / P | 0; return { c: id(x, y), x, y };
 }
 let arrasta = null; const move = (x, y) => { camX = prende(x, JW); camY = prende(y, JH, NH); clearTimeout(move.t); move.t = setTimeout(() => { mapinha(); onde(); }, 60); };
 cv.oncontextmenu = e => e.preventDefault();
@@ -440,7 +511,7 @@ cv.onpointerdown = e => {
 };
 cv.onpointermove = e => {
   if (dedos.has(e.pointerId)) dedos.set(e.pointerId, [e.clientX, e.clientY]);
-  if (arrasta) { const [x, y] = media(), q = escala / E; return move(arrasta[2] - (x - arrasta[0]) * q, arrasta[3] - (y - arrasta[1]) * q); }
+  if (arrasta) { const [x, y] = media(), q = escala / EE; return move(arrasta[2] - (x - arrasta[0]) * q, arrasta[3] - (y - arrasta[1]) * q); }
   if (toque && perto && Math.hypot(e.clientX - toque[0], e.clientY - toque[1]) > 9) { const f = toque[2]; toque = null; foco = f; comecaObra(f); }
   const f = celula(e); if (f?.c === foco?.c) return; const de = foco || f; foco = f; avisoT = 0; onde();
   if (pincel && f && !['derrubar', 'reformar', 'trilho'].includes(verbo)) { const n = Math.max(1, Math.abs(f.x - de.x), Math.abs(f.y - de.y)); for (let k = 0; k <= n; k++) { const c = id(Math.round(de.x + (f.x - de.x) * k / n), Math.round(de.y + (f.y - de.y) * k / n)); if (!pincel.has(c)) { pincel.add(c); faz(c); } } }
@@ -457,7 +528,7 @@ const cheia = () => { if (document.fullscreenElement) document.exitFullscreen();
 $('#cheia').onclick = cheia; $('#cheia').hidden = !document.fullscreenEnabled; document.addEventListener('fullscreenchange', () => { $('#cheia').textContent = document.fullscreenElement ? 'Sair da tela cheia' : 'Tela cheia'; });
 // ---------- janelas ----------
 const janelas = [...document.querySelectorAll('[data-janela]')];
-function abre(n) { for (const j of janelas) j.hidden = j.dataset.janela !== n || !j.hidden; for (const b of document.querySelectorAll('[data-abre]')) b.setAttribute('aria-expanded', !janelas.find(j => j.dataset.janela === b.dataset.abre).hidden); }
+function abre(n) { if (n === 'menu') vitrine(); for (const j of janelas) j.hidden = j.dataset.janela !== n || !j.hidden; for (const b of document.querySelectorAll('[data-abre]')) b.setAttribute('aria-expanded', !janelas.find(j => j.dataset.janela === b.dataset.abre).hidden); }
 document.querySelectorAll('[data-abre]').forEach(b => b.onclick = () => abre(b.dataset.abre)); document.querySelectorAll('.fecha').forEach(b => b.onclick = () => abre(null));
 document.querySelectorAll('.janela').forEach(j => { let p = null; const h = j.querySelector('.alca'); h.onpointerdown = e => { if (e.target.closest('button') || !larga()) return; const r = j.getBoundingClientRect(); p = [e.clientX - r.left, e.clientY - r.top]; h.setPointerCapture(e.pointerId); }; h.onpointermove = e => { if (!p) return; j.style.cssText = `left:${Math.max(0, Math.min(innerWidth - j.offsetWidth, e.clientX - p[0]))}px;top:${Math.max(0, Math.min(innerHeight - 50, e.clientY - p[1]))}px;right:auto;bottom:auto;transform:none`; }; h.onpointerup = h.onpointercancel = () => p = null; });
 const tema = t => { document.documentElement.dataset.tema = t; $('#tema').textContent = t === 'claro' ? 'Modo escuro' : 'Modo claro'; };
@@ -467,7 +538,25 @@ $('#tema').onclick = () => { const t = document.documentElement.dataset.tema ===
 let medeT = 0; addEventListener('resize', () => { clearTimeout(medeT); medeT = setTimeout(() => { const x = camX + JW / 2, y = camY + JH / 2; for (const j of document.querySelectorAll('.janela')) j.style.cssText = ''; tamanho(); if (perto) vai(x / P, y / P); }, 120); });
 $('#repete').onclick = () => { abre(null); chover(true); }; $('#desfaz').onclick = desfaz;
 $('#som').onclick = () => { Som.acorda(); $('#som').textContent = ['Tudo ligado', 'Sem trilha', 'Sem som'][Som.alterna()]; }; $('#lingua').onclick = troca; $('#lingua').textContent = idioma === 'en' ? 'Português' : 'English';
-$('#zera').onclick = () => { if (fase === 'chuva' || fase === 'bonus' || !confirm(tr('Voltar ao ano 1 e perder esta cidade?'))) return; acoes = []; ano = 1; hist = []; garoa = false; comeca(); guarda(); escolhePartido(); };
+const recomeca = () => { acoes = []; ano = 1; hist = []; garoa = false; comeca(); guarda(); escolhePartido(); };
+$('#zera').onclick = () => { if (fase !== 'chuva' && fase !== 'bonus' && confirm(tr('Voltar ao ano 1 e perder esta cidade?'))) recomeca(); };
+// ---------- tipo de mapa ----------
+function trocaMapa(m) {
+  if (m !== mapa) { const x = camX + JW / 2, y = camY + JH / 2; mapa = m; try { localStorage.setItem('garoa-mapa', m); } catch { /* so desta vez */ } tintas = new WeakMap(); tap.fill(0); iimg.data.fill(255); JW = 0; tamanho(); if (m !== 'calcada') folhaMuda(null, true); if (perto) { camX = prende(x - JW / 2, JW); camY = prende(y - JH / 2, JH, NH); } mapinha(); }
+  document.querySelectorAll('[data-mapa]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mapa === mapa));
+}
+function vitrine() { // cinco pedacos da mesma cidade, cada um num desenho
+  document.querySelectorAll('.mapas').forEach(l => { if (!l.children.length) l.append(...Object.entries(DESENHO).map(([k, d]) => { const b = document.createElement('button'), n = document.createElement('strong'), f = document.createElement('span'); b.dataset.mapa = k; n.textContent = d.nome; f.textContent = d.frase; b.append(document.createElement('canvas'), n, f); b.onclick = () => { trocaMapa(k); Som.toc(4, 1); }; return b; })); });
+  for (const k in DESENHO) { let c = null; document.querySelectorAll(`[data-mapa=${k}] canvas`).forEach(e => { if (!c) { Capa.amostra(c = e, k, v); return; } e.width = c.width; e.height = c.height; e.getContext('2d').drawImage(c, 0, 0); }); } Capa.solta(); trocaMapa(mapa);
+}
+// ---------- a abertura ----------
+const capa = $('#capa'), temCidade = () => acoes.length > 0 || ano > 1; let certeza = false;
+function menuCapa(lista) { certeza = false; $('#opcoes').hidden = lista; $('#escolheMapa').hidden = !lista; const c = $('#continua'); c.hidden = !temCidade(); c.textContent = `Continuar no ano ${ano}`; $('#novaCidade').textContent = 'Nova cidade'; $('#tipos').textContent = 'Tipo de mapa'; if (lista) $('#escolheMapa button').focus(); }
+function abreCapa() { abre(null); vitrine(); menuCapa(false); $('#linguaCapa').textContent = idioma === 'en' ? 'Português' : 'English'; if (!capa.open) capa.showModal(); Capa.cena($('#cena'), 0, calmo); }
+const entra = () => { capa.close(); Som.acorda(); if (!temCidade()) escolhePartido(); };
+$('#continua').onclick = entra; $('#novaCidade').onclick = () => { if (temCidade() && !certeza) { certeza = true; $('#novaCidade').textContent = `Apagar a cidade do ano ${ano}?`; return; } if (temCidade()) { capa.close(); Som.acorda(); recomeca(); } else entra(); };
+$('#tipos').onclick = () => menuCapa(true); $('#pronto').onclick = () => { menuCapa(false); $('#tipos').focus(); }; $('#linguaCapa').onclick = troca; capa.oncancel = e => { e.preventDefault(); if (!$('#escolheMapa').hidden) menuCapa(false); else if (temCidade()) entra(); }; $('#inicio').onclick = () => { if (fase !== 'chuva' && fase !== 'bonus') abreCapa(); };
+document.fonts.load('600 38px Plex').then(() => { Capa.titulo($('#titulao')); if (mapa === 'guia') folhaMuda(null, true); });
 // clique de mouse nao prende o foco: a barra de espaco continua sendo escutar
 document.addEventListener('click', e => { if (e.detail) e.target.closest?.('button')?.blur(); });
 addEventListener('keydown', e => {
@@ -498,11 +587,12 @@ function comeca() {
   marco = null; refaz(); fase = v.cassado ? 'fim' : 'seca'; soltos = []; bichosAntes = v.bichos; ultima = null; desdeFalha.fill(0); manchaDe.fill(0); lembra = A.novaChuva(ano === 1 ? G.novaCidade() : valeEm(ano - 1)); // a ultima chuva e refeita aos poucos, enquanto a cidade ja aparece
   garoa = ano > 1 && G.final(v, hist.at(-1)) === 'garoa'; garoaAntes = garoa; mudancas = []; arma = null; viajantes = []; bondes = []; velha = null; redesenha(); vez.fill(0); estaciona(); painel(); dica();
 }
-function relembra() { const ate = performance.now() + Math.max(14, Math.min(70, passoT * 450)); while (performance.now() < ate && lembra.t < A.DURACAO) for (let i = 0; i < 6; i++) A.passo(lembra); if (lembra.t >= A.DURACAO) { ultima = lembra; lembra = null; marca(ultima); destino(ultima); painel(); } }
+function relembra() { const ate = performance.now() + Math.max(14, Math.min(70, passoT * 450)); while (performance.now() < ate && lembra.t < A.DURACAO) for (let i = 0; i < 6; i++) A.passo(lembra); if (lembra.t >= A.DURACAO) { ultima = lembra; lembra = null; marca(ultima); destino(ultima); folhaMuda(null, true); painel(); } }
 comeca();
 let ant = 0, somT = 0; const RITMO = A.DURACAO / 26;
 function vive(ms) {
   requestAnimationFrame(vive); const dt = Math.min(.1, (ms - ant) / 1000); if (dt < .036) return; ant = ms; passoT = dt;
+  if (capa.open) { if (lembra) relembra(); Capa.cena($('#cena'), ms / 1000, calmo); return; }
   if (lembra) relembra(); if (sujo && ms > sujo && !pincel) contas();
   if (sim) { resto += dt * RITMO / A.DT; if (rapido) { const ate = performance.now() + 45; resto = 0; while (sim.t < A.DURACAO && performance.now() < ate) A.passo(sim); } for (; resto >= 1 && sim.t < A.DURACAO; resto--) A.passo(sim); boia(sim, dt); painelChuva(); $('#hora').style.width = sim.t / A.DURACAO * 100 + '%'; }
   if (!sim) { trafega(dt); passeia(dt); if (zoo[3]?.veio && !evento && Math.random() < dt / 14) Som.canta(); if (evento) passaBonus(dt); else { if (zoo[1]?.veio && Math.random() < dt / 11) Som.coaxa(); if (traf.dia > 150 && Math.random() < dt * (traf.dia - 150) / 260) Som.buzina(); } if (mudancas.length) anda(dt); }
@@ -511,6 +601,6 @@ function vive(ms) {
     Som.ambiente(chuva, escutando ? .5 : Math.min(1, agua / 900), sim ? 0 : Math.min(1, q / 12), sim || evento ? .1 : Math.max(.12, Math.min(1, (traf.dia - 110) / 60))); Som.musica(garoa ? 1 : claro, chuva > .15 ? chuva : 0); }
   quadro(ms / 1000); if (sim && sim.t >= A.DURACAO) { acabou(); $('#hora').style.width = 0; } if (!sim && avisoT && ms > avisoT) { avisoT = 0; dica(); }
 }
-if (!acoes.length && ano === 1) escolhePartido();
+abreCapa();
 requestAnimationFrame(vive);
-window.garoaTeste = { bonus, parou, verTrem, falha(i, tipo) { const q = LINHAS[i].quebra[0]; v.trens[i].falha = { tipo, onde: q }; parou(i, tipo); trens(); verTrem(i); }, politica, apura, adianta(s) { if (evento) { evento.t = s; for (let k = 0; k < NN; k++) if (vez[k]) vez[k] -= s; } }, faltam, vaiPasso, get passo() { return passo; }, faz: (b, c) => { verbo = b; return faz(c); }, get estado() { return { ano, verba, fase, hist: hist.map(h => h.n + '/' + h.fora), fora: v.g.fora, dia: V.relogio(traf.dia), elev: v.elev.filter(Boolean).length, andando: viajantes.length, avisos: avisadas.length, entulho: R.montes(v), grau: quente?.max, perto, apoio: Math.round(v.apoio), prop: v.prop && PROPOSTAS[v.prop.i].id, aceitas: v.aceitas.length, bichos: v.bichos, cassado: v.cassado, acoes: acoes.length, garoa, partido: v.partido, intencao, comicios: v.comicios, promessa: v.promessa?.i ?? null }; }, quadro, ate(t) { while (sim && sim.t < t) A.passo(sim); }, responder, balanco, get zoo() { return zoo.map(b => [b.nome, b.tem, b.meta]); }, vai, longe, ano(faca) { faca?.(); chover(false); this.ate(A.DURACAO); acabou(); return this.estado; }, get v() { return v; } };
+window.garoaTeste = { trocaMapa, abreCapa, get mapa() { return mapa; }, bonus, parou, verTrem, falha(i, tipo) { const q = LINHAS[i].quebra[0]; v.trens[i].falha = { tipo, onde: q }; parou(i, tipo); trens(); verTrem(i); }, politica, apura, adianta(s) { if (evento) { evento.t = s; for (let k = 0; k < NN; k++) if (vez[k]) vez[k] -= s; } }, faltam, vaiPasso, get passo() { return passo; }, faz: (b, c) => { verbo = b; return faz(c); }, get estado() { return { ano, verba, fase, hist: hist.map(h => h.n + '/' + h.fora), fora: v.g.fora, dia: V.relogio(traf.dia), elev: v.elev.filter(Boolean).length, andando: viajantes.length, avisos: avisadas.length, entulho: R.montes(v), grau: quente?.max, perto, apoio: Math.round(v.apoio), prop: v.prop && PROPOSTAS[v.prop.i].id, aceitas: v.aceitas.length, bichos: v.bichos, cassado: v.cassado, acoes: acoes.length, garoa, partido: v.partido, intencao, comicios: v.comicios, promessa: v.promessa?.i ?? null }; }, quadro, ate(t) { while (sim && sim.t < t) A.passo(sim); }, responder, balanco, get zoo() { return zoo.map(b => [b.nome, b.tem, b.meta]); }, vai, longe, ano(faca) { faca?.(); chover(false); this.ate(A.DURACAO); acabou(); return this.estado; }, get v() { return v; } };

@@ -2,15 +2,16 @@ import { L, H, hash, REGIOES } from '../js/sim/mapa.js';
 import { novaCidade, obra, fechaAno } from '../js/sim/gente.js';
 import { LINHAS } from '../js/sim/trens.js';
 import * as D from '../js/tela/pedra.js';
-import { ESTILOS, placa, T, W, A } from './estilos.js';
+import { ESTILOS, placa, T, W, A } from '../js/tela/estilos.js';
 const $ = s => document.querySelector(s), cv = $('#mapa'), ctx = cv.getContext('2d', { alpha: false }), calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FICHA = {
   calcada: ['Calçada', 'O mapa de hoje: pedra portuguesa, visto de cima.', 'Ganha na água, que corre pedra por pedra. Perde nos prédios, que só aparecem pelo telhado e pela sombra.'],
+  disquete: ['Disquete', 'Dezesseis cores, no espírito dos jogos de cidade de 1989. Azulejos desenhados aqui.', 'Ganha na memória: você já sabe ler esse mapa. Perde na delicadeza, porque tudo grita na mesma altura.'],
   carta: ['Carta', 'Mapa antigo em papel. A rua é hachura, o prédio aparece de perfil e a casa é um sinal pequeno.', 'Ganha na calma: o olho acha rio, prédio e árvore na hora. Perde no peso, porque a cidade ruim fica bonita demais.'],
   candeia: ['Candeia', 'A cidade à noite. Só há luz onde mora gente.', 'Ganha no sentido: família expulsa é janela apagada, e a enchente apaga a rua inteira. Perde em clareza de dia, com asfalto e lote quase iguais.'],
   guia: ['Guia de ruas', 'O guia de papel que ficava no porta-luvas, com quadra, avenida amarela e malha de busca.', 'Ganha na leitura: cada tipo de lugar tem a sua cor. Perde no clima, e a água disputa atenção com o amarelo.'],
 };
-const COR = { calcada: ['#c5c7ca', '#d0402f', '#3b8fc4', '#232326'], carta: ['#fbf8ef', '#a83c46', '#3f7392', '#26262a'], candeia: ['#c9c2b2', '#e07a2e', '#4f9db2', '#ffc35a'], guia: ['#ffffff', '#d8432f', '#2458a6', '#26242c'] };
+const COR = { calcada: ['#c5c7ca', '#d0402f', '#3b8fc4', '#232326'], disquete: ['#ffffff', '#aa0000', '#0000aa', '#000000'], carta: ['#fbf8ef', '#a83c46', '#3f7392', '#26262a'], candeia: ['#c9c2b2', '#e07a2e', '#4f9db2', '#ffc35a'], guia: ['#ffffff', '#d8432f', '#2458a6', '#26242c'] };
 let estilo = new URLSearchParams(location.search).get('mapa') || 'carta', corte = .5, cheia = false, zoom = innerWidth < 760 ? 1 : 2, camX = 52 * T, camY = 47 * T, sujo = true; if (!FICHA[estilo]) estilo = 'carta';
 const dados = await (await fetch('cidade.json')).json(); await document.fonts.load('600 24px Plex'); $('#a2').textContent = `Ano ${dados.ano}`; document.querySelector('[data-ano="0"]').textContent = `Ano ${dados.ano}`;
 const antes = novaCidade(), depois = novaCidade();

@@ -327,7 +327,15 @@ Pedido do usuário.
 - **Zé Faísca** é o sétimo da Agência: provoca as três falhas, uma por vez.
 - **Robôs:** 18 partidas. Quem nunca revisa ainda ganha, com a viagem 9 minutos mais longa e 15 pontos de apoio a menos.
 - **Partidas salvas:** a chave agora é `garoa-cidade-4`.
-- **Estudo do mapa** (`docs/estudo/`): a mesma partida em Calçada, Carta, Candeia e Guia de ruas. `tools/estudo.mjs` refaz os dados. O jogo continua em Calçada até o usuário escolher.
+- **Estudo do mapa** (`docs/estudo/`): a mesma partida em Calçada, Carta, Candeia e Guia de ruas. `tools/estudo.mjs` refaz os dados. Virou escolha do jogador: ver abaixo.
+
+## Abertura e tipos de mapa
+
+Pedido do usuário, com SimCity de 1989 e Micropolis como referência. Só o espírito: nenhum desenho, código ou nome deles entra aqui.
+
+- **Abertura** (`tela/capa.js`): placa de estrada em 16 cores. Continuar, Nova cidade (pede confirmação se há partida), Tipo de mapa e idioma. Volta pelo Menu, em "Tela inicial".
+- **Cinco mapas** (`tela/estilos.js`): Calçada (padrão), Disquete (novo), Carta, Candeia e Guia de ruas. A escolha fica em `garoa-mapa` e não muda regra nem partida salva.
+- **Como pinta:** fora da Calçada, a cidade é uma folha de 16 pixels por célula, refeita só onde houve obra. Na chuva, a folha é refeita aos poucos com a água do momento.
 
 ## Fatos que calibram
 

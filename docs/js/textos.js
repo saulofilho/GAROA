@@ -6,7 +6,25 @@ const chave = s => s.replace(RR, '@').replace(NUM, '#');
 const PARES = `
 Uma cidade para desfazer|A city to undo
 GAROA: uma cidade para desfazer|GAROA: a city to undo
-Mapa da cidade em pedra portuguesa. Setas movem, Enter aplica a obra, M mostra a cidade inteira.|City map in Portuguese paving stone. Arrows move, Enter does the work, M shows the whole city.
+Continuar no ano #|Continue in year #
+Nova cidade|New city
+Apagar a cidade do ano #?|Erase the city in year #?
+Tipo de mapa|Map style
+Tela inicial|Title screen
+Pronto|Done
+GAROA|GAROA
+uma cidade para desfazer|a city to undo
+Calçada|Pavement
+Pedra portuguesa, vista de cima.|Portuguese paving stone, seen from above.
+Disquete|Floppy
+16 cores, como em 1989.|16 colours, as in 1989.
+Carta|Chart
+Mapa antigo, em papel.|An old map, on paper.
+Candeia|Oil lamp
+Noite. Só há luz onde mora gente.|Night. The only lights are where people live.
+Guia de ruas|Street atlas
+O guia que ficava no porta-luvas.|The one that lived in the glove box.
+Mapa da cidade. Setas movem, Enter aplica a obra, M mostra a cidade inteira.|City map. Arrows move, Enter does the work, M shows the whole city.
 Mapa pequeno da cidade. Clique para ir até lá.|Small city map. Click to go there.
 Ver a cidade inteira|See the whole city
 Obras deste ano:|Works this year:

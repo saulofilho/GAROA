@@ -4,11 +4,13 @@
 
 **[Jogar](https://saulofilho.github.io/GAROA/)** · no navegador, sem instalar nada · [README in English](README.en.md)
 
+![A abertura: uma placa verde de estrada com o nome GAROA e o menu, a cidade cinza de um lado e o rio aberto com árvores do outro](img/abertura.webp)
+
 | Ano 1 | Ano 15 |
 | --- | --- |
 | ![A cidade no começo: quase toda cinza, com verde só num canto e um rio marrom e reto](img/antes.webp) | ![A mesma cidade depois: seis rios abertos, jardins, faixas de ônibus vermelhas e prédios reformados em amarelo](img/depois.webp) |
 
-A cidade é inventada, inspirada em São Paulo, e toda feita em pedra portuguesa vista de cima. São doze regiões e 2.382 famílias, do Aeroporto ao Aterro.
+A cidade é inventada, inspirada em São Paulo, feita em pedra portuguesa vista de cima, ou no mapa que você escolher. São doze regiões e 2.382 famílias, do Aeroporto ao Aterro.
 
 ## Como se joga
 
@@ -98,11 +100,23 @@ Os números de chuva, calor e aluguel foram ajustados para o jogo. Não são med
 
 O caminho até aqui está no [plano](PLAN.md) e no [mood board](https://saulofilho.github.io/GAROA/moodboard/).
 
-## Outros desenhos para o mapa
+## Tipos de mapa
 
-O [estudo do mapa](https://saulofilho.github.io/GAROA/estudo/) mostra a mesma cidade, no ano 1 e no ano 15, em quatro desenhos: Calçada (o do jogo), Carta, Candeia e Guia de ruas. Carta e Candeia partem de dois trabalhos do MEK lab, [CarDOSgraphy](https://lab.mektxt.com/cardosgraphy/) e [Taperlight](https://lab.mektxt.com/taperlight/), com desenhos feitos aqui.
+![A placa com os cinco mapas para escolher: Calçada, Disquete, Carta, Candeia e Guia de ruas](img/mapas.webp)
 
-![A cidade nos quatro desenhos: pedra portuguesa, mapa de papel, noite com janelas acesas e guia de ruas](img/estudo.webp)
+Escolha em **Tipo de mapa**, na abertura, ou no **Menu** durante o jogo. A partida é a mesma; só o desenho muda.
+
+| mapa | como é |
+| --- | --- |
+| Calçada | pedra portuguesa, vista de cima |
+| Disquete | 16 cores, no espírito dos jogos de cidade de 1989, com azulejos desenhados aqui |
+| Carta | mapa antigo em papel, com os prédios de perfil |
+| Candeia | noite; só há luz onde mora gente |
+| Guia de ruas | o guia de papel que ficava no porta-luvas |
+
+O [estudo do mapa](https://saulofilho.github.io/GAROA/estudo/) mostra a mesma cidade, no ano 1 e no ano 15, nos cinco desenhos, lado a lado. Carta e Candeia partem de dois trabalhos do MEK lab, [CarDOSgraphy](https://lab.mektxt.com/cardosgraphy/) e [Taperlight](https://lab.mektxt.com/taperlight/), com desenhos feitos aqui.
+
+![A cidade em quatro dos desenhos: pedra portuguesa, mapa de papel, noite com janelas acesas e guia de ruas](img/estudo.webp)
 
 ## Fonte
 
