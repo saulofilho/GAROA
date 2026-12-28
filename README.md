@@ -4,17 +4,17 @@
 
 **[Jogar](https://saulofilho.github.io/GAROA/)** · no navegador, sem instalar nada · [README in English](README.en.md)
 
-| Ano 1 | Ano 17 |
+| Ano 1 | Ano 15 |
 | --- | --- |
-| ![A cidade no começo: quase toda cinza, com verde só num canto e um rio marrom e reto](img/antes.webp) | ![A mesma cidade depois: três rios abertos, jardins, faixas de ônibus vermelhas e prédios reformados em amarelo](img/depois.webp) |
+| ![A cidade no começo: quase toda cinza, com verde só num canto e um rio marrom e reto](img/antes.webp) | ![A mesma cidade depois: seis rios abertos, jardins, faixas de ônibus vermelhas e prédios reformados em amarelo](img/depois.webp) |
 
-A cidade é inventada, inspirada em São Paulo, e toda feita em pedra portuguesa vista de cima. São nove regiões e 1.753 famílias.
+A cidade é inventada, inspirada em São Paulo, e toda feita em pedra portuguesa vista de cima. São doze regiões e 2.382 famílias, do Aeroporto ao Aterro.
 
 ## Como se joga
 
-![A tela do jogo: o mapa ocupa tudo, com as obras à esquerda, os quatro números em cima e a janela Cidade aberta](img/tela.jpg)
+![A tela do jogo: o mapa ocupa tudo, com as obras à esquerda, os quatro números em cima e a janela Eleição aberta](img/tela.jpg)
 
-O mapa ocupa a tela inteira. **Cidade**, **Bichos**, **Bônus** e **Menu**, no alto à direita, abrem janelas que você pode arrastar. A tela é escura; o modo claro está no Menu.
+O mapa ocupa a tela inteira. **Cidade**, **Bichos**, **Eleição**, **Bônus** e **Menu**, no alto à direita, abrem janelas que você pode arrastar. A tela é escura; o modo claro está no Menu.
 
 Uma partida tem 20 anos. Na seca você tem obras para gastar. Depois você faz chover e só olha: a água desce pelo relevo, entope no cano, invade a rua, e os moradores sobem no telhado.
 
@@ -30,17 +30,27 @@ Uma partida tem 20 anos. Na seca você tem obras para gastar. Depois você faz c
 | Levar entulho | o que você derruba entope o cano até alguém levar |
 | Faixa de ônibus e Trilho | tiram gente do carro antes de você tirar a pista |
 
-**A garoa chega** quando, no mesmo ano, há até 5 casas alagadas, até 53 famílias fora, uma viagem diária mais curta que 2h48 e nenhuma região acima de 43,5°. Bairro melhor fica mais caro, então dá para acabar com a enchente e expulsar todo mundo. Esse é um dos oito finais.
+**A garoa chega** quando, no mesmo ano, há até 5 casas alagadas, até 71 famílias fora, uma viagem diária mais curta que 2h57 e nenhuma região acima de 43,5°. Bairro melhor fica mais caro, então dá para acabar com a enchente e expulsar todo mundo. Esse é um dos oito finais.
 
-No caminho há eleição a cada 4 anos, oito propostas de quem quer uma pista nova ou uma torre, e sete bichos que só voltam quando o mapa permite.
+No caminho há oito propostas de quem quer uma pista nova ou uma torre, e nove bichos e insetos que só voltam quando o mapa permite.
+
+## Eleição
+
+Você começa escolhendo um partido. O **Chão Livre**, da Tia Enxurrada, joga com as regras de sempre. O **Concreto Já**, do Doutor Betoneira, dá 25 obras a mais por ano, mas cobra caro de quem recusa proposta.
+
+A cada 4 anos a campanha abre: três comícios, uma promessa na TV e a apuração, região por região. Campanha ajuda quem está perto de ganhar, e não salva governo ruim. Promessa quebrada custa apoio.
 
 | Segure **espaço**: os rios enterrados | Segure **Q**: o calor |
 | --- | --- |
-| ![Os três córregos no cano e o leito antigo do rio grande, com curvas](img/chao.webp) | ![Mapa de calor: azul nos bairros ricos e no lago, laranja e vermelho no resto](img/calor.webp) |
+| ![Os seis córregos no cano e o leito antigo do rio grande, com curvas](img/chao.webp) | ![Mapa de calor: azul nos bairros ricos e no lago, laranja e vermelho no resto](img/calor.webp) |
 
 ## Bônus
 
-No botão **Bônus**, no alto à direita. Um desastre por ano, se você quiser: invasão alienígena, furacão, terremoto, chuva de granizo, infestação de ratos e ataque de baratas. Ninguém perde a casa neles. Custam apoio e ficam anotados no balanço final.
+O botão **Bônus**, no alto à direita, abre a Agência de Indesejáveis: Dona Cascuda (baratas), Tonico Ratazana (ratos), Fiscal Zorb (alienígenas), furacão, terremoto e granizo. Escolha um por ano, mande e clique no mapa. A ideia de contratar gente indesejável vem do jogo *Constructor* (1997); os personagens são daqui. Ninguém perde a casa neles. Custam apoio e ficam anotados no balanço final.
+
+![Retratos em pixel art dos seis indesejáveis e dos nove bichos e insetos](img/personagens.webp)
+
+![Dona Cascuda sai do córrego no cano, cercada de baratas, no meio da avenida](img/barata.webp)
 
 ![Um disco voador roxo leva um prédio vazio com um facho de luz](img/alien.webp)
 
@@ -76,7 +86,7 @@ node tools/teste.mjs
 node tools/teste-idioma.mjs
 ```
 
-O primeiro comando abre o jogo em `localhost:9643`. O segundo põe 15 robôs para jogar até 20 anos e confere que três estratégias diferentes ganham e que uma ideia só nunca basta. O terceiro confere que toda frase tem inglês.
+O primeiro comando abre o jogo em `localhost:9643`. O segundo põe 17 robôs para jogar até 20 anos e confere que três estratégias diferentes ganham e que uma ideia só nunca basta. O terceiro confere que toda frase tem inglês.
 
 Os números de chuva, calor e aluguel foram ajustados para o jogo. Não são medidas de São Paulo.
 

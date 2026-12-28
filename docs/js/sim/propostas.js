@@ -1,16 +1,16 @@
 // Quem bate na porta: obra e apoio agora, problema depois. Cada proposta mexe no mapa de verdade.
-import { L, id, hash, regiao, CORREGO, FUNDO, sobElevado } from './terreno.js';
+import { L, H, TUDO, id, hash, regiao, CORREGO, FUNDO, sobElevado } from './terreno.js';
 import { GALPOES, VARZEA, ELEVADO, JARDINS, REPRESA } from './mapa.js';
-const todas = Array.from({ length: L * L }, (_, c) => c);
+const todas = Array.from({ length: TUDO }, (_, c) => c);
 const chaoLivre = (v, c) => v.dono[c] < 0 && !v.via[c] && !FUNDO[v.chao[c]];
 const dentro = (x, y, w, h) => { const r = []; for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) r.push(id(i, j)); return r; };
 // o terreno livre de w x h com a maior nota
 function terreno(v, w, h, nota) {
   let m = -1e9, r = null;
-  for (let y = 0; y <= L - h; y++) for (let x = 0; x <= L - w; x++) { const n = nota(id(x, y), x, y); if (n <= m || n === -Infinity) continue; const l = dentro(x, y, w, h); if (l.every(c => chaoLivre(v, c))) { m = n; r = l; } }
+  for (let y = 0; y <= H - h; y++) for (let x = 0; x <= L - w; x++) { const n = nota(id(x, y), x, y); if (n <= m || n === -Infinity) continue; const l = dentro(x, y, w, h); if (l.every(c => chaoLivre(v, c))) { m = n; r = l; } }
   return r;
 }
-const verdeEm = (v, x, y, d) => { let q = 0; for (let j = Math.max(0, y - d); j <= Math.min(L - 1, y + d); j++) for (let i = Math.max(0, x - d); i <= Math.min(L - 1, x + d); i++) if (v.chao[id(i, j)] === 'jardim' || v.chao[id(i, j)] === 'rio') q++; return q; };
+const verdeEm = (v, x, y, d) => { let q = 0; for (let j = Math.max(0, y - d); j <= Math.min(H - 1, y + d); j++) for (let i = Math.max(0, x - d); i <= Math.min(L - 1, x + d); i++) if (v.chao[id(i, j)] === 'jardim' || v.chao[id(i, j)] === 'rio') q++; return q; };
 const pertoCano = c => { let m = 99; for (const k of CORREGO) m = Math.min(m, Math.abs(k % L - c % L) + Math.abs((k / L | 0) - (c / L | 0))); return m; };
 const CANO = Uint8Array.from(todas, c => Math.min(99, pertoCano(c)));
 function ergue(v, tipo, l, w, h, andares) {
@@ -48,9 +48,9 @@ export function sorteia(v) {
   const l = PROPOSTAS.map((p, i) => [hash(v.ano, i, 500), i]).sort((a, b) => a[0] - b[0]);
   for (const [, i] of l) { if (v.viu.includes(i)) continue; const celulas = PROPOSTAS[i].acha(v); if (celulas) { v.prop = { i, celulas }; return; } }
 }
-export function responde(v, sim) {
+export function responde(v, sim, recusa = RECUSA) {
   if (!v.prop) return { ok: false, custo: 0, celulas: [], texto: '' };
-  const { i, celulas } = v.prop, p = PROPOSTAS[i]; v.viu.push(i); v.prop = null; v.apoio = Math.max(0, Math.min(100, v.apoio + (sim ? ACEITA : RECUSA)));
+  const { i, celulas } = v.prop, p = PROPOSTAS[i]; v.viu.push(i); v.prop = null; v.apoio = Math.max(0, Math.min(100, v.apoio + (sim ? ACEITA : recusa)));
   if (sim) { p.faz(v, celulas); v.aceitas.push(i); }
   return { ok: true, custo: sim ? -p.obras : 0, celulas, texto: sim ? p.depois : 'Recusada. Alguém vai lembrar disso na eleição.' };
 }

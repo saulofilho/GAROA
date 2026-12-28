@@ -128,6 +128,106 @@ Você já aceitou 1.|You have accepted 1 so far.
 Com 5, a cidade vira mais do mesmo.|At 5, the city becomes more of the same.
 Aceitar agrada agora.|Accepting pleases people now.
 Recusar custa apoio.|Refusing costs support.
+Aeroporto|Airport
+Conjuntos|Housing Blocks
+Aterro|Landfill
+Jataí|Jataí bee
+Vaga-lume|Firefly
+# de # jardins de # anos fora dos bairros que já tinham.|# of # gardens 2 years old, outside the districts that already had some.
+# de # jardins de # anos longe da luz da avenida.|# of # gardens 5 years old, away from avenue lights.
+Seis córregos correm dentro de canos, embaixo da rua.|Six streams run inside pipes, under the street.
+Seis córregos no cano e o leito antigo do rio, antes de ser retificado.|Six piped streams and the river's old bed, before it was straightened.
+Você tem # anos e quatro eleições.|You have # years and four elections.
+Eleição|Election
+Prometer na TV|Promise on TV
+Agência de Indesejáveis|Undesirables Agency
+Um por ano.|One a year.
+Ninguém perde a casa, custa # de apoio e fica anotado no balanço.|Nobody loses their home, it costs # support and shows up in the final tally.
+Escolha seu partido|Pick your party
+Concorrer por este|Run for this one
+Apuração|Vote count
+Prometido.|Promised.
+A cobrança vem na próxima eleição.|Payback comes at the next election.
+Contando os votos.|Counting the votes.
+Pular a apuração|Skip the count
+Seguir|Go on
+Clique no mapa|Click the map
+Mandar para o mapa|Send to the map
+Promessa cumprida: mais # de apoio.|Promise kept: # more support.
+Promessa quebrada: menos # de apoio.|Promise broken: # less support.
+Chão Livre|Free Ground
+Concreto Já|Concrete Now
+Tia Enxurrada|Auntie Flood
+Doutor Betoneira|Doctor Mixer
+Menos laje, mais quintal.|Less slab, more backyard.
+Obra parada é obra prometida.|A stalled project is a promised project.
+As regras de sempre.|The usual rules.
+Recusar proposta custa # de apoio.|Refusing a proposal costs # support.
+Mais # obras por ano.|# more works a year.
+Recusar proposta custa # de apoio, porque foi o partido que mandou.|Refusing a proposal costs # support, because the party sent it.
+# casas alagadas a menos|# fewer flooded homes
+# minutos a menos de viagem por dia|# fewer minutes of travel a day
+# árvores a mais na rua|# more trees on the street
+Partido se escolhe no ano #.|You pick a party in year #.
+A campanha só abre em ano de eleição.|The campaign only opens in an election year.
+Acabou a voz.|You lost your voice.
+São # comícios por campanha.|You get # rallies per campaign.
+Teve som, palanque e pastel.|There was a stage, a sound truck and fried pastry.
+Uma promessa por mandato.|One promise per term.
+Campanha aberta.|The campaign is open.
+Clique numa região para fazer comício: # de #, # obras cada.|Click a region to hold a rally: # of #, # works each.
+Pesquisa de hoje.|Today's poll.
+A campanha abre em # ano.|The campaign opens in # year.
+A campanha abre em # anos.|The campaign opens in # years.
+Uma promessa rende # pontos agora.|A promise earns # points now.
+Cumprida, vale # de apoio; quebrada, tira #.|Kept, it is worth # support; broken, it costs #.
+Tia Enxurrada venceu com #%.|Auntie Flood won with #%.
+Doutor Betoneira venceu com #%.|Doctor Mixer won with #%.
+Mais # anos.|# more years.
+Eleição depois desta chuva.|Election after this rain.
+Pesquisa: #%.|Poll: #%.
+Eleição: você ficou, com #% dos votos.|Election: you stayed, with #% of the votes.
+Mas a urna deu #%, e era preciso metade dos votos.|But the ballot gave you #%, and you needed half the votes.
+Dona Cascuda|Mrs. Crusty
+Síndica do esgoto|Sewer landlady
+Moro aqui desde antes do asfalto.|I have lived here since before the asphalt.
+Quem sobe à noite sou eu, quem paga condomínio é você.|I come up at night, you pay the fees.
+Sai do córrego que ainda está no cano.|Comes out of any stream still in its pipe.
+O aluguel em volta cai por # anos.|Rent nearby drops for # years.
+Tonico Ratazana|Tony Ratso
+Corretor de entulho|Rubble realtor
+Caçamba na porta?|A skip at your door?
+Vista privilegiada.|Prime view.
+Em dois anos eu derrubo qualquer aluguel.|Give me two years and I bring any rent down.
+Sai do entulho mais perto do alvo.|Comes out of the rubble closest to the target.
+Fiscal Zorb|Inspector Zorb
+Vistoria interplanetária|Interplanetary inspection
+Prédio vazio com gente na rua.|Empty buildings and people on the street.
+No meu planeta isso é crime.|On my planet that is a crime.
+Vou recolher as provas.|I will collect the evidence.
+Leva os # prédios vazios mais perto do alvo, sem deixar entulho.|Takes the # empty buildings closest to the target and leaves no rubble.
+Ventania|Gale
+Destelhadora autônoma|Freelance roof remover
+Árvore, galpão, outdoor de candidato.|Trees, warehouses, campaign billboards.
+Eu não escolho lado.|I don't take sides.
+Cruza a cidade na altura do alvo.|Crosses the city level with the target.
+Derruba árvores e galpões.|Knocks down trees and warehouses.
+Seu Abalo|Mr. Tremor
+Demolição sem alvará|Demolition, no permit
+Trinco o cano, solto o rio e nem peço nota fiscal.|I crack the pipe, free the river and never ask for a receipt.
+Racha o cano, abre trechos do córrego e derruba prédio vazio.|Cracks the pipe, opens parts of the stream and drops empty buildings.
+Deixa muito entulho.|Leaves a lot of rubble.
+Pedrita Gelada|Icy Pebbles
+Terceirizada do clima|Weather subcontractor
+Muda nova é a minha preferida.|Fresh saplings are my favorite.
+Capô de carro também.|Car hoods too.
+Mata mudas em volta do alvo e entope bueiros.|Kills saplings around the target and clogs drains.
+Clique no mapa: onde Dona Cascuda deve agir?|Click the map: where should Mrs. Crusty strike?
+Clique no mapa: onde Tonico Ratazana deve agir?|Click the map: where should Tony Ratso strike?
+Clique no mapa: onde Fiscal Zorb deve agir?|Click the map: where should Inspector Zorb strike?
+Clique no mapa: onde Ventania deve agir?|Click the map: where should Gale strike?
+Clique no mapa: onde Seu Abalo deve agir?|Click the map: where should Mr. Tremor strike?
+Clique no mapa: onde Pedrita Gelada deve agir?|Click the map: where should Icy Pebbles strike?
 casa alagada|flooded home
 casas alagadas|flooded homes
 família fora|family gone
@@ -263,7 +363,7 @@ Vinte anos de obra e ainda tem sofá em cima da laje.|Twenty years of works and 
 O rio não leu o projeto.|The river did not read the plan.
 Sem mandato|Out of office
 A apuração acabou cedo.|The count ended early.
-Quem ganhou prometeu uma avenida.|The winner promised an avenue.
+Quem ganhou já mandou trocar a placa.|The winner has already had the sign changed.
 Depois de 1 ano|After 1 year
 Depois de 20 anos|After 20 years
 Casas alagadas|Flooded homes

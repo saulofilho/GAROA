@@ -1,15 +1,15 @@
 import { BONUS } from '../docs/js/sim/bonus.js';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { availableParallelism } from 'node:os';
-import { avalia, montes, mora, regiao, REGIOES, CORREGO, CORREGOS, FUNDO, ELEV_X, ELEV_Y, L, id, hash } from '../docs/js/sim/terreno.js';
+import { avalia, montes, mora, regiao, REGIOES, CORREGO, CORREGOS, FUNDO, ELEV_X, ELEV_Y, L, H, TUDO, id, hash } from '../docs/js/sim/terreno.js';
 import { chove, casasAlagadas, guardada } from '../docs/js/sim/agua.js';
 import { transito, relogio, V } from '../docs/js/sim/viagem.js';
 import { calor, sombra } from '../docs/js/sim/calor.js';
-import { novaCidade, fechaAno, final, obra, desfecho, MANDATO, PRAZO, N0, VERBA, FAMILIAS, TOLERA, SECO, FRESCO, HOJE, QUENTE, REGRA } from '../docs/js/sim/gente.js';
+import { novaCidade, fechaAno, final, obra, desfecho, MANDATO, PRAZO, N0, VERBA, FAMILIAS, TOLERA, SECO, FRESCO, HOJE, QUENTE, REGRA, ALAGA0 } from '../docs/js/sim/gente.js';
 // para experimentar outra calibragem: R='{"rio":4}' node tools/teste.mjs
 Object.assign(REGRA, JSON.parse(process.env.R || '{}'));
 const fecha = s => Math.abs(s.conta.tinha + s.conta.chuva + s.conta.chegou - s.conta.solo - s.conta.sai - guardada(s)) / s.conta.chuva;
-const ANOS = 20, todas = [...Array(L * L).keys()], RUA = novaCidade().via;
+const ANOS = 20, todas = [...Array(TUDO).keys()], RUA = novaCidade().via;
 const NO = CORREGOS.map(p => p.map(c => [c % L, c / L | 0])), longe = Float32Array.from(todas, c => Math.min(...NO.flat().map(([x, y]) => Math.hypot(x - c % L, y - (c / L | 0)))));
 const pede = (verbo, l) => l.map(c => [verbo, c]), mistura = (...ls) => { const r = []; for (let i = 0; i < 400; i++) for (const [l, n] of ls) r.push(...l.slice(i * n, i * n + n)); return r; };
 const quebra = (v, f) => pede('quebrar', todas.filter(c => v.dono[c] < 0 && v.chao[c] !== 'jardim' && !FUNDO[v.chao[c]] && f(c)));
@@ -37,27 +37,30 @@ const robos = {
   'agua, moradia, arvore, sem transporte': v => [...casa(v), ...limpa(v), ...mistura([agua(v), 4], [planta(v), 3])],
   'agua, moradia, faixa, sem arvore': v => [...faixas(), ...casa(v), ...limpa(v), ...agua(v)],
   'faixa, moradia, agua com arvore': v => [...faixas(), ...casa(v), ...limpa(v), ...mistura([agua(v), 4], [planta(v), 3])],
-  'arvore primeiro, agua depois': v => [...casa(v), ...(v.ano < 6 ? planta(v) : []), ...limpa(v), ...faixas(), ...agua(v), ...planta(v)],
+  'arvore primeiro, agua depois': v => [...(v.ano % 4 ? [] : [['comicio', 9], ['comicio', 5], ['comicio', 8]]), ...casa(v), ...(v.ano < 6 ? planta(v) : []), ...limpa(v), ...faixas(), ...agua(v), ...planta(v)],
   'agua primeiro, arvore no fim': v => [...casa(v), ...limpa(v), ...faixas(), ...agua(v), ...(v.ano > 10 ? planta(v) : [])],
   'moradia antes, trilho, resto': v => [...casaJa(v), ...trilhos(v), ...limpa(v), ...mistura([agua(v), 4], [planta(v), 3])],
 };
+robos['ruim, com campanha'] = v => [...(v.ano === 1 ? [['partido', 1]] : []), ...(v.ano % 4 ? [] : [['comicio', 9], ['comicio', 5], ['comicio', 8], ['promessa', 2]]), ...robos['so derrubar'](v)];
+robos['boa, no Concreto'] = v => [...(v.ano === 1 ? [['partido', 1]] : []), ...(v.ano % 4 ? [] : [['comicio', 9], ['comicio', 5], ['promessa', 0]]), ...robos['faixa, moradia, agua com arvore'](v)];
+const POLITICA = ['partido', 'comicio', 'promessa'];
 const boa = v => robos['faixa, moradia, agua com arvore'](v);
 Object.assign(robos, { 'boa, mas aceita tudo': boa, 'boa, aceita duas': boa });
 Object.assign(robos, { 'so bonus': () => [] });
 const BRINCA = ['terremoto', 'alien', 'furacao', 'rato', 'barata', 'granizo'];
 const responde = { 'boa, mas aceita tudo': () => true, 'boa, aceita duas': v => v.aceitas.length < 2 };
 function joga(nome) {
-  const v = novaCidade(), linha = [], acoes = [], hist = []; let pior = 0, caixa = VERBA, fim = null, ganhou = 0, dia = 0, n = 0, grau;
+  const v = novaCidade(), linha = [], acoes = [], hist = [], urnas = []; let pior = 0, caixa = VERBA, fim = null, ganhou = 0, dia = 0, n = 0, grau;
   for (let ano = 1; ano <= ANOS; ano++) {
     if (v.prop) { const q = responde[nome]?.(v) ? 'aceitar' : 'recusar', p = v.prop.i; caixa -= obra(v, q, p).custo; acoes.push([ano, q, p]); }
     if (nome === 'so bonus') obra(v, BRINCA[ano % 3 ? 0 : ano % 6], (16 + ano * 13 % 64) * L + 16 + ano * 29 % 60);
-    for (const [verbo, c] of robos[nome](v)) { const a = avalia(v, verbo, c); if (!a.ok) continue; if (a.custo > caixa) break; caixa -= a.custo; obra(v, verbo, c); acoes.push([ano, verbo, c]); }
+    for (const [verbo, c] of robos[nome](v)) { if (POLITICA.includes(verbo)) { const a = obra(v, verbo, c); if (a.ok) { caixa -= a.custo; acoes.push([ano, verbo, c]); } continue; } const a = avalia(v, verbo, c); if (!a.ok) continue; if (a.custo > caixa) break; caixa -= a.custo; obra(v, verbo, c); acoes.push([ano, verbo, c]); }
     const s = chove(v); pior = Math.max(pior, fecha(s)); n = casasAlagadas(s); dia = transito(v).dia; grau = calor(v).max;
-    v.ultima = [0, 0, 0]; s.alagou.forEach((a, i) => { if (a) v.ultima[v.predios[i].y / 32 | 0]++; });
-    const r = fechaAno(v, { n, al: s.alagou, dia, grau }); hist.push({ n, fora: v.g.fora, al: [...s.alagou.keys()].filter(i => s.alagou[i]), dia, grau }); linha.push(`${n}/${v.g.fora}/${relogio(dia)}/${grau.toFixed(1)}/${Math.round(v.apoio)}`); fim = final(v, { n, dia, grau }); if (fim === 'garoa') { ganhou = ano; break; } if (v.cassado) break;
+    v.ultima = CORREGOS.map(() => 0); s.alagou.forEach((a, i) => { if (a) v.ultima[(v.predios[i].y / 32 | 0) + (v.predios[i].x > 79 ? 3 : 0)]++; });
+    const r = fechaAno(v, { n, al: s.alagou, dia, grau }); hist.push({ n, fora: v.g.fora, al: [...s.alagou.keys()].filter(i => s.alagou[i]), dia, grau }); linha.push(`${n}/${v.g.fora}/${relogio(dia)}/${grau.toFixed(1)}/${Math.round(v.apoio)}${r.urna ? 'v' + Math.round(r.urna.total) : ''}`); if (r.urna) urnas.push([v.apoio, r.urna.total, r.eleicao]); fim = final(v, { n, dia, grau }); if (fim === 'garoa') { ganhou = ano; break; } if (v.cassado) break;
     caixa += r.verba;
   }
-  return { nome, linha, pior, fim, ganhou, n, dia, grau, fora: v.g.fora, ano: linha.length, bichos: v.bichos, aceitas: v.aceitas.length, caixa, entulho: montes(v), media: calor(v).media, partida: { acoes, ano: hist.length, hist: hist.slice(0, -1) } };
+  return { nome, linha, urnas, pior, fim, ganhou, n, dia, grau, fora: v.g.fora, ano: linha.length, bichos: v.bichos, aceitas: v.aceitas.length, caixa, entulho: montes(v), media: calor(v).media, partida: { acoes, ano: hist.length, hist: hist.slice(0, -1) } };
 }
 if (!isMainThread) parentPort.postMessage(joga(workerData));
 else if (process.argv[2] === 'partida') process.stdout.write(JSON.stringify(joga(process.argv[3])));  // para abrir a partida de um robo no navegador
@@ -71,7 +74,7 @@ console.log('familias', FAMILIAS, '| podem sair', TOLERA, '| tempo', relogio(HOJ
 REGIOES.forEach((r, i) => console.log(' ', r.padEnd(16), String(fam[i]).padStart(4), 'familias', String(alaga[i]).padStart(3), 'alagadas', relogio(tr.regioes[i]), c0.media[i].toFixed(1) + ' graus'));
 ok(fecha(s0) < 1e-9, 'o volume fecha na cidade original');
 ok(casasAlagadas(chove(novaCidade())) === n0, 'a mesma cidade alaga igual');
-ok(REGIOES.every((_, i) => fam[i] > 0), 'todas as nove regioes tem gente');
+ok(REGIOES.every((_, i) => fam[i] > 0), 'todas as doze regioes tem gente');
 ok(CORREGO.every(c => { const p = base.dono[c]; return p < 0 || !base.predios[p].casa; }), 'nenhuma casa com gente em cima do corrego');
 ok(sombra(9) === 1 && sombra(2) < .1, 'a muda so da sombra inteira aos 8 anos');
 const com = f => { const v = novaCidade(); for (const [q, c] of f(v)) obra(v, q, c); for (const t of v.trilho) t.falta = 0; return transito(v).dia; };
@@ -87,6 +90,11 @@ const ganha = n => res[n].ganhou > 0;
 ok(!ganha('nada') && !ganha('so plantar') && !ganha('so agua') && !ganha('asfalto ao acaso'), 'uma ideia so nao basta');
 ok(!ganha('so bonus'), 'soltar bonus todo ano nao ganha o jogo');
 ok(!ganha('so derrubar') && res['so derrubar'].n > n0 * .8, 'derrubar tudo nao resolve a enchente');
+ok(ALAGA0.every((q, i) => q === alaga[i]), 'o eleitor compara com a enchente certa de cada regiao');
+ok(Object.entries(res).filter(([n]) => !/campanha|Concreto|arvore primeiro/.test(n)).every(([, q]) => q.urnas.every(([a, t]) => t > 85 || Math.abs(t - 50 - (a - 40)) < 4)), 'sem campanha, a urna segue o apoio');
+ok(ganha('arvore primeiro, agua depois') && res['arvore primeiro, agua depois'].urnas[0][0] < 40, 'campanha salva quem planta antes de colher');
+ok(res['ruim, com campanha'].fim === 'cassado', 'campanha nao salva governo ruim');
+ok(ganha('boa, no Concreto'), 'da para ganhar pelos dois partidos');
 ok(n0 === N0, 'o apoio parte da enchente certa');
 ok(res.nada.fim === 'cassado' && res['so derrubar'].fim === 'cassado', 'quem nao faz nada, ou so derruba, perde a eleicao');
 ok(res['boa, mas aceita tudo'].fim === 'mais', 'aceitar todas as propostas da em mais do mesmo');

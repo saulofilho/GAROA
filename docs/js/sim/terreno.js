@@ -1,10 +1,10 @@
 // O estado da cidade e o que cada verbo faz com ela. Regras puras, sem tela.
-import { L, id, hash, novoMapa, NO_CORREGO, ELEV_X, ELEV_Y } from './mapa.js';
-export { L, CEL, AREA, id, hash, regiao, REGIOES, CORREGO, CORREGOS, NO_CORREGO, PROX, DESAGUA, ELEV_X, ELEV_Y } from './mapa.js';
+import { L, H, TUDO, id, hash, novoMapa, NO_CORREGO, ELEV_X, ELEV_Y } from './mapa.js';
+export { L, H, TUDO, COLS, CEL, AREA, id, hash, regiao, REGIOES, CORREGO, CORREGOS, NO_CORREGO, PROX, DESAGUA, ELEV_X, ELEV_Y } from './mapa.js';
 export const FUNDO = { rio: 2.2, canal: 2.4, lago: 3, piscina: 3.5 };
 export function novaTerra() {
-  const m = novoMapa(), n = L * L;
-  return { ...m, vivo: m.predios.map(() => true), refo: m.predios.map(() => false), entulho: new Int16Array(n), faixa: new Uint8Array(n), trilho: [], tri: new Uint8Array(n), plantio: new Uint8Array(n), elev: [true, true, true, true], ano: 1, apoio: 50, extra: { ol: 0, sn: 0 }, prop: null, viu: [], aceitas: [], bichos: 0, cassado: false, bonus: 0, bonusAno: 0, pragas: [] };
+  const m = novoMapa(), n = TUDO;
+  return { ...m, vivo: m.predios.map(() => true), refo: m.predios.map(() => false), entulho: new Int16Array(n), faixa: new Uint8Array(n), trilho: [], tri: new Uint8Array(n), plantio: new Uint8Array(n), elev: [true, true, true, true], ano: 1, apoio: 50, extra: { ol: 0, sn: 0 }, partido: 0, comicios: [], promessa: null, ult: null, prop: null, viu: [], aceitas: [], bichos: 0, cassado: false, bonus: 0, bonusAno: 0, pragas: [] };
 }
 export const mora = (v, n) => v.predios[n].casa || v.refo[n];
 export const montes = v => v.entulho.reduce((a, b) => a + b, 0);
@@ -81,7 +81,7 @@ export function avalia(v, verbo, c) {
 }
 export const celulasDe = p => { const r = []; for (let j = p.y; j < p.y + p.h; j++) for (let i = p.x; i < p.x + p.w; i++) r.push(id(i, j)); return r; };
 // a celula mais perto que serve, em aneis; o caminhao nao atravessa a cidade
-const pertoDe = (c, serve, max = 14) => { const x0 = c % L, y0 = c / L | 0; let m = 1e9, r = -1; for (let a = 0; a <= max && a * a <= m; a++) for (let y = y0 - a; y <= y0 + a; y++) for (let x = x0 - a; x <= x0 + a; x += (y === y0 - a || y === y0 + a || !a) ? 1 : 2 * a) { if (x < 0 || y < 0 || x >= L || y >= L) continue; const k = id(x, y), d = (x - x0) ** 2 + (y - y0) ** 2; if (d < m && serve(k)) { m = d; r = k; } } return r; };
+const pertoDe = (c, serve, max = 14) => { const x0 = c % L, y0 = c / L | 0; let m = 1e9, r = -1; for (let a = 0; a <= max && a * a <= m; a++) for (let y = y0 - a; y <= y0 + a; y++) for (let x = x0 - a; x <= x0 + a; x += (y === y0 - a || y === y0 + a || !a) ? 1 : 2 * a) { if (x < 0 || y < 0 || x >= L || y >= H) continue; const k = id(x, y), d = (x - x0) ** 2 + (y - y0) ** 2; if (d < m && serve(k)) { m = d; r = k; } } return r; };
 const seco = v => k => v.dono[k] < 0 && !FUNDO[v.chao[k]];
 export function aplica(v, verbo, c) {
   const a = avalia(v, verbo, c); if (!a.ok) return a;
@@ -98,7 +98,7 @@ export function aplica(v, verbo, c) {
 }
 export function envelhece(v) {
   v.ano++; for (const t of v.trilho) t.falta--;
-  for (let c = 0; c < L * L; c++) {
+  for (let c = 0; c < TUDO; c++) {
     if (v.chao[c] === 'jardim' || v.chao[c] === 'rio') v.idade[c]++;
     if (!v.arv[c]) continue; if (v.arv[c] < 60) v.arv[c]++;
     if (v.arv[c] < 5 && hash(c, v.arv[c], v.plantio[c] + 300) < (v.chao[c] === 'jardim' ? .02 : .09)) v.arv[c] = 0; // muda na calcada sofre

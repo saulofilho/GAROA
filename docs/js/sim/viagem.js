@@ -1,8 +1,8 @@
 // Ida ao trabalho, no Centro. Cada familia escolhe carro ou transporte pelo tempo, e o tempo depende de quanta
 // gente escolheu o mesmo caminho. Mais duas correntes so atravessam a cidade. Minutos de jogo, nao medidos na rua.
-import { L, id, regiao, REGIOES, ELEV_X, ELEV_Y, trilhoPronto } from './terreno.js';
-export const V = { rua: .3, avenida: .2, elevado: .08, onibus: .3, trilho: .13, pe: .8, capRua: 110, capAv: 300, capElev: 900, oesteLeste: 900, sulNorte: 900, longe: 42, carro: 7, limite: 172 };
-export const E0 = L * L, T0 = E0 + 32, NOS = T0 + L * L; // rua, em cima do Elevado, em cima do trilho
+import { L, H, TUDO, id, regiao, REGIOES, ELEV_X, ELEV_Y, trilhoPronto } from './terreno.js';
+export const V = { rua: .3, avenida: .2, elevado: .08, onibus: .3, trilho: .13, pe: .8, capRua: 110, capAv: 300, capElev: 900, oesteLeste: 900, sulNorte: 900, longe: 42, carro: 7, limite: 179 };
+export const E0 = TUDO, T0 = E0 + 32, NOS = T0 + TUDO; // rua, em cima do Elevado, em cima do trilho
 export const elevadoInteiro = v => v.elev.every(Boolean);
 export const pista = (v, c) => !!v.via[c] && v.chao[c] !== 'jardim' && v.dono[c] < 0;
 const CENTRO = [], LESTE = [id(L - 1, 47), id(L - 1, 49)], NORTE = [id(76, 0), id(77, 0), id(81, 0), id(82, 0)];
@@ -31,7 +31,7 @@ function arvore(custo, destino, trilhos) {
       if ((x + (c / L | 0)) % 4 === 0 && custo[c] < 1e8) poe(c, q + 3, n); continue; }
     const vai = m => { if (custo[m] < 1e8) poe(m, q + custo[m], n); };
     if (n >= E0) { const x = n - E0; if (x) vai(n - 1); if (x < 31) vai(n + 1); if (x === 0 || x === 19 || x === 31) vai(id(ELEV_X, ELEV_Y + x)); continue; }
-    const x = n % L, y = n / L | 0; if (x) vai(n - 1); if (x < L - 1) vai(n + 1); if (y) vai(n - L); if (y < L - 1) vai(n + L);
+    const x = n % L, y = n / L | 0; if (x) vai(n - 1); if (x < L - 1) vai(n + 1); if (y) vai(n - L); if (y < H - 1) vai(n + L);
     if (!trilhos && x === ELEV_X && (y === ELEV_Y || y === ELEV_Y + 19 || y === ELEV_Y + 31)) vai(E0 + y - ELEV_Y); // alcas de acesso
     if (trilhos && trilhos[n]) poe(T0 + n, q, n);
   }
@@ -41,7 +41,7 @@ function arvore(custo, destino, trilhos) {
 function portas(v) {
   const de = new Int32Array(E0).fill(-1), d = new Int16Array(E0), f = [];
   for (let c = 0; c < E0; c++) if (pista(v, c)) { de[c] = c; f.push(c); }
-  for (let i = 0; i < f.length; i++) { const c = f[i], x = c % L, y = c / L | 0; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const p = x + a, q = y + b, k = id(p, q); if (p >= 0 && q >= 0 && p < L && q < L && de[k] < 0) { de[k] = de[c]; d[k] = d[c] + 1; f.push(k); } } }
+  for (let i = 0; i < f.length; i++) { const c = f[i], x = c % L, y = c / L | 0; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const p = x + a, q = y + b, k = id(p, q); if (p >= 0 && q >= 0 && p < L && q < H && de[k] < 0) { de[k] = de[c]; d[k] = d[c] + 1; f.push(k); } } }
   return { de, d };
 }
 const VOLTAS = 16, TETO = 90;
@@ -49,7 +49,7 @@ export function transito(v) {
   const { cap, livre } = capacidade(v), { de, d } = portas(v), n = E0 + 32, fluxo = new Float64Array(n), custo = new Float64Array(NOS).fill(1e9), cbus = new Float64Array(NOS).fill(1e9), casas = [];
   let trilhos = null; if (v.trilho.some(q => q.falta <= 0)) { trilhos = new Uint8Array(E0); for (let c = 0; c < E0; c++) if (trilhoPronto(v, c)) trilhos[c] = 1; }
   v.predios.forEach((p, i) => { const g = v.g, q = !v.vivo[i] ? 0 : g.prot[i] ? g.prot[i].tem : g.fam[i]; if (q) casas.push([id(p.x, p.y), q]); });
-  const rotas = [{ dest: CENTRO }, { dest: LESTE, de: [47, 49, 48, 42, 54].map(y => id(0, y)), q: V.oesteLeste + v.extra.ol }, { dest: NORTE, de: [89, 68, 74].map(x => id(x, L - 1)), q: V.sulNorte + v.extra.sn }];
+  const rotas = [{ dest: CENTRO }, { dest: LESTE, de: [47, 49, 48, 42, 54].map(y => id(0, y)), q: V.oesteLeste + v.extra.ol }, { dest: NORTE, de: [89, 68, 74].map(x => id(x, H - 1)), q: V.sulNorte + v.extra.sn }];
   let soma, gente, deCarro, passam; const reg = REGIOES.map(() => [0, 0]);
   const escolhe = (tc, tt, teto) => teto / (1 + Math.exp(Math.max(-30, Math.min(30, (tc + V.carro - tt) / 4))));
   for (let k = 1; k <= VOLTAS; k++) {

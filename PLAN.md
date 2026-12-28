@@ -304,6 +304,19 @@ parecer sem custo, elas precisam deixar marca maior. Nenhum robô trouxe a lontr
 
 Um robô que só solta bônus perde a primeira eleição. As regras normais não mudaram.
 
+## Cidade larga, dois partidos e personagens (depois da fase 6)
+
+Pedido do usuário. Onde esta seção diverge das anteriores, vale esta.
+
+- **Mapa:** 128 x 96 células, doze regiões em 4 x 3. As novas são Aeroporto, Conjuntos e Aterro. São seis córregos, três de cada lado do rio, e 2.382 famílias.
+- **Metas:** até 5 casas alagadas, até 71 famílias fora, viagem mais curta que 2h57 e nenhuma região acima de 43,5°. São 146 obras por ano.
+- **Partidos** (`sim/eleicao.js`): Chão Livre joga com as regras de sempre. Concreto Já tem 25 obras a mais por ano, e recusar proposta custa 9 de apoio em vez de 3.
+- **Campanha:** só em ano de eleição. Até 3 comícios de 4 obras e uma promessa, cobrada na eleição seguinte. Ganha quem tem metade dos votos; sem campanha, isso equivale a 40% de apoio.
+- **Personagens** (`tela/personagens.js`): retratos de 48 x 48 e bichos de 48 x 36, desenhados em código. O bônus virou a Agência de Indesejáveis, com o jeito dos painéis do *Constructor* (1997) e personagens próprios. O jogador escolhe onde cada um age.
+- **Insetos:** jataí e vaga-lume, no total de nove bichos.
+- **Robôs:** 17 partidas. Plantar antes de cuidar da água só ganha com campanha no ano 4.
+- **Partidas salvas:** a chave agora é `garoa-cidade-3`; as antigas não continuam.
+
 ## Fatos que calibram
 
 Vieram de resumos de busca (28/12/2026). **Conferir cada um na fonte original antes de aparecer no jogo.**

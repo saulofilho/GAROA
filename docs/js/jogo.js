@@ -10,13 +10,16 @@ import * as Som from './tela/som.js';
 import { BONUS } from './sim/bonus.js';
 import * as B from './tela/bonus.js';
 import { PASSOS } from './tela/guia.js';
+import { mostra, reduz, FICHA } from './tela/personagens.js';
+import { PARTIDOS, PROMESSAS, COMICIOS, CUSTO_COMICIO, pesquisa } from './sim/eleicao.js';
+import { naPista, ELEVADO } from './sim/mapa.js';
 import { tr, vigia, troca, idioma, faltam } from './textos.js';
 import { letreiro } from '../moodboard/calcada.js';
-const { L, id, hash } = R, { K, P, MOLD, JAN, S, E, N, T, cor, teto, ponte } = D;
+const { L, H, TUDO, COLS, id, hash } = R, { K, P, MOLD, SW, SH, E, N, NH, cor, teto, ponte } = D;
 const $ = s => document.querySelector(s), calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const cv = $('#mapa'), ctx = cv.getContext('2d', { alpha: false }), NN = N * N;
+const cv = $('#mapa'), ctx = cv.getContext('2d', { alpha: false }), NN = N * NH;
 // a tela inteira e o mapa: JW x JH pedras. De longe, a cidade cabe entre os paineis (longeR, em pixels do canvas)
-let JW = 0, JH = 0, malha, img, ultimo, escala = 1, longeR = [0, 0, 1];
+let JW = 0, JH = 0, malha, img, ultimo, escala = 1, longeR = [0, 0, 1, 1];
 const larga = () => innerWidth > 860, FOLGA = 24; // pedras alem da borda, para os paineis nao cobrirem a cidade
 function tamanho() {
   const q = Math.max(larga() ? 6 : 5, innerWidth / 440), w = Math.ceil(innerWidth / q), h = Math.ceil(innerHeight / q); escala = E / q;
@@ -25,13 +28,13 @@ function tamanho() {
 }
 function encaixa() {
   const alto = (n, e) => document.documentElement.style.setProperty(n, $(e).offsetHeight + 'px'); alto('--topo', '.topo'); alto('--obras', '.ferramentas'); alto('--acao', '.direita');
-  const b = e => $(e).getBoundingClientRect(), t = b('.topo').bottom, f = larga() ? innerHeight : b('.ferramentas').top, d = larga() ? b('.ferramentas').right : 0, e = larga() ? b('.direita').left : innerWidth, y1 = larga() ? f : Math.min(f, b('.direita').top), g = larga() ? 14 : 6, l = Math.max(120, Math.min(e - d, y1 - t) - 2 * g);
-  longeR = [(d + (e - d - l) / 2) * escala, (t + (y1 - t - l) / 2) * escala, l * escala];
+  const b = e => $(e).getBoundingClientRect(), t = b('.topo').bottom, f = larga() ? innerHeight : b('.ferramentas').top, d = larga() ? b('.ferramentas').right : 0, e = larga() ? b('.direita').left : innerWidth, y1 = larga() ? f : Math.min(f, b('.direita').top), g = larga() ? 14 : 6, h = Math.max(90, Math.min((e - d - 2 * g) * SH / SW, y1 - t - 2 * g)), l = h * SW / SH;
+  longeR = [(d + (e - d - l) / 2) * escala, (t + (y1 - t - h) / 2) * escala, l * escala, h * escala];
 }
 letreiro($('#nome')); vigia(document.body);
 
 // ---------- estado: tudo sai da lista de acoes ----------
-const CHAVE = 'garoa-cidade-2';
+const CHAVE = 'garoa-cidade-3';
 let acoes = [], ano = 1, hist = [], v, verba, verbo = 'quebrar', ultima, fase = 'seca'; // hist: { n: casas alagadas, fora, al: quais, dia, grau }
 let marco = null; // a cidade como estava no comeco do ano, para o desfazer ser rapido
 const guarda = () => { try { localStorage.setItem(CHAVE, JSON.stringify({ acoes, ano, hist })); } catch { /* sem disco, sem memoria */ } };
@@ -45,13 +48,13 @@ const refaz = () => { if (marco?.ano !== ano) { const m = acoes; acoes = acoes.f
 try { const g = JSON.parse(localStorage.getItem(CHAVE)); if (g?.ano >= 1 && g.ano < 200 && Array.isArray(g.acoes) && g.hist?.length === g.ano - 1 && g.hist.every(h => Array.isArray(h.al) && h.dia)) ({ acoes, ano, hist } = g); } catch { /* jogo novo */ }
 
 // ---------- camera: a cidade inteira ou uma janela de 32 x 32 celulas ----------
-let perto = false, camX = 160, camY = 160; // em pedras
-const prende = (q, j) => { const a = -FOLGA, b = N - j + FOLGA; return Math.round(a > b ? (N - j) / 2 : Math.max(a, Math.min(b, q))); }, meio = () => id(Math.max(0, Math.min(L - 1, (camX + JW / 2) / P | 0)), Math.max(0, Math.min(L - 1, (camY + JH / 2) / P | 0)));
-function vai(x, y) { perto = true; camX = prende(x * P - JW / 2, JW); camY = prende(y * P - JH / 2, JH); ultimo.fill(-1); mapinha(); onde(); if (passo === 2) guia(); }
+let perto = false, camX = 200, camY = 160; // em pedras
+const prende = (q, j, n = N) => { const a = -FOLGA, b = n - j + FOLGA; return Math.round(a > b ? (n - j) / 2 : Math.max(a, Math.min(b, q))); }, meio = () => id(Math.max(0, Math.min(L - 1, (camX + JW / 2) / P | 0)), Math.max(0, Math.min(H - 1, (camY + JH / 2) / P | 0)));
+function vai(x, y) { perto = true; camX = prende(x * P - JW / 2, JW); camY = prende(y * P - JH / 2, JH, NH); ultimo.fill(-1); mapinha(); onde(); if (passo === 2) guia(); }
 function longe() { perto = false; mapinha(); onde(); dica(); }
-const mini = $('#mini'), mctx = mini.getContext('2d'); mini.width = mini.height = N / 2;
+const mini = $('#mini'), mctx = mini.getContext('2d'); mini.width = N / 2; mini.height = NH / 2;
 function mapinha() {
-  const g = mctx.createImageData(N / 2, N / 2); for (let j = 0; j < N / 2; j++) for (let i = 0; i < N / 2; i++) { const o = (j * N / 2 + i) * 4, k = (j * 2 * N + i * 2) * 3; g.data[o] = cor[k]; g.data[o + 1] = cor[k + 1]; g.data[o + 2] = cor[k + 2]; g.data[o + 3] = 255; }
+  const g = mctx.createImageData(N / 2, NH / 2); for (let j = 0; j < NH / 2; j++) for (let i = 0; i < N / 2; i++) { const o = (j * N / 2 + i) * 4, k = (j * 2 * N + i * 2) * 3; g.data[o] = cor[k]; g.data[o + 1] = cor[k + 1]; g.data[o + 2] = cor[k + 2]; g.data[o + 3] = 255; }
   document.documentElement.classList.toggle('longe', !perto); mctx.putImageData(g, 0, 0); if (perto) { mctx.lineWidth = 5; mctx.strokeStyle = '#1b1d22'; mctx.strokeRect(camX / 2, camY / 2, JW / 2, JH / 2); mctx.lineWidth = 2.5; mctx.strokeStyle = '#f0bf3a'; mctx.strokeRect(camX / 2, camY / 2, JW / 2, JH / 2); }
   $('#todo').textContent = 'Ver a cidade inteira'; $('#todo').hidden = !perto;
 }
@@ -59,10 +62,10 @@ function mapinha() {
 // ---------- camada seca, com troca pedra a pedra ----------
 let velha = null; const vez = new Float32Array(NN), manchaDe = new Float32Array(NN);
 function redesenha(c, folga = 3) { // com uma celula, so a vizinhanca dela
-  const t = performance.now() / 1000; velha = velha ? (velha.set(cor), velha) : null; let a = [0, 0, L - 1, L - 1], de = null;
+  const t = performance.now() / 1000; velha = velha ? (velha.set(cor), velha) : null; let a = [0, 0, L - 1, H - 1], de = null;
   if (c != null) { const x = c % L, y = c / L | 0; a = [x - folga, y - folga, x + folga, y + folga]; de = [(x + .5) * P, (y + .5) * P]; }
   D.cidade(v, ...a); if (!velha) { velha = cor.slice(); return; }
-  const l = q => Math.max(0, Math.min(N, q)), x0 = l((a[0] - 1) * P), x1 = l((a[2] + 5) * P), y0 = l((a[1] - 4) * P), y1 = l((a[3] + 4) * P);
+  const l = (q, n) => Math.max(0, Math.min(n, q)), x0 = l((a[0] - 1) * P, N), x1 = l((a[2] + 5) * P, N), y0 = l((a[1] - 4) * P, NH), y1 = l((a[3] + 4) * P, NH);
   for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) { const k = j * N + i, o = k * 3; vez[k] = velha[o] === cor[o] && velha[o + 1] === cor[o + 1] && velha[o + 2] === cor[o + 2] ? 0 : t + (de ? Math.min(1.1, Math.hypot(i - de[0], j - de[1]) * .035) + hash(k, 9) * .22 : hash(k, 9) * .6); }
 }
 function marca(s) { for (let k = 0; k < NN; k++) manchaDe[k] = D.le(s.pico, k); }
@@ -71,21 +74,21 @@ function marca(s) { for (let k = 0; k < NN; k++) manchaDe[k] = D.le(s.pico, k); 
 let carros = [];
 function estaciona() {
   carros = [];
-  for (let c = 0; c < L * L; c++) { if (v.dono[c] >= 0 || R.sobElevado(v, c)) continue; const h = hash(c, 21), ch = v.chao[c], x = c % L, y = c / L | 0; if ((ch === 'patio' && h < .5) || (ch === 'avenida' && h < .16) || (ch === 'rua' && h < .06)) carros.push({ rua: ch !== 'patio', x: x + .2, y: y + .2 + (ch === 'patio' ? 0 : hash(c, 22) * .3), deitado: v.hor[c] || ch === 'patio' && h < .25, cor: [K.branco, K.prata, K.verm, K.preto, K.branco][Math.floor(hash(c, 23) * 5)] }); }
+  for (let c = 0; c < TUDO; c++) { if (v.dono[c] >= 0 || R.sobElevado(v, c) || (v.chao[c] === 'patio' && naPista(c))) continue; const h = hash(c, 21), ch = v.chao[c], x = c % L, y = c / L | 0; if ((ch === 'patio' && h < .5) || (ch === 'avenida' && h < .16) || (ch === 'rua' && h < .06)) carros.push({ rua: ch !== 'patio', x: x + .2, y: y + .2 + (ch === 'patio' ? 0 : hash(c, 22) * .3), deitado: v.hor[c] || ch === 'patio' && h < .25, cor: [K.branco, K.prata, K.verm, K.preto, K.branco][Math.floor(hash(c, 23) * 5)] }); }
 }
 function boia(s, dt) {
   for (const a of carros) {
-    const cx = Math.floor(a.x + .3), cy = Math.floor(a.y + .3); if (cx < 0 || cy < 0 || cx >= L || cy >= L) continue;
+    const cx = Math.floor(a.x + .3), cy = Math.floor(a.y + .3); if (cx < 0 || cy < 0 || cx >= L || cy >= H) continue;
     const c = id(cx, cy), d = s.d[c] - (R.FUNDO[v.chao[c]] || 0); if (d < .22) continue;
     const vx = (s.qx[c] || 0) / s.d[c], vy = (s.qy[c] || 0) / s.d[c], m = Math.hypot(vx, vy) || 1, f = Math.min(1, m) * .9 * dt / m;
-    const vai = (x, y) => { const i = Math.floor(x + .3), j = Math.floor(y + .3); return i >= L || (i >= 0 && j >= 0 && j < L && v.dono[id(i, j)] < 0); };
+    const vai = (x, y) => { const i = Math.floor(x + .3), j = Math.floor(y + .3); return i >= L || (i >= 0 && j >= 0 && j < H && v.dono[id(i, j)] < 0); };
     if (vai(a.x + vx * f, a.y)) a.x += vx * f; if (vai(a.x, a.y + vy * f)) a.y += vy * f;
   }
 }
 
 // ---------- quem esta indo e voltando do Centro ----------
 let traf, viajantes = [], bondes = [];
-const { E0, T0 } = V, lugar = n => n >= E0 ? [R.ELEV_X, R.ELEV_Y + n - E0] : [n % L, n / L | 0], solta = () => id(Math.random() * L | 0, Math.random() * L | 0);
+const { E0, T0 } = V, lugar = n => n >= E0 ? [R.ELEV_X, R.ELEV_Y + n - E0] : [n % L, n / L | 0], solta = () => id(Math.random() * L | 0, Math.random() * H | 0);
 function rota(prox, n) { const r = []; for (let i = 0; n >= 0 && n < T0 && i < 300; i++) { r.push(n); n = prox[n]; } return r; }
 function parte() {
   const onibus = Math.random() < .14, [casas, ol, sn] = traf.rotas; let r;
@@ -103,7 +106,7 @@ function trafega(dt) {
   const p = v.trilho.filter(t => t.falta <= 0); if (bondes.length !== p.length) bondes = p.map((t, i) => ({ h: t.h, de: t.de, u: 3 + i * 7 % 24, s: i % 2 ? -1 : 1 }));
   for (const b of bondes) { b.u += b.s * dt * 3.4; if (b.u > 29.8) b.s = -1; if (b.u < 0) b.s = 1; }
 }
-function poeCarro(x, y, w, h, cor, alto, vidro, freio) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const X = x + i, Y = y + j; if (X < 0 || Y < 0 || X >= N || Y >= N) continue; const k = Y * N + X; if (teto[k] && !alto) continue; const m = w > h ? i : j; sobre[k] = m === freio ? K.verm : vidro(m) ? K.preto : cor; topo[k] = 1; } }
+function poeCarro(x, y, w, h, cor, alto, vidro, freio) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const X = x + i, Y = y + j; if (X < 0 || Y < 0 || X >= N || Y >= NH) continue; const k = Y * N + X; if (teto[k] && !alto) continue; const m = w > h ? i : j; sobre[k] = m === freio ? K.verm : vidro(m) ? K.preto : cor; topo[k] = 1; } }
 function poeTrafego() {
   for (const a of viajantes) {
     const [x0, y0] = lugar(a.r[a.i]), [x1, y1] = lugar(a.r[a.i + 1] ?? a.r[a.i]), alto = a.r[a.i] >= E0 && a.r[a.i + 1] >= E0, x = (x0 + (x1 - x0) * a.f) * P, y = (y0 + (y1 - y0) * a.f) * P, h = y0 === y1, s = h ? Math.sign(x1 - x0) : Math.sign(y1 - y0), c = a.onibus ? 5 : 3, lento = a.v < 1.7 && !a.onibus;
@@ -114,8 +117,7 @@ function poeTrafego() {
 }
 
 // ---------- bichos ----------
-const CORES = { c: K.barro2, k: K.preto, v: K.verdeC, b: K.branco, a: K.amar, m: K.barroE, l: [222, 118, 44], z: K.azulC, r: K.verm, t: K.barro }, FORMA = {
-  'Vira-lata': ['c...cc', 'ccccck', 'c..c..'], Sapo: ['k.k', 'vvv', 'v.v'], 'Garça': ['.ba', '.b.', 'bb.', 'bb.', '.a.'], 'Sabiá': ['mk.', 'mla', 'm..'], Maritaca: ['.va', 'vz.', 'v..'], Capivara: ['...tt', 'ttttk', 'ttttt', 't..t.'], Lontra: ['...mm', 'mmmmk'] };
+const PORTE = { 'Jataí': 16, 'Vaga-lume': 16 }, corpos = {}, corpo = n => corpos[n] ||= reduz(n, PORTE[n] || 24);
 let zoo = [], soltos = [];
 function solta_bichos() {
   zoo = vePorPerto(v); soltos = soltos.filter(a => zoo.some(b => b.veio && b.nome === a.nome));
@@ -123,20 +125,20 @@ function solta_bichos() {
 }
 function passeia(dt) { for (const a of soltos) { if ((a.espera -= dt) > 0) continue; if (!a.para) { const l = []; for (let i = 0; i < 40; i++) { const c = a.onde[Math.random() * a.onde.length | 0], x = c % L + .5, y = (c / L | 0) + .5; if (Math.hypot(x - a.x, y - a.y) < 3) l.push([x, y]); } if (!l.length) { a.espera = 2; continue; } a.para = l[0]; a.s = a.para[0] < a.x ? -1 : 1; } const d = Math.hypot(a.para[0] - a.x, a.para[1] - a.y), p = dt * .8; if (d <= p) { [a.x, a.y] = a.para; a.para = null; a.espera = 1 + Math.random() * 4; } else { a.x += (a.para[0] - a.x) / d * p; a.y += (a.para[1] - a.y) / d * p; } } }
 function poeBichos() { const agora = performance.now(); for (const a of soltos) {
-  if (a.pisca > agora && agora % 700 < 450) { const cx = Math.round(a.x * P), cy = Math.round(a.y * P); for (let d = -5; d <= 5; d++) for (const [i, j] of [[d, -5], [d, 5], [-5, d], [5, d]]) { const X = cx + i, Y = cy + j; if (X >= 0 && Y >= 0 && X < N && Y < N) { sobre[Y * N + X] = K.amar; topo[Y * N + X] = 1; } } }
-  const f = FORMA[a.nome], w = Math.max(...f.map(l => l.length)), x0 = Math.round(a.x * P - w / 2), y0 = Math.round(a.y * P - f.length / 2); f.forEach((l, j) => { for (let i = 0; i < l.length; i++) { const q = CORES[l[a.s > 0 ? i : l.length - 1 - i]], X = x0 + i, Y = y0 + j; if (q && X >= 0 && Y >= 0 && X < N && Y < N) { sobre[Y * N + X] = q; topo[Y * N + X] = 1; } } }); } }
+  if (a.pisca > agora && agora % 700 < 450) { const cx = Math.round(a.x * P), cy = Math.round(a.y * P); for (let d = -13; d <= 13; d++) for (const [i, j] of [[d, -13], [d, 13], [-13, d], [13, d]]) { const X = cx + i, Y = cy + j; if (X >= 0 && Y >= 0 && X < N && Y < NH) { sobre[Y * N + X] = K.amar; topo[Y * N + X] = 1; } } }
+  const x0 = Math.round(a.x * P), pula = a.para && agora % 360 < 180 ? 1 : 0, y0 = Math.round(a.y * P) + 4 - pula; for (const [i, j, q] of corpo(a.nome)) poe(x0 + (a.s > 0 ? i : -i), y0 + j, q); } }
 
 // ---------- caminhao de mudanca: um por casa que perdeu gente ----------
 let mudancas = [];
 function muda(lista) {
   mudancas = lista.slice(0, 16).map(([n], i) => {
     const p = v.predios[n]; let m = 1e9, r = null;
-    for (let c = 0; c < L * L; c++) { const ch = v.chao[c]; if ((ch !== 'rua' && ch !== 'avenida') || v.dono[c] >= 0) continue; const x = c % L, y = c / L | 0, d = Math.hypot(x - p.x, y - p.y); if (d < m) { m = d; r = [x, y]; } }
+    for (let c = 0; c < TUDO; c++) { const ch = v.chao[c]; if ((ch !== 'rua' && ch !== 'avenida') || v.dono[c] >= 0) continue; const x = c % L, y = c / L | 0, d = Math.hypot(x - p.x, y - p.y); if (d < m) { m = d; r = [x, y]; } }
     if (!r) return null; const [x, y] = r, deitado = !!v.hor[id(x, y)];
-    return { x, y, deitado, s: deitado ? (x < L / 2 ? -1 : 1) : (y < L / 2 ? -1 : 1), espera: 1 + i * .45, vida: 9 };
+    return { x, y, deitado, s: deitado ? (x < L / 2 ? -1 : 1) : (y < H / 2 ? -1 : 1), espera: 1 + i * .45, vida: 9 };
   }).filter(Boolean);
 }
-function anda(dt) { for (const m of mudancas) if ((m.espera -= dt) < 0) { m.vida -= dt; if (m.deitado) m.x += m.s * dt * 3.2; else m.y += m.s * dt * 3.2; } mudancas = mudancas.filter(m => m.vida > 0 && m.x > -1 && m.y > -1 && m.x < L && m.y < L); }
+function anda(dt) { for (const m of mudancas) if ((m.espera -= dt) < 0) { m.vida -= dt; if (m.deitado) m.x += m.s * dt * 3.2; else m.y += m.s * dt * 3.2; } mudancas = mudancas.filter(m => m.vida > 0 && m.x > -1 && m.y > -1 && m.x < L && m.y < H); }
 
 // ---------- pintura ----------
 const sobre = new Array(NN), topo = new Uint8Array(NN);
@@ -146,25 +148,25 @@ function pinta(q, r, g, b) {
   for (let k = ini[q]; k < ini[q + 1]; k++) { const p = lista[k], j = junta[p], o = p * 4; if (!j) { d[o] = r * .22 + 48; d[o + 1] = g * .22 + 47; d[o + 2] = b * .22 + 45; } else { const f = j === 1 ? w * .84 : j === 3 ? w * 1.07 : w; d[o] = r * f; d[o + 1] = g * f; d[o + 2] = b * f; } d[o + 3] = 255; }
 }
 // a moldura da cidade de longe: uma vez so, em pedra
-const moldada = (() => { const c = document.createElement('canvas'), m = D.tesselar(), g = c.getContext('2d'), d = g.createImageData(T, T); c.width = c.height = T; for (let q = 0; q < S * S; q++) { const i = q % S, j = q / S | 0; if (i >= MOLD && j >= MOLD && i < S - MOLD && j < S - MOLD) continue; const z = D.moldura(q), w = .93 + hash(q, 5) * .14; for (let k = m.ini[q]; k < m.ini[q + 1]; k++) { const p = m.lista[k], u = m.junta[p], f = u === 1 ? w * .84 : u === 3 ? w * 1.07 : w; for (let n = 0; n < 3; n++) d.data[p * 4 + n] = u ? z[n] * f : z[n] * .22 + 47; d.data[p * 4 + 3] = 255; } } g.putImageData(d, 0, 0); return c; })();
-tamanho(); const inteira = document.createElement('canvas'); inteira.width = inteira.height = N; const ictx = inteira.getContext('2d'), iimg = ictx.createImageData(N, N); iimg.data.fill(255);
+const moldada = (() => { const c = document.createElement('canvas'), m = D.tesselar(SW, SH), g = c.getContext('2d'); c.width = SW * E; c.height = SH * E; const d = g.createImageData(c.width, c.height); for (let q = 0; q < SW * SH; q++) { const i = q % SW, j = q / SW | 0; if (i >= MOLD && j >= MOLD && i < SW - MOLD && j < SH - MOLD) continue; const z = D.moldura(q), w = .93 + hash(q, 5) * .14; for (let k = m.ini[q]; k < m.ini[q + 1]; k++) { const p = m.lista[k], u = m.junta[p], f = u === 1 ? w * .84 : u === 3 ? w * 1.07 : w; for (let n = 0; n < 3; n++) d.data[p * 4 + n] = u ? z[n] * f : z[n] * .22 + 47; d.data[p * 4 + 3] = 255; } } g.putImageData(d, 0, 0); return c; })();
+tamanho(); const inteira = document.createElement('canvas'); inteira.width = N; inteira.height = NH; const ictx = inteira.getContext('2d'), iimg = ictx.createImageData(N, NH); iimg.data.fill(255);
 const LARANJA = [222, 118, 44], CURVA = [128, 130, 132];
-let sim = null, escuta = 0, escutando = null, lupa = 'rio', corCasa = [], avisadas = [], foco = null, mira = [N / 2, N / 2], garoa = false, passoT = .04, breu = 0, quadroN = 0;
+let sim = null, escuta = 0, escutando = null, lupa = 'rio', corCasa = [], avisadas = [], foco = null, mira = [N / 2, NH / 2], garoa = false, passoT = .04, breu = 0, quadroN = 0;
 let RR = 0, GG = 0, BB = 0, limpo = 0, quente = null;
-const prof = new Float64Array(L * L), dx = new Float64Array(L * L), dy = new Float64Array(L * L);
-const poe = (x, y, q) => { if (x >= 0 && y >= 0 && x < N && y < N) { const k = y * N + x; sobre[k] = q; topo[k] = 1; } };
+const prof = new Float64Array(TUDO), dx = new Float64Array(TUDO), dy = new Float64Array(TUDO);
+const poe = (x, y, q) => { if (x >= 0 && y >= 0 && x < N && y < NH) { const k = y * N + x; sobre[k] = q; topo[k] = 1; } };
 function quadro(t) {
   quadroN++; sobre.fill(null); topo.fill(0);
   const s = sim, forca = s ? A.pulso(s.t) / 1.57 : 0, chovendo = s ? forca : 0;
   if (!s) { poeTrafego(); if (!evento) poeBichos(); }
   if (evento) B.desenha(evento, evento.t, poe);
-  for (const a of carros) { if (!s && a.rua) continue; const x = Math.round(a.x * P), y = Math.round(a.y * P), w = a.deitado ? 4 : 2, h = a.deitado ? 2 : 4; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const X = x + i, Y = y + j; if (X >= 0 && Y >= 0 && X < N && Y < N && !teto[Y * N + X]) { const m = a.deitado ? i : j; sobre[Y * N + X] = m === 1 ? (a.cor === K.preto ? K.cinza : K.preto) : a.cor; } } }
+  for (const a of carros) { if (!s && a.rua) continue; const x = Math.round(a.x * P), y = Math.round(a.y * P), w = a.deitado ? 4 : 2, h = a.deitado ? 2 : 4; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const X = x + i, Y = y + j; if (X >= 0 && Y >= 0 && X < N && Y < NH && !teto[Y * N + X]) { const m = a.deitado ? i : j; sobre[Y * N + X] = m === 1 ? (a.cor === K.preto ? K.cinza : K.preto) : a.cor; } } }
   if (!s) {
-    for (const m of mudancas) { const x = Math.round(m.x * P) + (m.deitado ? 0 : 1), y = Math.round(m.y * P) + (m.deitado ? 1 : 0), w = m.deitado ? 5 : 3, h = m.deitado ? 3 : 5; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const X = x + i, Y = y + j; if (X < 0 || Y < 0 || X >= N || Y >= N) continue; const a = m.deitado ? i : j, frente = m.s > 0 ? a === 4 : a === 0; sobre[Y * N + X] = frente ? K.verm : (a === 2 ? K.barro2 : K.branco); topo[Y * N + X] = 1; } }
+    for (const m of mudancas) { const x = Math.round(m.x * P) + (m.deitado ? 0 : 1), y = Math.round(m.y * P) + (m.deitado ? 1 : 0), w = m.deitado ? 5 : 3, h = m.deitado ? 3 : 5; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const X = x + i, Y = y + j; if (X < 0 || Y < 0 || X >= N || Y >= NH) continue; const a = m.deitado ? i : j, frente = m.s > 0 ? a === 4 : a === 0; sobre[Y * N + X] = frente ? K.verm : (a === 2 ? K.barro2 : K.branco); topo[Y * N + X] = 1; } }
     if (Math.sin(t * 3.4) > -.2) for (const n of avisadas) { const p = v.predios[n], i = p.x * P + (p.w * P >> 1) - 1, j = p.y * P + (p.h * P >> 1) - 1; for (const [a, b, q] of [[0, 0, K.branco], [1, 0, K.branco], [0, 1, K.verm], [1, 1, K.verm]]) { sobre[(j + b) * N + i + a] = q; topo[(j + b) * N + i + a] = 1; } } // placa de aluga-se
   }
   if (s) {
-    for (let c = 0; c < L * L; c++) { const d = s.d[c]; prof[c] = Math.max(0, d - (R.FUNDO[v.chao[c]] || 0)); const m = Math.hypot(s.qx[c], s.qy[c]) + 1e-6, f = Math.min(1, m / Math.max(d, .01)); dx[c] = s.qx[c] / m * f; dy[c] = s.qy[c] / m * f; }
+    for (let c = 0; c < TUDO; c++) { const d = s.d[c]; prof[c] = Math.max(0, d - (R.FUNDO[v.chao[c]] || 0)); const m = Math.hypot(s.qx[c], s.qy[c]) + 1e-6, f = Math.min(1, m / Math.max(d, .01)); dx[c] = s.qx[c] / m * f; dy[c] = s.qy[c] / m * f; }
     // quem mora em casa alagada sobe no telhado
     s.alagou.forEach((a, n) => { if (!a) return; const p = v.predios[n], i = p.x * P + (p.w * P >> 1) - (p.w > 1 ? 1 : 0), j = p.y * P + (p.h * P >> 1) - (p.h > 1 ? 1 : 0); const cor = [K.amar, K.branco][n & 1]; for (const [a2, b2, q] of [[0, 0, cor], [1, 0, cor], [0, -1, K.barroE], [1, -1, K.barroE]]) { const k = (j + b2) * N + i + a2; sobre[k] = q; topo[k] = 1; } if (Math.sin(t * 7 + n) > 0) { const k = (j - 2) * N + i - 1; if (k >= 0) { sobre[k] = cor; topo[k] = 1; } } });
   }
@@ -200,23 +202,23 @@ function quadro(t) {
       else if (D.VELHO[k] < 1.1) z = D.VELHO[k] > .95 ? K.prata : Math.sin(cy * 2 + t * 3 + D.VELHO[k] * 4) > .3 ? K.azul : K.azulE; else if (curva[k]) z = CURVA;
       if (z) { r = z[0]; g = z[1]; b = z[2]; } else { r = r * .2 + 8; g = g * .2 + 9; b = b * .2 + 12; }
     } else if (mostraRio && D.RIO.d[k] < .4 && ch !== 'rio' && (i + j) % 2 === 0 && Math.sin(D.RIO.s[k] * 4 - t * 4) > -.5) { r = K.azulC[0]; g = K.azulC[1]; b = K.azulC[2]; }
-    if (cel?.has(c)) { const x = i % P, y = j % P, fora = (a, b2) => a < 0 || b2 < 0 || a >= L || b2 >= L || !cel.has(id(a, b2)); if ((x === 0 && fora(cx - 1, cy)) || (x === 4 && fora(cx + 1, cy)) || (y === 0 && fora(cx, cy - 1)) || (y === 4 && fora(cx, cy + 1))) { const z = podeAlvo ? K.amar : oferta || cel === guiaCel ? K.preto : K.verm; r = z[0]; g = z[1]; b = z[2]; } }
+    if (cel?.has(c)) { const x = i % P, y = j % P, fora = (a, b2) => a < 0 || b2 < 0 || a >= L || b2 >= H || !cel.has(id(a, b2)); if ((x === 0 && fora(cx - 1, cy)) || (x === 4 && fora(cx + 1, cy)) || (y === 0 && fora(cx, cy - 1)) || (y === 4 && fora(cx, cy + 1))) { const z = podeAlvo ? K.amar : oferta || cel === guiaCel ? K.preto : K.verm; r = z[0]; g = z[1]; b = z[2]; } }
     RR = r > 255 ? 255 : r; GG = g > 255 ? 255 : g; BB = b > 255 ? 255 : b;
   };
   const tr0 = evento && !calmo ? B.treme(evento, evento.t) : 0, sx = tr0 ? Math.round((Math.random() - .5) * 2 * tr0) : 0, sy = tr0 ? Math.round((Math.random() - .5) * 2 * tr0) : 0;
   if (perto) {
     for (let y = 0; y < JH; y++) for (let x = 0; x < JW; x++) {
       const i = camX + sx + x, j = camY + sy + y;
-      if (i < 0 || j < 0 || i >= N || j >= N) { const a = Math.max(-i, -j, i - N + 1, j - N + 1), z = a === 1 || a === 5 ? K.preto : a === 2 || a === 4 ? K.branco : a === 3 ? ((i + j + 600) % 6 < 3 ? K.preto : K.branco) : null, q = z ? 1 : 26 + hash(i & 1023, j & 1023, 4) * 8; if (z) pinta(y * JW + x, z[0] * luz, z[1] * luz, z[2] * luz); else pinta(y * JW + x, q, q + 1, q + 4); continue; }
+      if (i < 0 || j < 0 || i >= N || j >= NH) { const a = Math.max(-i, -j, i - N + 1, j - NH + 1), z = a === 1 || a === 5 ? K.preto : a === 2 || a === 4 ? K.branco : a === 3 ? ((i + j + 600) % 6 < 3 ? K.preto : K.branco) : null, q = z ? 1 : 26 + hash(i & 1023, j & 1023, 4) * 8; if (z) pinta(y * JW + x, z[0] * luz, z[1] * luz, z[2] * luz); else pinta(y * JW + x, q, q + 1, q + 4); continue; }
       tinge(j * N + i, i, j); pinta(y * JW + x, RR, GG, BB);
     }
     ctx.putImageData(img, 0, 0); return;
   }
   const passo = s ? 4 : 2, d = iimg.data; // de longe, uma parte das fileiras por quadro
-  for (let j = quadroN % passo; j < N; j += passo) for (let i = 0; i < N; i++) { const k = j * N + i; tinge(k, i, j); const o = k * 4; d[o] = RR; d[o + 1] = GG; d[o + 2] = BB; }
-  ictx.putImageData(iimg, 0, 0); const [X0, Y0, LG] = longeR, M = LG * MOLD / S, W = LG - 2 * M, Q = escala, fz = Math.max(11, Math.min(20, W / Q / 38)) * Q; ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fundo'); ctx.fillRect(0, 0, cv.width, cv.height); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(moldada, X0, Y0, LG, LG); ctx.drawImage(inteira, X0 + M + sx * 2, Y0 + M + sy * 2, W, W);
+  for (let j = quadroN % passo; j < NH; j += passo) for (let i = 0; i < N; i++) { const k = j * N + i; tinge(k, i, j); const o = k * 4; d[o] = RR; d[o + 1] = GG; d[o + 2] = BB; }
+  ictx.putImageData(iimg, 0, 0); const [X0, Y0, LG, AL] = longeR, M = AL * MOLD / SH, W = LG - 2 * M, HT = AL - 2 * M, Q = escala, fz = Math.max(larga() ? 11 : 8, Math.min(20, W / Q / 48)) * Q; ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fundo'); ctx.fillRect(0, 0, cv.width, cv.height); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(moldada, X0, Y0, LG, AL); ctx.drawImage(inteira, X0 + M + sx * 2, Y0 + M + sy * 2, W, HT);
   ctx.font = `600 ${fz}px Plex, sans-serif`; ctx.textBaseline = 'middle';
-  R.REGIOES.forEach((n0, z) => { const n = tr(n0); const x = X0 + M + z % 3 * W / 3, y = Y0 + M + (z / 3 | 0) * W / 3, aqui = (foco && R.regiao(foco.c) === z) || (z === 4 && PASSOS[passo]?.ok && passo === 2 && Math.sin(t * 5) > -.3); ctx.fillStyle = aqui ? '#f0bf3a' : '#1b1d22'; const l = ctx.measureText(n).width; ctx.fillRect(x + fz * .35, y + fz * .35, l + fz * .7, fz * 1.4); ctx.fillStyle = aqui ? '#1b1d22' : '#eeece4'; ctx.fillText(n, x + fz * .7, y + fz * 1.09); if (aqui) { ctx.lineWidth = 3 * Q; ctx.strokeStyle = '#f0bf3a'; ctx.strokeRect(x + 1.5 * Q, y + 1.5 * Q, W / 3 - 3 * Q, W / 3 - 3 * Q); } });
+  R.REGIOES.forEach((n0, z) => { const n = tr(n0); const lado = W / COLS, x = X0 + M + z % COLS * lado, y = Y0 + M + (z / COLS | 0) * lado, aqui = (foco && R.regiao(foco.c) === z) || (z === ELEVADO && PASSOS[passo]?.ok && passo === 2 && Math.sin(t * 5) > -.3); ctx.fillStyle = aqui ? '#f0bf3a' : '#1b1d22'; const l = ctx.measureText(n).width; ctx.fillRect(x + fz * .35, y + fz * .35, l + fz * .7, fz * 1.4); ctx.fillStyle = aqui ? '#1b1d22' : '#eeece4'; ctx.fillText(n, x + fz * .7, y + fz * 1.09); if (aqui) { ctx.lineWidth = 3 * Q; ctx.strokeStyle = '#f0bf3a'; ctx.strokeRect(x + 1.5 * Q, y + 1.5 * Q, lado - 3 * Q, lado - 3 * Q); } });
 }
 
 // ---------- painel ----------
@@ -233,8 +235,8 @@ function contas() { // o que custa caro: transito, aluguel, calor e mapinha
   $('#avisos').textContent = avisadas.length ? `Aluga-se: ${plural(avisadas.length, 'endereço', 'endereços')} no último aviso.` : 'Ninguém está com aviso de aluguel.';
   if (Object.keys(v.g.prot).length) $('#avisos').textContent += ` ${plural(G.vagas(v), 'vaga protegida', 'vagas protegidas')}.`;
   solta_bichos(); const tem = zoo.filter(b => b.veio).length; $('#zooConta').textContent = `Bichos: ${tem} de ${zoo.length} voltaram`;
-  $('#zoo').replaceChildren(...zoo.map(b => { const e = document.createElement('li'), n = Object.assign(document.createElement(b.veio ? 'button' : 'span'), { textContent: b.nome }); if (b.veio) n.onclick = () => { const a = soltos.find(q => q.nome === b.nome); if (a) { vai(a.x, a.y); a.para = null; a.espera = 5; a.pisca = performance.now() + 5000; } }; e.append(n, b.veio ? ' voltou.' : ` ${b.tem}${b.un || ''} de ${b.meta}${b.un || ''} ${b.quer}.`); return e; }));
-  mapinha(); onde();
+  $('#zoo').replaceChildren(...zoo.map(b => { const e = document.createElement('li'), c = document.createElement('canvas'), d = document.createElement('div'), n = Object.assign(document.createElement(b.veio ? 'button' : 'strong'), { textContent: b.nome }); mostra(c, b.nome, 'ceu'); if (!b.veio) e.className = 'longe-ainda'; if (b.veio) n.onclick = () => { const a = soltos.find(q => q.nome === b.nome); if (a) { vai(a.x, a.y); avisoT = 0; dica(); a.para = null; a.espera = 5; a.pisca = performance.now() + 5000; } }; d.append(n, b.veio ? ' voltou.' : ` ${b.tem}${b.un || ''} de ${b.meta}${b.un || ''} ${b.quer}.`); e.append(c, d); return e; }));
+  eleicao(); mapinha(); onde();
 }
 const reg = n => R.regiao(v.predios[n].y * L + v.predios[n].x);
 function onde() {
@@ -244,15 +246,15 @@ function onde() {
 function painel(logo = true) {
   const n = sim ? A.casasAlagadas(sim) : ultima ? A.casasAlagadas(ultima) : null, m = R.montes(v); if (logo) contas(); else sujo = performance.now() + 180;
   $('#ano').textContent = ano <= G.PRAZO ? `Ano ${ano} de ${G.PRAZO}` : `Ano ${ano}, sem prazo`;
-  const falta = ano < G.PRAZO ? (G.MANDATO - ano % G.MANDATO) % G.MANDATO : -1, ap = Math.round(v.apoio); $('#apoio').textContent = `Apoio ${ap}%. ` + (v.cassado ? 'Você perdeu a eleição.' : falta < 0 || ano > G.PRAZO - G.MANDATO ? 'Não há mais eleição.' : falta ? `Eleição em ${plural(falta, 'ano', 'anos')}: precisa de ${G.MINIMO}%.` : `Eleição depois desta chuva: precisa de ${G.MINIMO}%.`); $('#apoio').className = !v.cassado && falta >= 0 && ap >= G.MINIMO ? '' : ano > G.PRAZO - G.MANDATO && !v.cassado ? '' : 'mau';
+  const falta = ano < G.PRAZO ? (G.MANDATO - ano % G.MANDATO) % G.MANDATO : -1, ap = Math.round(v.apoio); $('#apoio').textContent = `Apoio ${ap}%. ` + (v.cassado ? 'Você perdeu a eleição.' : falta < 0 || ano > G.PRAZO - G.MANDATO ? 'Não há mais eleição.' : falta ? `Eleição em ${plural(falta, 'ano', 'anos')}: precisa de ${G.MINIMO}%.` : `Eleição depois desta chuva. Pesquisa: ${intencao}%.`); $('#apoio').className = !v.cassado && falta >= 0 && (falta ? ap >= G.MINIMO : intencao >= 50) ? '' : ano > G.PRAZO - G.MANDATO && !v.cassado ? '' : 'mau';
   const of = fase === 'seca' ? v.prop : null; $('#proposta').hidden = !of; if (of && passo >= 0) $('#proposta').hidden = passo === PASSOS.length - 1;
-  document.querySelectorAll('[data-bonus]').forEach(b => b.disabled = fase !== 'seca' || !!of || v.bonusAno === ano); if (of) { const p = PROPOSTAS[of.i], q = v.aceitas.length; $('#quem').textContent = p.quem; $('#titulo').textContent = p.titulo; $('#oque').textContent = p.texto; $('#sim').textContent = `Aceitar: ${p.obras} obras`; $('#conta').textContent = q ? `Você já aceitou ${q}. Com ${G.DEMAIS}, a cidade vira mais do mesmo.` : `Aceitar agrada agora. Recusar custa apoio.`; } $('#fase').textContent = fase === 'chuva' ? 'Chuva' : garoa ? 'Garoa' : 'Seca';
+  $('#manda').disabled = (fase !== 'seca' || !!of || v.bonusAno === ano); if (of) { const p = PROPOSTAS[of.i], q = v.aceitas.length; $('#quem').textContent = p.quem; $('#titulo').textContent = p.titulo; $('#oque').textContent = p.texto; $('#sim').textContent = `Aceitar: ${p.obras} obras`; $('#conta').textContent = q ? `Você já aceitou ${q}. Com ${G.DEMAIS}, a cidade vira mais do mesmo.` : `Aceitar agrada agora. Recusar custa apoio.`; } $('#fase').textContent = fase === 'chuva' ? 'Chuva' : garoa ? 'Garoa' : 'Seca';
   $('#num').textContent = n ?? hist.at(-1)?.n ?? '…'; $('#frase').textContent = fase === 'chuva' ? (n === 1 ? 'casa debaixo d’água' : 'casas debaixo d’água') : n === 1 ? 'casa alagada' : 'casas alagadas';
   $('#foi').textContent = v.g.fora === 1 ? 'família fora' : 'famílias fora'; $('#fora').textContent = v.g.fora;
   $('#monte').className = m ? '' : 'nada'; $('#monte').textContent = m ? `Entulho na rua: ${m}. O cano perde ${Math.round(A.entope(v) * 100)}%.` : 'Sem entulho na rua.';
   $('#verba i').style.width = Math.min(100, verba / Math.max(G.VERBA, verba) * 100) + '%'; $('#sobra').textContent = verba;
   document.querySelectorAll('[data-verbo]').forEach(b => { b.setAttribute('aria-pressed', b.dataset.verbo === verbo); b.disabled = b.dataset.verbo !== 'mao' && (fase !== 'seca' || !!of); });
-  $('#desfaz').disabled = fase !== 'seca' || !acoes.some(a => a[0] === ano);
+  $('#desfaz').disabled = fase !== 'seca' || !acoes.some(a => a[0] === ano && a[1] !== 'partido');
   $('#chove').textContent = fase === 'chuva' ? 'Pular para o fim' : fase === 'fim' ? 'Ver o balanço' : fase === 'bonus' ? 'Agora é só olhar.' : of ? 'Responda à proposta antes' : 'Fazer chover'; $('#chove').disabled = !!of || fase === 'bonus'; $('#lingua').disabled = fase === 'chuva' || fase === 'bonus'; guia(); $('#repete').disabled = fase !== 'seca' || !hist.length;
   const max = Math.max(1, ...hist.flatMap(h => [h.n, h.fora])), ini = Math.max(0, hist.length - 20);
   $('#hist').replaceChildren(...hist.slice(ini).map((h, i) => { const s = document.createElement('span'); s.title = `Ano ${ini + i + 1}: ${plural(h.n, 'casa alagada', 'casas alagadas')}, ${plural(h.fora, 'família fora', 'famílias fora')}, ${V.relogio(h.dia)} por dia, ${Math.round(h.grau)}°`; for (const [q, cl] of [[h.n, 'agua'], [h.fora, 'fora']]) { const e = document.createElement('i'); e.className = cl; e.style.height = Math.max(2, q / max * 44) + 'px'; s.append(e); } return s; }));
@@ -288,17 +290,48 @@ const area = (b, a) => { const c = a.celulas[a.celulas.length >> 1]; return [c, 
 function responder(sim) {
   if (!v.prop || fase !== 'seca') return; const i = v.prop.i, a = G.obra(v, sim ? 'aceitar' : 'recusar', i); verba -= a.custo; acoes.push([ano, sim ? 'aceitar' : 'recusar', i]); Som.toc(sim ? 12 : 3, sim ? 2 : 1); redesenha(); if (sim) { estaciona(); viajantes = []; } guarda(); painel(); diz(a.texto, 6000);
 }
-function desfaz() { if (fase !== 'seca' || acoes.at(-1)?.[0] !== ano) return; acoes.pop(); refaz(); redesenha(); estaciona(); Som.toc(4, .8); guarda(); painel(false); dica(); }
+function desfaz() { if (fase !== 'seca' || acoes.at(-1)?.[0] !== ano || acoes.at(-1)[1] === 'partido') return; acoes.pop(); refaz(); redesenha(); estaciona(); Som.toc(4, .8); guarda(); painel(false); dica(); }
 
-// ---------- bonus ----------
+// ---------- eleicao: dois partidos, doze regioes ----------
+const ultimaH = () => { const h = hist.at(-1); return h ? { ...h, al: marcadas(h.al) } : null; };
+const rostos = (cv, i) => mostra(cv, PARTIDOS[i].id, PARTIDOS[i].id);
+const quadradinhos = (box, u, clique) => box.replaceChildren(...R.REGIOES.map((n, z) => { const e = document.createElement(clique ? 'button' : 'div'), p = Math.round(u.reg[z]), meu = p >= 50; e.className = (meu ? v.partido : 1 - v.partido) ? 'concreto' : 'chao'; e.append(Object.assign(document.createElement('span'), { textContent: n }), Object.assign(document.createElement('b'), { textContent: p + '%' })); if (clique) { const q = v.comicios.filter(c => c === z).length; if (q) e.append(Object.assign(document.createElement('i'), { textContent: '★'.repeat(q) })); e.disabled = !clique.pode; e.onclick = () => politica('comicio', z); } return e; }));
+function chapa(box, u) { [v.partido, 1 - v.partido].forEach((i, k) => { const e = box.children[k], p = PARTIDOS[i], t = Math.round(k ? 100 - Math.round(u.total) : u.total); e.className = 'cand ' + p.id; rostos(e.querySelector('canvas'), i); e.querySelector('strong').textContent = p.quem; e.querySelector('span').textContent = p.nome; e.querySelector('b').textContent = t + '%'; }); }
+function eleicao() {
+  const aberta = G.emCampanha(v) && fase === 'seca' && !v.cassado, u = pesquisa(v, ultimaH(), G.ANTES, G.MINIMO), falta = G.MANDATO - ano % G.MANDATO; intencao = Math.round(u.total);
+  chapa($('#chapa'), u); quadradinhos($('#votos'), u, { pode: aberta && v.comicios.length < COMICIOS && verba >= CUSTO_COMICIO });
+  $('#campanha').textContent = aberta ? `Campanha aberta. Clique numa região para fazer comício: ${v.comicios.length} de ${COMICIOS}, ${CUSTO_COMICIO} obras cada.` : ano > G.PRAZO - G.MANDATO ? 'Não há mais eleição.' : `Pesquisa de hoje. A campanha abre em ${plural(falta, 'ano', 'anos')}.`;
+  $('#juras').replaceChildren(...PROMESSAS.map((p, i) => { const e = Object.assign(document.createElement('button'), { textContent: p.texto }); e.disabled = !aberta || !!v.promessa; e.setAttribute('aria-pressed', v.promessa?.i === i); e.onclick = () => politica('promessa', i); return e; }));
+  $('#jura').textContent = v.promessa ? 'Prometido. A cobrança vem na próxima eleição.' : 'Uma promessa rende 4 pontos agora. Cumprida, vale 8 de apoio; quebrada, tira 12.';
+}
+let intencao = 50;
+function politica(b, c) { if (fase !== 'seca' || (b === 'comicio' && verba < CUSTO_COMICIO)) return; const a = G.obra(v, b, c); if (!a.ok) return diz(a.texto, 4000); verba -= a.custo; acoes.push([ano, b, c]); guarda(); Som.toc(b === 'comicio' ? 14 : 6, 1.2); painel(); diz(a.texto, 5000); }
+function escolhePartido() {
+  const d = $('#partidos'); d.querySelectorAll('.lado-p').forEach((e, i) => { const p = PARTIDOS[i]; rostos(e.querySelector('canvas'), i); e.querySelector('h3').textContent = p.nome; e.querySelector('strong').textContent = p.quem; e.querySelector('em').textContent = p.lema; e.querySelector('p').textContent = p.regra; e.querySelector('button').onclick = () => { d.close(); politica('partido', i); if (!visto()) vaiPasso(0); }; }); d.oncancel = e => e.preventDefault(); d.showModal();
+}
+// a noite da apuracao: uma regiao por vez
+function apura(r, depois) {
+  const d = $('#urna'), u = r.urna, ordem = R.REGIOES.map((_, z) => z).sort((a, b) => u.gente[a] - u.gente[b]), total = u.gente.reduce((a, b) => a + b, 0); let k = 0, soma = 0, conta = 0, relogio;
+  chapa($('#urnaChapa'), { total: 50 }); quadradinhos($('#urnaVotos'), u); const box = [...$('#urnaVotos').children]; box.forEach(e => e.classList.add('fechada')); $('#urnaFrase').textContent = 'Contando os votos.'; $('#urnaOk').textContent = 'Pular a apuração';
+  const passo = () => { const z = ordem[k++]; box[z].classList.remove('fechada'); soma += u.reg[z] * u.gente[z]; conta += u.gente[z]; chapa($('#urnaChapa'), { total: soma / conta }); $('#urnaBarra').style.width = conta / total * 100 + '%'; Som.toc(3, .6); if (k === ordem.length) fecha(); };
+  const fecha = () => { clearInterval(relogio); relogio = 0; while (k < ordem.length) box[ordem[k++]].classList.remove('fechada'); chapa($('#urnaChapa'), u); $('#urnaBarra').style.width = '100%'; const g = PARTIDOS[r.eleicao ? v.partido : 1 - v.partido], p = Math.round(u.total); $('#urnaFrase').textContent = r.eleicao ? `${g.quem} venceu com ${p}%. Mais 4 anos.` : `${g.quem} venceu com ${100 - p}%. Você perdeu a eleição.`; $('#urnaOk').textContent = 'Seguir'; Som.toc(14, r.eleicao ? 2 : .6); };
+  $('#urnaOk').onclick = () => { if (relogio) return fecha(); d.close(); depois?.(); }; d.oncancel = e => { e.preventDefault(); $('#urnaOk').click(); }; relogio = setInterval(passo, calmo ? 60 : 420); d.showModal();
+}
+
+// ---------- bonus: a agencia de indesejaveis ----------
+let escolhido = 'barata', arma = null;
+function ficha(q) { escolhido = q; const f = FICHA[q]; mostra($('#visor'), q, 'visor'); $('#visorNome').textContent = f[0]; $('#visorCargo').textContent = f[1]; $('#visorFala').textContent = f[2]; $('#visorFaz').textContent = f[3]; $('#manda').textContent = arma === q ? 'Clique no mapa' : 'Mandar para o mapa'; document.querySelectorAll('[data-bonus]').forEach(b => b.setAttribute('aria-pressed', b.dataset.bonus === q)); }
+const desarma = () => { if (!arma) return; arma = null; cv.style.cursor = ''; ficha(escolhido); avisoT = 0; dica(); };
+$('#manda').onclick = () => { if (arma) return desarma(); arma = escolhido; cv.style.cursor = 'cell'; ficha(escolhido); if (!larga()) abre(null); diz(`Clique no mapa: onde ${FICHA[arma][0]} deve agir?`, 60000); };
 let evento = null;
-function bonus(qual) {
-  if (fase !== 'seca' || v.prop || v.bonusAno === ano) return; Som.acorda(); escutando = null; const c = perto ? meio() : id(14 + hash(ano, acoes.length, 71) * 68 | 0, 14 + hash(ano, acoes.length, 72) * 68 | 0);
+function bonus(qual, c = meio()) {
+  desarma();
+  if (fase !== 'seca' || v.prop || v.bonusAno === ano) return; Som.acorda(); escutando = null;
   const a = G.obra(v, qual, c); if (!a.ok) return diz(a.texto, 4000); acoes.push([ano, qual, c]); guarda(); fase = 'bonus'; evento = { id: qual, c, onde: a.onde, ninho: a.ninho, t: 0, texto: a.texto }; vez.fill(0); redesenha(); const t0 = performance.now() / 1000; for (let k = 0; k < NN; k++) if (vez[k]) vez[k] = t0 + B.quando(evento, k % N, k / N | 0);
-  if (!larga()) abre(null); Som.bonus(qual); painel(); diz(BONUS.find(b => b.id === qual).nome + '.', 60000);
+  abre(null); if (qual !== 'furacao') { const m = qual === 'rato' && a.ninho != null ? (Array.isArray(a.ninho) ? a.ninho[0] : a.ninho) : a.onde.length ? a.onde.reduce((m, q) => Math.hypot(q % L - c % L, (q / L | 0) - (c / L | 0)) < Math.hypot(m % L - c % L, (m / L | 0) - (c / L | 0)) ? q : m) : c; vai(m % L, m / L | 0); } Som.bonus(qual); painel(); diz(FICHA[qual][2], 60000);
 }
 function passaBonus(dt) { evento.t += dt; if (evento.t < B.DURA[evento.id]) return; const x = evento.texto; evento = null; fase = 'seca'; estaciona(); viajantes = []; painel(); diz(x, 12000); }
-document.querySelectorAll('[data-bonus]').forEach(b => b.onclick = () => bonus(b.dataset.bonus));
+document.querySelectorAll('[data-bonus]').forEach(b => { mostra(b.querySelector('canvas'), b.dataset.bonus, 'visor'); b.onclick = () => { desarma(); ficha(b.dataset.bonus); }; }); ficha('barata');
 
 // ---------- tutorial ----------
 let passo = -1, guiaCel = null, desde = 0, anoGuia = 0, ouviu = false;
@@ -310,7 +343,7 @@ function vaiPasso(n) {
   painel(false);
 }
 function guia() {
-  let p = PASSOS[passo]; if (p && passo) { const q = { ouviu, noMeio: perto && R.regiao(meio()) === 4, choveu: ano > anoGuia && fase !== 'chuva' }; if (p.verbo ? feitas(p.verbo) >= p.n : p.ok?.(q)) { Som.toc(3, .7); return vaiPasso(passo + 1); } }
+  let p = PASSOS[passo]; if (p && passo) { const q = { ouviu, noMeio: perto && R.regiao(meio()) === ELEVADO, choveu: ano > anoGuia && fase !== 'chuva' }; if (p.verbo ? feitas(p.verbo) >= p.n : p.ok?.(q)) { Som.toc(3, .7); return vaiPasso(passo + 1); } }
   const ultimoP = passo === PASSOS.length - 1, mostra = !!p && fase !== 'chuva' && fase !== 'bonus' && (!v.prop || ultimoP); $('#guia').hidden = !mostra;
   document.querySelectorAll('.guia').forEach(e => e.classList.remove('guia')); if (!mostra) return; const b = p.alvo ? $(p.alvo) : p.verbo && verbo !== p.verbo ? $(`[data-verbo=${p.verbo}]`) : null; b?.classList.add('guia');
   $('#passo').hidden = !passo || ultimoP; $('#passo').textContent = `Passo ${passo} de ${PASSOS.length - 2}`; $('#guiaTitulo').textContent = p.titulo; $('#guiaTexto').textContent = p.texto; $('#guiaSim').hidden = !p.sim; if (p.sim) $('#guiaSim').textContent = p.sim; $('#guiaNao').hidden = ultimoP; $('#guiaNao').textContent = passo ? 'Pular tutorial' : 'Já sei jogar'; $('#guiaConta').textContent = p.verbo ? `${feitas(p.verbo)}/${p.n}` : '';
@@ -331,10 +364,11 @@ function acabou() {
   redesenha(); estaciona(); const eraGaroa = garoaAntes, fz = hist.length ? G.final(v, hist.at(-1)) : null, fim = fz === 'enchente' ? null : fz; garoa = garoaAntes = fim === 'garoa'; if (v.cassado) fase = 'fim'; painel();
   if (denovo) return diz('Foi assim.', 3000);
   const chuva = n === 0 ? 'Nenhuma casa alagou.' : fim && n <= G.SECO ? `Só ${plural(n, 'casa alagou', 'casas alagaram')}.` : n < antes ? `${plural(antes - n, 'casa alagada', 'casas alagadas')} a menos.` : n > antes ? `${plural(n - antes, 'casa alagada', 'casas alagadas')} a mais.` : 'A enchente foi igual.';
-  const voto = r.eleicao ? ` Eleição: você ficou, com ${Math.round(v.apoio)}% de apoio.` : '', bicho = v.bichos > bichosAntes ? ' Voltou bicho novo.' : ''; bichosAntes = v.bichos;
-  if (v.cassado || (garoa && !eraGaroa) || hist.length === G.PRAZO) setTimeout(balanco, 1600);
-  const povo = fim === 'garoa' ? ' Quase todo mundo ficou, chega mais cedo em casa e anda na sombra. Agora é só garoa.' : fim === 'cassado' ? ` Mas a eleição veio com ${Math.round(v.apoio)}% de apoio, e era preciso ${G.MINIMO}%.` : fim === 'mais' ? ` Mas você aceitou ${v.aceitas.length} propostas, e a cidade voltou a ser a de antes.` : fim === 'travada' ? ` Mas a cidade travou: ${V.relogio(hist.at(-1).dia)} por dia no transporte.` : fim === 'mesmo' ? ` Mas ninguém chega mais cedo: ${V.relogio(hist.at(-1).dia)} por dia. Falta transporte.` : fim === 'estufa' ? ` Mas falta sombra: ${Math.round(hist.at(-1).grau)}° em ${R.REGIOES[quente.pior]}. Árvore leva 8 anos.` : fim ? ` Mas ${v.g.fora} famílias de antes não moram mais aqui. Com vaga protegida, elas voltam.` : r.foi ? ` ${plural(r.foi, 'família não pôde', 'famílias não puderam')} pagar o aluguel e foi embora.`.replace('puderam pagar o aluguel e foi', 'puderam pagar o aluguel e foram') : r.voltaram ? ` ${plural(r.voltaram, 'família voltou', 'famílias voltaram')} para o bairro.` : r.abrigadas ? ` ${plural(r.abrigadas, 'família mudou', 'famílias mudaram')} para moradia protegida.` : r.avisos ? ` O bairro melhorou e ${plural(r.avisos, 'endereço recebeu', 'endereços receberam')} aviso de aluguel.` : '';
-  diz(chuva + povo + voto + bicho, 12000);
+  const jura = r.promessa === true ? ' Promessa cumprida: mais 8 de apoio.' : r.promessa === false ? ' Promessa quebrada: menos 12 de apoio.' : '', voto = r.eleicao ? ` Eleição: você ficou, com ${Math.round(r.urna.total)}% dos votos.` : '', bicho = v.bichos > bichosAntes ? ' Voltou bicho novo.' : ''; bichosAntes = v.bichos;
+  const depois = v.cassado || (garoa && !eraGaroa) || hist.length === G.PRAZO ? balanco : null; if (r.urna) setTimeout(() => apura(r, depois), 900); else if (depois) setTimeout(depois, 1600);
+  if (G.emCampanha(v) && !depois && janelas.find(j => j.dataset.janela === 'eleicao').hidden && larga()) abre('eleicao');
+  const povo = fim === 'garoa' ? ' Quase todo mundo ficou, chega mais cedo em casa e anda na sombra. Agora é só garoa.' : fim === 'cassado' ? ` Mas a urna deu ${Math.round(r.urna.total)}%, e era preciso metade dos votos.` : fim === 'mais' ? ` Mas você aceitou ${v.aceitas.length} propostas, e a cidade voltou a ser a de antes.` : fim === 'travada' ? ` Mas a cidade travou: ${V.relogio(hist.at(-1).dia)} por dia no transporte.` : fim === 'mesmo' ? ` Mas ninguém chega mais cedo: ${V.relogio(hist.at(-1).dia)} por dia. Falta transporte.` : fim === 'estufa' ? ` Mas falta sombra: ${Math.round(hist.at(-1).grau)}° em ${R.REGIOES[quente.pior]}. Árvore leva 8 anos.` : fim ? ` Mas ${v.g.fora} famílias de antes não moram mais aqui. Com vaga protegida, elas voltam.` : r.foi ? ` ${plural(r.foi, 'família não pôde', 'famílias não puderam')} pagar o aluguel e foi embora.`.replace('puderam pagar o aluguel e foi', 'puderam pagar o aluguel e foram') : r.voltaram ? ` ${plural(r.voltaram, 'família voltou', 'famílias voltaram')} para o bairro.` : r.abrigadas ? ` ${plural(r.abrigadas, 'família mudou', 'famílias mudaram')} para moradia protegida.` : r.avisos ? ` O bairro melhorou e ${plural(r.avisos, 'endereço recebeu', 'endereços receberam')} aviso de aluguel.` : '';
+  diz(chuva + povo + jura + (r.urna ? '' : voto) + bicho, 12000);
 }
 let garoaAntes = false, bichosAntes = 0;
 const FIM = {
@@ -345,7 +379,7 @@ const FIM = {
   estufa: ['Estufa', 'A água foi embora e a sombra não chegou. Árvore não aceita prazo de mandato.'],
   mais: ['Mais do mesmo', 'Você disse sim para quase todo mundo. Tem pista nova, vaga nova e torre nova. É a cidade que você recebeu, com outra placa.'],
   enchente: ['A água voltou', 'Vinte anos de obra e ainda tem sofá em cima da laje. O rio não leu o projeto.'],
-  cassado: ['Sem mandato', 'A apuração acabou cedo. Quem ganhou prometeu uma avenida.'],
+  cassado: ['Sem mandato', 'A apuração acabou cedo. Quem ganhou já mandou trocar a placa.'],
 };
 function balanco() {
   const h = hist.at(-1), f = G.final(v, h), d = $('#fim'); if (d.open || fase === 'chuva') return; $('#fimNome').textContent = FIM[f][0]; $('#fimTexto').textContent = FIM[f][1]; $('#fimQuando').textContent = `Depois de ${plural(hist.length, 'ano', 'anos')}`;
@@ -353,11 +387,11 @@ function balanco() {
   $('#segue').textContent = v.cassado ? 'Olhar a cidade' : 'Continuar a cidade'; regua(); d.showModal();
 }
 // a regua do antes e depois, e a imagem para guardar
-const retrato = w => { const c = document.createElement('canvas'), g = c.getContext('2d'), d = g.createImageData(N, N); c.width = c.height = N; D.cidade(w); for (let k = 0; k < NN; k++) { d.data[k * 4] = cor[k * 3]; d.data[k * 4 + 1] = cor[k * 3 + 1]; d.data[k * 4 + 2] = cor[k * 3 + 2]; d.data[k * 4 + 3] = 255; } g.putImageData(d, 0, 0); return c; };
-let fotos = null; const corta = () => { const c = $('#regua'), g = c.getContext('2d'), x = Math.round($('#onderegua').value / 100 * N); g.drawImage(fotos[1], 0, 0); if (x) g.drawImage(fotos[0], 0, 0, x, N, 0, 0, x, N); g.fillStyle = '#f0bf3a'; g.fillRect(x - 2, 0, 4, N); };
-function regua() { const c = $('#regua'); c.width = c.height = N; fotos = [retrato(G.novaCidade()), retrato(v)]; $('#onderegua').value = 50; corta(); }
+const retrato = w => { const c = document.createElement('canvas'), g = c.getContext('2d'), d = g.createImageData(N, NH); c.width = N; c.height = NH; D.cidade(w); for (let k = 0; k < NN; k++) { d.data[k * 4] = cor[k * 3]; d.data[k * 4 + 1] = cor[k * 3 + 1]; d.data[k * 4 + 2] = cor[k * 3 + 2]; d.data[k * 4 + 3] = 255; } g.putImageData(d, 0, 0); return c; };
+let fotos = null; const corta = () => { const c = $('#regua'), g = c.getContext('2d'), x = Math.round($('#onderegua').value / 100 * N); g.drawImage(fotos[1], 0, 0); if (x) g.drawImage(fotos[0], 0, 0, x, NH, 0, 0, x, NH); g.fillStyle = '#f0bf3a'; g.fillRect(x - 2, 0, 4, NH); };
+function regua() { const c = $('#regua'); c.width = N; c.height = NH; fotos = [retrato(G.novaCidade()), retrato(v)]; $('#onderegua').value = 50; corta(); }
 $('#onderegua').oninput = corta;
-$('#salva').onclick = () => { const c = document.createElement('canvas'), g = c.getContext('2d'), m = 24, w = N * 1.5; c.width = w * 2 + m * 3; c.height = w + m * 2 + 92; g.fillStyle = '#eeece4'; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = 'high'; fotos.forEach((f, i) => g.drawImage(f, m + i * (w + m), m, w, w)); g.fillStyle = '#1b1d22'; g.font = '600 40px Plex, sans-serif'; g.fillText(`GAROA: ${$('#fimNome').textContent}`, m, w + m + 62); g.font = '400 26px Plex, sans-serif'; g.textAlign = 'right'; g.fillText($('#fimQuando').textContent, c.width - m, w + m + 60); const a = document.createElement('a'); a.download = 'garoa.png'; a.href = c.toDataURL('image/png'); a.click(); };
+$('#salva').onclick = () => { const c = document.createElement('canvas'), g = c.getContext('2d'), m = 24, w = N * 1.5, h = NH * 1.5; c.width = w * 2 + m * 3; c.height = h + m * 2 + 92; g.fillStyle = '#eeece4'; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = 'high'; fotos.forEach((f, i) => g.drawImage(f, m + i * (w + m), m, w, h)); g.fillStyle = '#1b1d22'; g.font = '600 40px Plex, sans-serif'; g.fillText(`GAROA: ${$('#fimNome').textContent}`, m, h + m + 62); g.font = '400 26px Plex, sans-serif'; g.textAlign = 'right'; g.fillText($('#fimQuando').textContent, c.width - m, h + m + 60); const a = document.createElement('a'); a.download = 'garoa.png'; a.href = c.toDataURL('image/png'); a.click(); };
 $('#segue').onclick = () => $('#fim').close();
 $('#volta').onclick = () => { const a = Math.max(1, ano - G.MANDATO); $('#fim').close(); acoes = acoes.filter(q => q[0] < a); hist = hist.slice(0, a - 1); ano = a; comeca(); guarda(); };
 $('#nova').onclick = () => { $('#fim').close(); $('#zera').click(); };
@@ -366,21 +400,21 @@ $('#ver').onclick = () => { const l = v.prop?.celulas; if (l) { const c = l[l.le
 
 // ---------- entrada ----------
 function celula(e) {
-  const r = cv.getBoundingClientRect(), a = (e.clientX - r.left) * escala, b = (e.clientY - r.top) * escala, [X0, Y0, LG] = longeR, M = LG * MOLD / S, W = LG - 2 * M;
-  const i = perto ? camX + a / E : (a - X0 - M) / W * N, j = perto ? camY + b / E : (b - Y0 - M) / W * N; if (i < 0 || j < 0 || i >= N || j >= N) return null; if (!escutando) mira = [i, j]; const x = i / P | 0, y = j / P | 0; return { c: id(x, y), x, y };
+  const r = cv.getBoundingClientRect(), a = (e.clientX - r.left) * escala, b = (e.clientY - r.top) * escala, [X0, Y0, LG, AL] = longeR, M = AL * MOLD / SH, W = LG - 2 * M;
+  const i = perto ? camX + a / E : (a - X0 - M) / W * N, j = perto ? camY + b / E : (b - Y0 - M) / W * N; if (i < 0 || j < 0 || i >= N || j >= NH) return null; if (!escutando) mira = [i, j]; const x = i / P | 0, y = j / P | 0; return { c: id(x, y), x, y };
 }
-let arrasta = null; const move = (x, y) => { camX = prende(x, JW); camY = prende(y, JH); clearTimeout(move.t); move.t = setTimeout(() => { mapinha(); onde(); }, 60); };
+let arrasta = null; const move = (x, y) => { camX = prende(x, JW); camY = prende(y, JH, NH); clearTimeout(move.t); move.t = setTimeout(() => { mapinha(); onde(); }, 60); };
 cv.oncontextmenu = e => e.preventDefault();
 cv.addEventListener('wheel', e => { e.preventDefault(); const f = celula(e); if (e.ctrlKey || !perto) { if (e.deltaY > 2 && perto) longe(); else if (e.deltaY < -2 && !perto && f) { vai(f.x + .5, f.y + .5); foco = null; } return; } move(camX + e.deltaX * .25, camY + e.deltaY * .25); }, { passive: false });
-{ const vaiMini = e => { const r = mini.getBoundingClientRect(); vai((e.clientX - r.left) / r.width * L, (e.clientY - r.top) / r.height * L); foco = null; dica(); }; mini.onpointerdown = e => { mini.setPointerCapture(e.pointerId); vaiMini(e); }; mini.onpointermove = e => { if (e.buttons) vaiMini(e); }; }
+{ const vaiMini = e => { const r = mini.getBoundingClientRect(); vai((e.clientX - r.left) / r.width * L, (e.clientY - r.top) / r.height * H); foco = null; dica(); }; mini.onpointerdown = e => { mini.setPointerCapture(e.pointerId); vaiMini(e); }; mini.onpointermove = e => { if (e.buttons) vaiMini(e); }; }
 $('#todo').onclick = longe;
 // mouse e um dedo usam a ferramenta; botao direito, mao e dois dedos arrastam o mapa
 let pincel = null, toque = null; const dedos = new Map(), media = () => { const l = [...dedos.values()]; return [l.reduce((s, d) => s + d[0], 0) / l.length, l.reduce((s, d) => s + d[1], 0) / l.length]; };
 const agarra = () => { arrasta = [...media(), camX, camY]; pincel = null; toque = null; };
-const comecaObra = f => { if (!f || fase !== 'seca' || escutando) return; avisoT = 0; pincel = new Set([f.c]); faz(f.c); };
+const comecaObra = f => { if (!f || fase !== 'seca' || escutando) return; if (arma) return bonus(arma, f.c); avisoT = 0; pincel = new Set([f.c]); faz(f.c); };
 cv.onpointerdown = e => {
   Som.acorda(); dedos.set(e.pointerId, [e.clientX, e.clientY]); cv.setPointerCapture(e.pointerId); foco = celula(e);
-  if (perto && (dedos.size > 1 || e.button || verbo === 'mao')) return agarra(); if (e.button || dedos.size > 1) return;
+  if (perto && (dedos.size > 1 || e.button || (verbo === 'mao' && !arma))) return agarra(); if (e.button || dedos.size > 1) return;
   if (!perto || e.pointerType === 'touch') { toque = [e.clientX, e.clientY, foco]; return; } comecaObra(foco);
 };
 cv.onpointermove = e => {
@@ -391,12 +425,12 @@ cv.onpointermove = e => {
   if (pincel && f && !['derrubar', 'reformar', 'trilho'].includes(verbo)) { const n = Math.max(1, Math.abs(f.x - de.x), Math.abs(f.y - de.y)); for (let k = 0; k <= n; k++) { const c = id(Math.round(de.x + (f.x - de.x) * k / n), Math.round(de.y + (f.y - de.y) * k / n)); if (!pincel.has(c)) { pincel.add(c); faz(c); } } }
   dica();
 };
-cv.onpointerup = e => { const t = toque; dedos.delete(e.pointerId); toque = null; if (t && !arrasta) { if (!perto) { if (t[2]) { vai(t[2].x + .5, t[2].y + .5); foco = null; dica(); } } else comecaObra(t[2]); } pincel = null; if (dedos.size) agarra(); else arrasta = null; if (e.pointerType === 'touch') { foco = null; onde(); } };
+cv.onpointerup = e => { const t = toque; dedos.delete(e.pointerId); toque = null; if (t && !arrasta) { if (!perto && arma) comecaObra(t[2]); else if (!perto) { if (t[2]) { vai(t[2].x + .5, t[2].y + .5); foco = null; dica(); } } else comecaObra(t[2]); } pincel = null; if (dedos.size) agarra(); else arrasta = null; if (e.pointerType === 'touch') { foco = null; onde(); } };
 cv.onpointercancel = e => { dedos.delete(e.pointerId); pincel = toque = null; if (!dedos.size) arrasta = null; }; cv.onpointerleave = () => { if (dedos.size) return; foco = null; dica(); onde(); };
 document.querySelectorAll('[data-verbo]').forEach(b => { b.onclick = () => { verbo = b.dataset.verbo; avisoT = 0; painel(); dica(); }; icone(b.querySelector('canvas'), b.dataset.verbo); b.querySelector('b').textContent = R.CUSTO[b.dataset.verbo] ?? ''; });
-const ouvir = l => { if (fase !== 'seca' && l) return; if (l && l !== lupa) escuta = 0; escutando = l; for (const [b, q] of LUPAS) b.classList.toggle('sim', l === q); if (!l && passo === 1 && ouviu) guia(); if (l) { Som.acorda(); if (l === 'rio') ouviu = true; diz(l === 'rio' ? 'Três córregos no cano e o leito antigo do rio, antes de ser retificado. As linhas são a altura.' : l === 'aluguel' ? 'Verde tem folga, amarelo está no limite, vermelho sai este ano. Azul é protegida. Branco já saiu.' : l === 'calor' ? 'O chão numa tarde de verão. Azul e verde são frescos; laranja e vermelho passam de 43°.' : 'Verde anda, amarelo aperta, vermelho parou. Azul é faixa de ônibus, branco é trilho.', l === 'rio' ? 2500 : 5000); } };
+const ouvir = l => { if (fase !== 'seca' && l) return; if (l && l !== lupa) escuta = 0; escutando = l; for (const [b, q] of LUPAS) b.classList.toggle('sim', l === q); if (!l && passo === 1 && ouviu) guia(); if (l) { Som.acorda(); if (l === 'rio') ouviu = true; diz(l === 'rio' ? 'Seis córregos no cano e o leito antigo do rio, antes de ser retificado. As linhas são a altura.' : l === 'aluguel' ? 'Verde tem folga, amarelo está no limite, vermelho sai este ano. Azul é protegida. Branco já saiu.' : l === 'calor' ? 'O chão numa tarde de verão. Azul e verde são frescos; laranja e vermelho passam de 43°.' : 'Verde anda, amarelo aperta, vermelho parou. Azul é faixa de ônibus, branco é trilho.', l === 'rio' ? 2500 : 5000); } };
 const LUPAS = [[$('#escuta'), 'rio'], [$('#aluguel'), 'aluguel'], [$('#transito'), 'transito'], [$('#calor'), 'calor']];
-for (const [b, q] of LUPAS) { b.onpointerdown = e => { b.setPointerCapture(e.pointerId); mira = perto ? [camX + JW / 2, camY + JH / 2] : [N / 2, N / 2]; ouvir(q); }; b.onpointerup = b.onpointercancel = b.onblur = () => ouvir(null); b.oncontextmenu = e => e.preventDefault(); b.onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); e.stopPropagation(); ouvir(q); } }; b.onkeyup = () => ouvir(null); }
+for (const [b, q] of LUPAS) { b.onpointerdown = e => { b.setPointerCapture(e.pointerId); mira = perto ? [camX + JW / 2, camY + JH / 2] : [N / 2, NH / 2]; ouvir(q); }; b.onpointerup = b.onpointercancel = b.onblur = () => ouvir(null); b.oncontextmenu = e => e.preventDefault(); b.onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); e.stopPropagation(); ouvir(q); } }; b.onkeyup = () => ouvir(null); }
 $('#chove').onclick = () => { if (fase === 'fim') balanco(); else if (fase === 'chuva') rapido = true; else chover(false); };
 const cheia = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => diz('O navegador não deixou abrir em tela cheia.', 4000)); };
 $('#cheia').onclick = cheia; $('#cheia').hidden = !document.fullscreenEnabled; document.addEventListener('fullscreenchange', () => { $('#cheia').textContent = document.fullscreenElement ? 'Sair da tela cheia' : 'Tela cheia'; });
@@ -412,13 +446,13 @@ $('#tema').onclick = () => { const t = document.documentElement.dataset.tema ===
 let medeT = 0; addEventListener('resize', () => { clearTimeout(medeT); medeT = setTimeout(() => { const x = camX + JW / 2, y = camY + JH / 2; for (const j of document.querySelectorAll('.janela')) j.style.cssText = ''; tamanho(); if (perto) vai(x / P, y / P); }, 120); });
 $('#repete').onclick = () => { abre(null); chover(true); }; $('#desfaz').onclick = desfaz;
 $('#som').onclick = () => { Som.acorda(); $('#som').textContent = ['Tudo ligado', 'Sem trilha', 'Sem som'][Som.alterna()]; }; $('#lingua').onclick = troca; $('#lingua').textContent = idioma === 'en' ? 'Português' : 'English';
-$('#zera').onclick = () => { if (fase === 'chuva' || fase === 'bonus' || !confirm(tr('Voltar ao ano 1 e perder esta cidade?'))) return; acoes = []; ano = 1; hist = []; garoa = false; comeca(); guarda(); };
+$('#zera').onclick = () => { if (fase === 'chuva' || fase === 'bonus' || !confirm(tr('Voltar ao ano 1 e perder esta cidade?'))) return; acoes = []; ano = 1; hist = []; garoa = false; comeca(); guarda(); escolhePartido(); };
 // clique de mouse nao prende o foco: a barra de espaco continua sendo escutar
 document.addEventListener('click', e => { if (e.detail) e.target.closest?.('button')?.blur(); });
 addEventListener('keydown', e => {
-  if ($('#fim').open) return;
+  if (document.querySelector('dialog[open]')) return;
   if (e.metaKey || e.ctrlKey || e.altKey) { if (e.key === 'z') { e.preventDefault(); desfaz(); } return; }
-  if (e.key === 'Escape') return abre(null); const nb = document.activeElement?.tagName === 'BUTTON';
+  if (e.key === 'Escape') { desarma(); return abre(null); } const nb = document.activeElement?.tagName === 'BUTTON';
   if (e.key === ' ') { if (nb) return; e.preventDefault(); if (!e.repeat) ouvir('rio'); }
   else if (e.key === 'a') { if (!e.repeat) ouvir('aluguel'); }
   else if (e.key === 't') { if (!e.repeat) ouvir('transito'); }
@@ -428,7 +462,7 @@ addEventListener('keydown', e => {
   else if ('12345678'.includes(e.key)) document.querySelectorAll('[data-verbo]')[e.key - 1].click();
   else if (e.key === 'h') $('[data-verbo=mao]').click();
   else if (e.key === 'z') desfaz(); else if (e.key === 'c') chover(false);
-  else if (document.activeElement === cv && e.key.startsWith('Arrow')) { e.preventDefault(); if (!perto) vai((camX + JW / 2) / P, (camY + JH / 2) / P); const c0 = meio(), f = foco || { x: c0 % L, y: c0 / L | 0 }, x = Math.max(0, Math.min(L - 1, f.x + (e.key === 'ArrowRight') - (e.key === 'ArrowLeft'))), y = Math.max(0, Math.min(L - 1, f.y + (e.key === 'ArrowDown') - (e.key === 'ArrowUp'))); foco = { x, y, c: id(x, y) }; mira = [x * P, y * P]; avisoT = 0; if (x * P < camX + FOLGA + 8 || x * P > camX + JW - 44 || y * P < camY + 18 || y * P > camY + JH - 30) move(x * P - JW / 2, y * P - JH / 2); dica(); onde(); }
+  else if (document.activeElement === cv && e.key.startsWith('Arrow')) { e.preventDefault(); if (!perto) vai((camX + JW / 2) / P, (camY + JH / 2) / P); const c0 = meio(), f = foco || { x: c0 % L, y: c0 / L | 0 }, x = Math.max(0, Math.min(L - 1, f.x + (e.key === 'ArrowRight') - (e.key === 'ArrowLeft'))), y = Math.max(0, Math.min(H - 1, f.y + (e.key === 'ArrowDown') - (e.key === 'ArrowUp'))); foco = { x, y, c: id(x, y) }; mira = [x * P, y * P]; avisoT = 0; if (x * P < camX + FOLGA + 8 || x * P > camX + JW - 44 || y * P < camY + 18 || y * P > camY + JH - 30) move(x * P - JW / 2, y * P - JH / 2); dica(); onde(); }
   else if (perto && e.key.startsWith('Arrow') && !nb) { e.preventDefault(); move(camX + 20 * ((e.key === 'ArrowRight') - (e.key === 'ArrowLeft')), camY + 20 * ((e.key === 'ArrowDown') - (e.key === 'ArrowUp'))); }
   else if (document.activeElement === cv && e.key === 'Enter' && foco && perto && fase === 'seca') faz(foco.c);
 });
@@ -441,7 +475,7 @@ function icone(c, qual) {
 // ---------- vida ----------
 function comeca() {
   marco = null; refaz(); fase = v.cassado ? 'fim' : 'seca'; soltos = []; bichosAntes = v.bichos; ultima = null; manchaDe.fill(0); lembra = A.novaChuva(ano === 1 ? G.novaCidade() : valeEm(ano - 1)); // a ultima chuva e refeita aos poucos, enquanto a cidade ja aparece
-  garoa = ano > 1 && G.final(v, hist.at(-1)) === 'garoa'; garoaAntes = garoa; mudancas = []; viajantes = []; bondes = []; velha = null; redesenha(); vez.fill(0); estaciona(); painel(); dica();
+  garoa = ano > 1 && G.final(v, hist.at(-1)) === 'garoa'; garoaAntes = garoa; mudancas = []; arma = null; viajantes = []; bondes = []; velha = null; redesenha(); vez.fill(0); estaciona(); painel(); dica();
 }
 function relembra() { const ate = performance.now() + Math.max(14, Math.min(70, passoT * 450)); while (performance.now() < ate && lembra.t < A.DURACAO) for (let i = 0; i < 6; i++) A.passo(lembra); if (lembra.t >= A.DURACAO) { ultima = lembra; lembra = null; marca(ultima); destino(ultima); painel(); } }
 comeca();
@@ -451,11 +485,11 @@ function vive(ms) {
   if (lembra) relembra(); if (sujo && ms > sujo && !pincel) contas();
   if (sim) { resto += dt * RITMO / A.DT; if (rapido) { const ate = performance.now() + 45; resto = 0; while (sim.t < A.DURACAO && performance.now() < ate) A.passo(sim); } for (; resto >= 1 && sim.t < A.DURACAO; resto--) A.passo(sim); boia(sim, dt); painelChuva(); $('#hora').style.width = sim.t / A.DURACAO * 100 + '%'; }
   if (!sim) { trafega(dt); passeia(dt); if (zoo[3]?.veio && !evento && Math.random() < dt / 14) Som.canta(); if (evento) passaBonus(dt); else { if (zoo[1]?.veio && Math.random() < dt / 11) Som.coaxa(); if (traf.dia > 150 && Math.random() < dt * (traf.dia - 150) / 260) Som.buzina(); } if (mudancas.length) anda(dt); }
-  let agua = 0; if (sim) for (let c = 0; c < L * L; c++) agua += Math.abs(sim.qx[c]); if (sim && Math.random() < dt / 9 * A.pulso(sim.t)) Som.trovao();
+  let agua = 0; if (sim) for (let c = 0; c < TUDO; c++) agua += Math.abs(sim.qx[c]); if (sim && Math.random() < dt / 9 * A.pulso(sim.t)) Som.trovao();
   if ((somT -= dt) < 0) { somT = .2; let q = 0; if (perto) for (const c of R.CORREGO) if (v.chao[c] === 'rio' && Math.abs((c % L + .5) * P - camX - JW / 2) < JW / 2 && Math.abs(((c / L | 0) + .5) * P - camY - JH / 2) < JH / 2) q++; const h = hist.at(-1), claro = !h ? 0 : Math.max(0, Math.min(1, .34 * (1 - h.n / G.N0) + .33 * (G.HOJE - h.dia) / 30 + .33 * (G.QUENTE - h.grau) / 2.6)), chuva = sim ? A.pulso(sim.t) / 1.57 : garoa ? .1 : 0;
     Som.ambiente(chuva, escutando ? .5 : Math.min(1, agua / 900), sim ? 0 : Math.min(1, q / 12), sim || evento ? .1 : Math.max(.12, Math.min(1, (traf.dia - 110) / 60))); Som.musica(garoa ? 1 : claro, chuva > .15 ? chuva : 0); }
   quadro(ms / 1000); if (sim && sim.t >= A.DURACAO) { acabou(); $('#hora').style.width = 0; } if (!sim && avisoT && ms > avisoT) { avisoT = 0; dica(); }
 }
-if (!acoes.length && ano === 1 && !visto()) vaiPasso(0);
+if (!acoes.length && ano === 1) escolhePartido();
 requestAnimationFrame(vive);
-window.garoaTeste = { bonus, adianta(s) { if (evento) { evento.t = s; for (let k = 0; k < NN; k++) if (vez[k]) vez[k] -= s; } }, faltam, vaiPasso, get passo() { return passo; }, faz: (b, c) => { verbo = b; return faz(c); }, get estado() { return { ano, verba, fase, hist: hist.map(h => h.n + '/' + h.fora), fora: v.g.fora, dia: V.relogio(traf.dia), elev: v.elev.filter(Boolean).length, andando: viajantes.length, avisos: avisadas.length, entulho: R.montes(v), grau: quente?.max, perto, apoio: Math.round(v.apoio), prop: v.prop && PROPOSTAS[v.prop.i].id, aceitas: v.aceitas.length, bichos: v.bichos, cassado: v.cassado, acoes: acoes.length, garoa }; }, quadro, ate(t) { while (sim && sim.t < t) A.passo(sim); }, responder, balanco, get zoo() { return zoo.map(b => [b.nome, b.tem, b.meta]); }, vai, longe, ano(faca) { faca?.(); chover(false); this.ate(A.DURACAO); acabou(); return this.estado; }, get v() { return v; } };
+window.garoaTeste = { bonus, politica, apura, adianta(s) { if (evento) { evento.t = s; for (let k = 0; k < NN; k++) if (vez[k]) vez[k] -= s; } }, faltam, vaiPasso, get passo() { return passo; }, faz: (b, c) => { verbo = b; return faz(c); }, get estado() { return { ano, verba, fase, hist: hist.map(h => h.n + '/' + h.fora), fora: v.g.fora, dia: V.relogio(traf.dia), elev: v.elev.filter(Boolean).length, andando: viajantes.length, avisos: avisadas.length, entulho: R.montes(v), grau: quente?.max, perto, apoio: Math.round(v.apoio), prop: v.prop && PROPOSTAS[v.prop.i].id, aceitas: v.aceitas.length, bichos: v.bichos, cassado: v.cassado, acoes: acoes.length, garoa, partido: v.partido, intencao, comicios: v.comicios, promessa: v.promessa?.i ?? null }; }, quadro, ate(t) { while (sim && sim.t < t) A.passo(sim); }, responder, balanco, get zoo() { return zoo.map(b => [b.nome, b.tem, b.meta]); }, vai, longe, ano(faca) { faca?.(); chover(false); this.ate(A.DURACAO); acabou(); return this.estado; }, get v() { return v; } };

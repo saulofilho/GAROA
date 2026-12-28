@@ -1,8 +1,8 @@
 // A chuva. Escoamento raso entre vizinhas (inercia local), solo que absorve e galeria com limite.
 // Tudo em metros, segundos e metros cubicos. O volume tem que fechar.
-import { L, CEL, AREA, FUNDO, CORREGO, CORREGOS, PROX, DESAGUA, id, mora, montes } from './terreno.js';
+import { L, H, TUDO, CEL, AREA, FUNDO, CORREGO, CORREGOS, PROX, DESAGUA, id, mora, montes } from './terreno.js';
 export const DT = 1.5, DURACAO = 5400, CHUVA = 3000;      // 50 minutos de tempestade, 40 escoando
-export const A = { mm: 140, saida: 14, montante: 4, cano: 1.7, boca: .16 };
+export const A = { mm: 140, saida: 18, montante: 4, cano: 1.7, boca: .16 };
 const SOLO = .8, COVA = .12, TAXA_SOLO = 0.11 / 3600, CANO_V = 18;
 export const RASO = 0.05, ALAGA = 0.25;
 const G = 9.81, TX = 8, FOZ = .001; // rio abaixo tambem e cidade: a foz tem limite
@@ -11,9 +11,9 @@ const M = CORREGO.length, NASCE = CORREGOS.map((p, i) => CORREGOS.slice(0, i).re
 const LARGO = new Float64Array(M); CORREGOS.forEach((p, r) => p.forEach((_, i) => { LARGO[NASCE[r] + i] = .8 + 1.1 * i / p.length; })); // o cano engrossa rio abaixo
 const ANTES = new Int16Array(M).fill(-1); PROX.forEach((q, i) => { if (q >= 0) ANTES[q] = i; });
 
-export const entope = v => Math.min(.7, montes(v) / 150); // entulho na rua entope a galeria
+export const entope = v => Math.min(.7, montes(v) / 200); // entulho na rua entope a galeria
 export function novaChuva(v) {
-  const n = L * L, s = { v, t: 0, vazao: 1 - entope(v),
+  const n = TUDO, s = { v, t: 0, vazao: 1 - entope(v),
     d: new Float64Array(n), z: new Float64Array(n), qx: new Float64Array(n), qy: new Float64Array(n), kx: new Float64Array(n), ky: new Float64Array(n), n: 0, solo: new Float64Array(n), cabe: new Float64Array(n), sobe: new Float64Array(n), cano: new Float64Array(M), rug: new Float64Array(n), corta: new Float64Array(n), casa: new Int16Array(n).fill(-1), pico: new Float32Array(n), alagou: new Uint8Array(v.predios.length), conta: { tinha: 0, chuva: 0, chegou: 0, solo: 0, cano: 0, sai: 0, rio: 0 } };
   for (let c = 0; c < n; c++) {
     const p = v.dono[c] >= 0 ? v.predios[v.dono[c]] : null, ch = v.chao[c], f = FUNDO[ch] || 0;
@@ -27,7 +27,7 @@ export function novaChuva(v) {
 }
 const canoPoe = (s, i, q) => { const c = CORREGO[i]; if (s.v.chao[c] === 'rio') { s.d[c] += q / AREA; return q; } const e = Math.min(q, CANO_V - s.cano[i]); s.cano[i] += e; return e; };
 export function passo(s) {
-  const { v, d, z, qx, qy, solo, cabe, sobe, cano, rug, corta, casa, pico, conta } = s, n = L * L, forca = pulso(s.t), chao = v.chao;
+  const { v, d, z, qx, qy, solo, cabe, sobe, cano, rug, corta, casa, pico, conta } = s, n = TUDO, forca = pulso(s.t), chao = v.chao;
   const chuva = A.mm / 1000 / CHUVA * forca * DT, bebe = TAXA_SOLO * DT * TX; let absorve = 0;
   for (let c = 0; c < n; c++) { d[c] += chuva; if (cabe[c]) { const e = Math.min(d[c], bebe, cabe[c] - solo[c]); d[c] -= e; solo[c] += e; absorve += e; } }
   conta.solo += absorve * AREA; conta.chuva += chuva * AREA * n;
@@ -42,10 +42,10 @@ export function passo(s) {
   const chega = A.montante * forca * .64 * DT, lago = id(79, 90); d[lago] += chega / AREA; conta.chegou += chega;
   // superficie
   const g = G * DT / CEL, gr = G * DT, { kx, ky } = s, vez = s.n++ & 3; // o atrito se atualiza a cada quatro passos
-  for (let y = 0; y < L; y++) for (let x = 0; x < L; x++) {
+  for (let y = 0; y < H; y++) for (let x = 0; x < L; x++) {
     const a = y * L + x, za = z[a], na = za + d[a];
     if (x < L - 1) { const b = a + 1, zb = z[b], nb = zb + d[b], h = (na > nb ? na : nb) - (za > zb ? za : zb); if (h < 1e-4) qx[a] = kx[a] = 0; else { const q = qx[a]; if (vez === (a & 3) || !kx[a]) { const r = rug[a] > rug[b] ? rug[a] : rug[b]; kx[a] = gr * r * r / (h * h * Math.cbrt(h)); } qx[a] = (q - g * h * (nb - na)) / (1 + Math.abs(q) * kx[a]); } }
-    if (y < L - 1) { const b = a + L, zb = z[b], nb = zb + d[b], h = (na > nb ? na : nb) - (za > zb ? za : zb); if (h < 1e-4) qy[a] = ky[a] = 0; else { const q = qy[a]; if (vez === (a & 3) || !ky[a]) { const r = rug[a] > rug[b] ? rug[a] : rug[b]; ky[a] = gr * r * r / (h * h * Math.cbrt(h)); } qy[a] = (q - g * h * (nb - na)) / (1 + Math.abs(q) * ky[a]); } }
+    if (y < H - 1) { const b = a + L, zb = z[b], nb = zb + d[b], h = (na > nb ? na : nb) - (za > zb ? za : zb); if (h < 1e-4) qy[a] = ky[a] = 0; else { const q = qy[a]; if (vez === (a & 3) || !ky[a]) { const r = rug[a] > rug[b] ? rug[a] : rug[b]; ky[a] = gr * r * r / (h * h * Math.cbrt(h)); } qy[a] = (q - g * h * (nb - na)) / (1 + Math.abs(q) * ky[a]); } }
   }
   // a saida: o rio grande e as marginais, no norte
   const fora = s.fora || (s.fora = new Float64Array(L)), k = DT / CEL;
