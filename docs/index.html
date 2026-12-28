@@ -10,53 +10,58 @@
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:#cfd3d4;color:#1b1d22;font:400 16px/1.4 Plex,system-ui,sans-serif}
 main{display:grid;grid-template-columns:min(calc(100vh - 32px),calc(100vw - 372px)) 324px;gap:20px;justify-content:center;padding:16px;min-height:100vh;align-items:start}
-.mapa{position:relative}
+.mapa{position:sticky;top:16px}
 #vale{display:block;width:100%;height:auto;cursor:crosshair;touch-action:pan-y}
 #hora{position:absolute;left:0;bottom:0;height:5px;width:0;background:#f0bf3a}
-aside{display:flex;flex-direction:column;gap:14px}
-#nome{width:100%;display:block}
+aside{display:flex;flex-direction:column;gap:12px}
+#nome{width:232px;display:block}
 h1{margin:0;font-size:18px;line-height:1.3;font-weight:600}h1 span{display:block;margin-top:8px}
 .placar{display:grid;grid-template-columns:auto 1fr;gap:0 14px;align-items:center}
 .placar p{margin:0}
 #quando{grid-column:1/-1;font-weight:600}
-#num{font-size:60px;line-height:1;font-weight:600;font-variant-numeric:tabular-nums}
+#num,#fora{font-size:44px;line-height:1.05;font-weight:600;font-variant-numeric:tabular-nums}
 #verba{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px}
 #verba i{width:10px;height:10px;background:#1b1d22}#verba i.gasta{background:#b3b8ba}
-.verbos{display:grid;gap:6px}
+.verbos{display:grid;gap:4px}
 button{font:600 16px Plex,sans-serif;color:#1b1d22;background:#e6e9e9;border:0;padding:10px 12px;cursor:pointer;text-align:left}
 button:hover:not(:disabled,[aria-pressed=true],#chove,.sim){background:#f6f7f7}button:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:3px solid #b8392b;outline-offset:2px}
-.verbos button{display:flex;align-items:center;gap:12px;padding:6px 12px 6px 6px}
-.verbos canvas{width:40px;height:40px;background:#3a3936}
+.verbos button{display:flex;align-items:center;gap:12px;padding:4px 12px 4px 4px}
+.verbos canvas{width:32px;height:32px;background:#3a3936}
 .verbos b{margin-left:auto;font-variant-numeric:tabular-nums}
 .verbos [aria-pressed=true]{background:#1b1d22;color:#fff}
-#diz{margin:0;min-height:2.8em}
+#diz{margin:0;min-height:4.2em}
 .dois{display:grid;grid-template-columns:1fr 1fr;gap:6px}.dois button{text-align:center}
-#escuta{user-select:none;-webkit-user-select:none;touch-action:none}#escuta.sim{background:#2b7fb0;color:#fff}
-#chove{background:#b8392b;color:#fff;font-size:20px;padding:15px;text-align:center}#chove:hover{background:#9f2f22}
+#escuta,#aluguel{user-select:none;-webkit-user-select:none;touch-action:none}#escuta.sim,#aluguel.sim{background:#2b7fb0;color:#fff}
+#chove{background:#b8392b;color:#fff;font-size:20px;padding:12px;text-align:center}#chove:hover{background:#9f2f22}
 h2{font-size:16px;font-weight:600;margin:0 0 6px}
-#hist{display:flex;align-items:end;gap:3px;height:48px}#hist i{flex:1;max-width:20px;background:#7f5433}#hist i.zero{background:#2b7fb0}
+#hist{display:flex;align-items:end;gap:5px;height:46px}#hist span{flex:1;max-width:20px;display:flex;align-items:end;gap:1px}#hist i{flex:1}.agua{background:#7f5433}.fora{background:#1b1d22}h2 i{display:inline-block;width:10px;height:10px;margin-right:5px}
+summary{cursor:pointer;font-weight:600}#destino{margin-top:8px}#avisos,#monte{margin:0}#monte{margin-top:6px;color:#8d2a1e;font-weight:600}#monte.nada{color:inherit;font-weight:400}
+.linha{display:flex;justify-content:space-between;align-items:center}#desfaz{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px}#desfaz:disabled{opacity:.45;cursor:default}#desfaz:focus-visible{outline:3px solid #b8392b}
 #destino{display:flex;height:14px}
 #legenda{list-style:none;margin:8px 0 0;padding:0;font-size:15px}#legenda i{display:inline-block;width:10px;height:10px;margin-right:8px}
 .fim{display:flex;gap:16px;font-size:15px}.fim button,.fim a{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px}.fim :disabled{opacity:.5;cursor:default}.fim :focus-visible{outline:3px solid #b8392b}
-@media(max-width:860px){main{grid-template-columns:minmax(0,1fr);padding:0 0 24px;gap:14px}aside{padding:0 14px}#nome{width:200px}#diz{min-height:2.8em}}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr);padding:0 0 24px;gap:14px}aside{padding:0 14px}.mapa{position:relative;top:0}#nome{width:200px}#diz{min-height:2.8em}}
 </style>
 <main>
 <div class="mapa"><canvas id="vale" tabindex="0" aria-label="Mapa do vale em pedra portuguesa. Setas movem, Enter aplica a obra."></canvas><div id="hora"></div></div>
 <aside>
 <h1><canvas id="nome" role="img" aria-label="GAROA"></canvas><span>Uma cidade para desfazer</span></h1>
-<div class="placar"><p id="quando"><span id="ano"></span>. <span id="fase"></span></p><p id="num"></p><p id="frase"></p></div>
-<div><span>Obras deste ano: <strong id="sobra"></strong></span><div id="verba"></div></div>
+<div class="placar"><p id="quando"><span id="ano"></span>. <span id="fase"></span></p><p id="num"></p><p id="frase"></p><p id="fora"></p><p id="foi"></p></div>
+<p id="avisos"></p>
+<div><div class="linha"><span>Obras deste ano: <strong id="sobra"></strong></span><button id="desfaz">Desfazer</button></div><div id="verba"></div><p id="monte"></p></div>
 <div class="verbos">
 <button data-verbo="quebrar"><canvas></canvas>Quebrar asfalto<b></b></button>
 <button data-verbo="abrir"><canvas></canvas>Abrir rio<b></b></button>
 <button data-verbo="derrubar"><canvas></canvas>Derrubar<b></b></button>
+<button data-verbo="reformar"><canvas></canvas>Reformar para moradia<b></b></button>
+<button data-verbo="levar"><canvas></canvas>Levar entulho<b></b></button>
 </div>
 <p id="diz" role="status"></p>
-<div class="dois"><button id="escuta" title="Segure, ou segure a barra de espaço">Escutar o chão</button><button id="desfaz">Desfazer</button></div>
+<div class="dois"><button id="escuta" title="Segure, ou segure a barra de espaço">Escutar o chão</button><button id="aluguel" title="Segure, ou segure a tecla A">Ver aluguel</button></div>
 <button id="chove"></button>
-<div id="hbox"><h2>Casas alagadas por ano</h2><div id="hist" role="img"></div></div>
-<div><h2>Para onde foi a última chuva</h2><div id="destino"></div><ul id="legenda"></ul></div>
+<div id="hbox"><h2><i class="agua"></i>Casas alagadas e <i class="fora"></i>famílias fora, por ano</h2><div id="hist" role="img"></div></div>
+<details><summary>Para onde foi a última chuva</summary><div id="destino"></div><ul id="legenda"></ul></details>
 <div class="fim"><button id="repete">Rever a chuva</button><button id="som">Som ligado</button><button id="zera">Recomeçar</button></div>
 </aside>
 </main>

@@ -128,25 +128,45 @@ tools/         robôs que jogam e testes
 
 Abre em `localhost:9643` (`docs/index.html`). Uma célula tem 10 m; o vale tem 32 x 32, desenhado com 160 x 160 pedras.
 
-- **Obras:** 24 por ano, e o que sobra acumula. Quebrar asfalto custa 1, abrir rio 4, derrubar 5.
+- **Obras:** 24 por ano, e o que sobra acumula. Quebrar asfalto custa 1, abrir rio 4, derrubar 5, reformar 6, levar entulho 1.
 - **Casa com gente não se derruba.** Só galpão, garagem e prédio vazio.
 - **A tempestade é a mesma todo ano**, para a diferença ser sempre obra sua. A mancha marrom marca até onde a água foi.
 - **Dois limites que fazem o jogo:** o cano tem vazão máxima, e a foz também, porque rio abaixo há outra cidade.
 - **Fim:** nenhuma casa alagada, e cai a garoa.
 
-`node tools/teste.mjs` confere o volume de água e joga dez robôs em paralelo (uns 3 segundos). Casas alagadas:
+`node tools/teste.mjs` confere o volume de água e joga quinze robôs em paralelo (uns 5 segundos).
 
-| robô | ano 1 | ano 5 | fim |
-|---|---|---|---|
-| não fazer nada, ou só derrubar | 25 | 25 | 25 |
-| só jardim na várzea | 25 | 25 | 17 no ano 14 |
-| só abrir o rio, da foz para cima | 16 | 3 | para em 1 |
-| rio, depois jardim embaixo | 16 | 3 | **0 no ano 9** |
-| metade rio, metade jardim no alto | 18 | 6 | **0 no ano 11** |
+**Ainda simplificado:** quebrar rua não atrapalha o trânsito; isso é da fase 3. Os números de chuva, cano, solo e
+aluguel foram ajustados para o jogo, não medidos em São Paulo. Jardim no alto rende pouco contra a enchente, ao
+contrário do que este plano supunha: rever na fase 4, com o espigão de verdade.
 
-**Ainda simplificado:** quebrar rua não atrapalha o trânsito, obra não gera entulho e ninguém é expulso. Isso é das fases
-2 e 3. Os números de chuva, cano e solo foram ajustados para o jogo, não medidos em São Paulo. Jardim no alto rende
-pouco, ao contrário do que este plano supunha: rever na fase 4, com o espigão de verdade.
+## Gente e entulho (fase 2)
+
+São 345 famílias: uma por casa, uma por andar nos prédios.
+
+- **Aluguel:** sobe perto de rio aberto e de jardim. Casa que alaga fica mais barata, então **acabar com a enchente
+  também encarece o bairro**.
+- **Expulsão:** quando o aluguel passa do que a família pode pagar, aparece a placa de aluga-se. No ano seguinte ela
+  sai, e um caminhão de mudança atravessa o mapa. A casa vira telhado preto.
+- **Reformar (6 obras):** prédio vazio recebe uma família por andar; galpão recebe 4. O aluguel é protegido e segura
+  um pouco o dos vizinhos. Quem foi embora volta quando sobra vaga.
+- **Apoio:** cada 2 famílias que saem tiram 1 obra do ano seguinte, até o mínimo de 12.
+- **Entulho:** derrubar e abrir rio deixam caçambas na rua, que entopem o cano (até 70%). O aterro leva 8 por obra.
+  Cada jardim novo usa 2 como base.
+- **Ver aluguel** (segurar o botão ou a tecla A): o mapa mostra quem tem folga e quem está no limite.
+
+**Dois finais:** sem casa alagada e com até 10 famílias fora, cai a garoa. Com mais de 10, é o condomínio-parque: seco,
+lindo e sem quem morava lá. Dá para sair dele reformando.
+
+| robô | final | casas alagadas / famílias fora |
+|---|---|---|
+| derrubar tudo | perde | 27 / 0: o entulho piora a enchente |
+| rio e jardim, sem moradia | condomínio | 0 / 20 no ano 9 |
+| rio primeiro, jardim só no fim | garoa por pouco | 0 / 9 no ano 10 |
+| moradia antes | garoa | 0 / 0 no ano 10 |
+| moradia só quando sai o aviso | garoa | 0 / 0 no ano 10 |
+
+**A observar jogando:** quem reforma cedo quase não sofre expulsão. Se ficar fácil, encarecer a reforma ou cortar vagas.
 
 ## Fatos que calibram
 
@@ -167,7 +187,7 @@ Vieram de resumos de busca (28/12/2026). **Conferir cada um na fonte original an
 |---|---|---|
 | 0 (feita) | Mood board: um quarteirão no ano 0 e no ano 20, em 2 direções visuais | você escolhe nome e visual |
 | **1 (construída, falta você jogar)** | **Protótipo de um vale:** 32 x 32, um córrego enterrado, chuva, e só derrubar, quebrar asfalto e abrir rio | dá vontade de fazer chover de novo |
-| 2 | Gente e apoio: moradia, aluguel, expulsão, verba, entulho | derrubar tudo perde |
+| 2 (construída, falta você jogar) | Gente e apoio: moradia, aluguel, expulsão, verba, entulho | derrubar tudo perde |
 | 3 | Viagem: ônibus, trilho, carro, o Elevado | tirar pista funciona só na ordem certa |
 | 4 | Mapa inteiro 96 x 96, nove regiões, calor e árvores que crescem | uma partida de 20 anos fecha |
 | 5 | Propostas, eleições, bichos, finais, robôs de equilíbrio | três estratégias ganham |

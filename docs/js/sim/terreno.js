@@ -57,22 +57,33 @@ export function novoVale() {
     const frente = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => { const a = x + i, b = y + j; return a >= 0 && b >= 0 && a < L && b < L && (chao[id(a, b)] === 'rua' || chao[id(a, b)] === 'avenida'); });
     if (frente && hash(x, y, 3) < .8) poe('casa', x, y);
   }
-  return { alt, chao, dono, idade, predios, vivo: predios.map(() => true) };
+  return { alt, chao, dono, idade, predios, vivo: predios.map(() => true), refo: predios.map(() => false), entulho: new Int16Array(L * L) };
 }
-export const clona = v => ({ alt: v.alt, chao: v.chao.slice(), dono: v.dono.slice(), idade: v.idade.slice(), predios: v.predios, vivo: v.vivo.slice() });
+export const mora = (v, n) => v.predios[n].casa || v.refo[n];
+export const montes = v => v.entulho.reduce((a, b) => a + b, 0);
 
-export const CUSTO = { quebrar: 1, abrir: 4, derrubar: 5 };
+export const CUSTO = { quebrar: 1, abrir: 4, derrubar: 5, reformar: 6, levar: 1 };
+export const CACAMBA = 8, BASE = 2; // o que o aterro leva por obra, o que cada jardim usa de base
+export const sobra = p => p.w * p.h * (p.tipo === 'galpao' ? 1 : 3);
 const NOME = { galpao: 'Galpão parado', garagem: 'Edifício-garagem', vazio: 'Prédio vazio' };
 
 // o que aconteceria: { ok, custo, celulas, texto }
 export function avalia(v, verbo, c) {
   const d = v.dono[c], p = d >= 0 ? v.predios[d] : null, ch = v.chao[c], nao = texto => ({ ok: false, celulas: p ? celulasDe(p) : [c], texto });
+  if (verbo === 'levar') return v.entulho[c] ? { ok: true, custo: CUSTO.levar, celulas: [c], texto: `${v.entulho[c]} caçambas aqui. O caminhão leva até ${CACAMBA}.` } : nao('Não há entulho aqui.');
+  if (verbo === 'reformar') {
+    if (!p) return nao('Não há prédio para reformar.');
+    if (v.refo[d]) return nao('Já é moradia protegida.');
+    if (p.casa) return nao('Já tem gente morando.');
+    if (p.tipo === 'garagem') return nao('Garagem não tem janela. Só dá para derrubar.');
+    return { ok: true, custo: CUSTO.reformar, celulas: celulasDe(p), texto: `${NOME[p.tipo]}. Vira moradia para ${p.tipo === 'vazio' ? p.andares : 4} famílias, com aluguel protegido.` };
+  }
   if (verbo === 'derrubar') {
     if (!p) return nao('Não há prédio aqui.');
-    if (p.casa) return nao('Mora gente aqui. Casa com gente não se derruba.');
-    return { ok: true, custo: CUSTO.derrubar, celulas: celulasDe(p), texto: `${NOME[p.tipo]}. Ninguém mora.` };
+    if (mora(v, d)) return nao('Mora gente aqui. Casa com gente não se derruba.');
+    return { ok: true, custo: CUSTO.derrubar, celulas: celulasDe(p), texto: `${NOME[p.tipo]}. Ninguém mora. Deixa ${sobra(p)} caçambas de entulho.` };
   }
-  if (p) return nao(p.casa ? 'Mora gente aqui.' : `${NOME[p.tipo]} no caminho. Dá para derrubar.`);
+  if (p) return nao(mora(v, d) ? 'Mora gente aqui.' : `${NOME[p.tipo]} no caminho. Dá para derrubar.`);
   if (verbo === 'quebrar') {
     if (ch === 'rio') return nao('Aqui o rio já está aberto.');
     if (ch === 'jardim') return nao('Aqui a chuva já entra no chão.');
@@ -83,10 +94,14 @@ export function avalia(v, verbo, c) {
   return { ok: true, custo: CUSTO.abrir, celulas: [c], texto: 'O córrego está neste ponto, dentro do cano.' };
 }
 export const celulasDe = p => { const r = []; for (let j = p.y; j < p.y + p.h; j++) for (let i = p.x; i < p.x + p.w; i++) r.push(id(i, j)); return r; };
+const pertoDe = (c, serve) => { let m = 1e9, r = -1; for (let k = 0; k < L * L; k++) if (serve(k)) { const d = (k % L - c % L) ** 2 + ((k / L | 0) - (c / L | 0)) ** 2; if (d < m) { m = d; r = k; } } return r; };
 export function aplica(v, verbo, c) {
   const a = avalia(v, verbo, c); if (!a.ok) return a;
-  if (verbo === 'derrubar') { v.vivo[v.dono[c]] = false; for (const k of a.celulas) { v.dono[k] = -1; v.chao[k] = 'lote'; } }
-  else { v.chao[c] = verbo === 'abrir' ? 'rio' : 'jardim'; v.idade[c] = 0; }
+  if (verbo === 'levar') v.entulho[c] -= Math.min(CACAMBA, v.entulho[c]);
+  else if (verbo === 'reformar') v.refo[v.dono[c]] = true;
+  else if (verbo === 'derrubar') { const q = sobra(v.predios[v.dono[c]]) / a.celulas.length; v.vivo[v.dono[c]] = false; for (const k of a.celulas) { v.dono[k] = -1; v.chao[k] = 'lote'; v.entulho[k] += q; } }
+  else if (verbo === 'abrir') { v.chao[c] = 'rio'; v.idade[c] = 0; const q = v.entulho[c] + 2; v.entulho[c] = 0; const k = pertoDe(c, k => v.dono[k] < 0 && v.chao[k] !== 'rio'); if (k >= 0) v.entulho[k] += q; }
+  else { v.chao[c] = 'jardim'; v.idade[c] = 0; for (let falta = BASE; falta > 0;) { const k = pertoDe(c, k => v.entulho[k] > 0); if (k < 0) break; const q = Math.min(falta, v.entulho[k]); v.entulho[k] -= q; falta -= q; } }
   return a;
 }
 export function envelhece(v) { for (let c = 0; c < L * L; c++) if (v.chao[c] === 'jardim' || v.chao[c] === 'rio') v.idade[c]++; }

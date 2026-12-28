@@ -53,14 +53,15 @@ export function cidade(v) {
       const p = v.predios[d], u = i - p.x * P, w = j - p.y * P, W = p.w * P - 1, H = p.h * P - 1, m = Math.min(u, w, W - u, H - w);
       if (p.tipo === 'casa') {
         if (a === 4 || b === 4) q = h < .3 ? K.cinza : K.grafite2;
-        else { const t = hash(c, 5), deitado = hash(c, 6) < .5, f = deitado ? b : a, [l, e] = t < .62 ? [K.telha, K.telha2] : t < .8 ? [K.barro2, K.barro] : [K.prata, K.cinza]; q = f < 2 ? l : e; teto[k] = 1; alto[k] = 2.5; }
+        else { const foi = v.g.sairam[d] >= v.g.fam[d], t = hash(c, 5), deitado = hash(c, 6) < .5, f = deitado ? b : a, [l, e] = foi ? [K.grafite, K.preto] : t < .62 ? [K.telha, K.telha2] : t < .8 ? [K.barro2, K.barro] : [K.prata, K.cinza]; q = f < 2 ? l : e; teto[k] = 1; alto[k] = 2.5; }
       } else {
         teto[k] = 1; alto[k] = p.tipo === 'galpao' ? 3.5 : 3 + p.andares * 1.05;
-        if (m === 0) q = K.preto; else if (p.tipo === 'galpao') q = u % 4 < 2 ? K.prata : K.cinza;
+        if (m === 0) q = K.preto; else if (v.refo[d]) q = m === 1 ? K.branco : u % 3 && w % 3 ? K.amar : K.telha; // reformado: janela acesa
+        else if (p.tipo === 'galpao') q = u % 4 < 2 ? K.prata : K.cinza;
         else if (m === 1) q = K.branco;
         else if (p.tipo === 'vazio') q = Math.abs(u / W - w / H) < .09 || Math.abs(u / W + w / H - 1) < .09 ? K.preto : K.prata;
         else if (p.tipo === 'garagem') q = w % 3 === 0 ? K.grafite : u % 3 === 0 ? K.grafite : [K.branco, K.cinza, K.verm, K.prata][Math.floor(hash(u / 3, w / 3, d) * 4)];
-        else q = m === 2 ? K.cinza : m === 3 ? K.preto : K.amar; // luz acesa: tem gente
+        else q = m === 2 ? K.cinza : m === 3 ? K.preto : v.g.sairam[d] > v.g.fam[d] / 2 ? K.branco : K.amar; // luz acesa: tem gente de antes
       }
     } else if (ch === 'avenida') q = (y === 15 || y === 16) && b === 4 && i % 6 < 3 ? K.prata : h < .12 ? K.grafite2 : K.grafite;
     else if (ch === 'rua') q = h < .15 ? K.grafite : K.grafite2;
@@ -73,6 +74,7 @@ export function cidade(v) {
       const beira = (a === 0 && rua(x - 1, y)) || (a === 4 && rua(x + 1, y)) || (b === 0 && rua(x, y - 1)) || (b === 4 && rua(x, y + 1));
       if (beira) q = (i + j) % 4 < 2 ? K.branco : K.preto; else if (ch === 'patio') q = a === 2 && b !== 2 ? K.prata : h < .2 ? K.grafite : K.grafite2; else q = h < .16 ? K.cinza : K.prata;
     }
+    const e = v.entulho[c]; if (e && hash(i, j, 51) < Math.min(.9, .25 + e / 9)) { q = [K.branco, K.prata, K.telha, K.preto, K.cinza][Math.floor(hash(i, j, 52) * 5)]; alto[k] = 1; }
     cor[k] = q;
   }
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {

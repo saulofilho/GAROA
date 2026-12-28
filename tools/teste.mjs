@@ -1,8 +1,11 @@
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
-import { novoVale, clona, aplica, avalia, envelhece, CORREGO, L, hash, NO_CORREGO } from '../docs/js/sim/terreno.js';
-import { chove, casasAlagadas, guardada, VERBA } from '../docs/js/sim/agua.js';
+import { avalia, envelhece, montes, mora, CORREGO, L, hash } from '../docs/js/sim/terreno.js';
+import { chove, casasAlagadas, guardada } from '../docs/js/sim/agua.js';
+import { novaCidade, viraAno, obra, verbaDoAno, desfecho, FAMILIAS, TOLERA, REGRA } from '../docs/js/sim/gente.js';
+// para experimentar outra calibragem: R='{"rio":4}' node tools/teste.mjs
+Object.assign(REGRA, JSON.parse(process.env.R || '{}'));
 const fecha = s => Math.abs(s.conta.chuva + s.conta.chegou - s.conta.solo - s.conta.cano - s.conta.sai - guardada(s)) / s.conta.chuva;
-const ANOS = 14;
+const ANOS = 16;
 const livres = (v, f) => [...Array(L * L).keys()].filter(c => avalia(v, 'quebrar', c).ok && f(c));
 const robos = {
   nada: () => [],
@@ -17,34 +20,48 @@ const robos = {
   'metade rio, metade alto': v => mistura(robos['rio da foz para cima'](v), robos['so o alto vira jardim'](v)),
 };
 const mistura = (a, b) => { const r = []; for (let i = 0; i < 80; i++) r.push(...a.slice(i, i + 1), ...b.slice(i * 4, i * 4 + 4)); return r; };
-function rio(v, ordem) { const r = [], ja = new Set(); for (const c of ordem) { if (v.chao[c] === 'rio') continue; const p = v.dono[c]; if (p >= 0) { if (v.predios[p].casa) continue; if (!ja.has(p)) { ja.add(p); r.push(['derrubar', c]); } } r.push(['abrir', c]); } return r; }
+function rio(v, ordem) { const r = [], ja = new Set(); for (const c of ordem) { if (v.chao[c] === 'rio') continue; const p = v.dono[c]; if (p >= 0) { if (mora(v, p)) continue; if (!ja.has(p)) { ja.add(p); r.push(['derrubar', c]); } } r.push(['abrir', c]); } return r; }
+const limpa = v => [...Array(L * L).keys()].filter(c => v.entulho[c]).sort((a, b) => v.entulho[b] - v.entulho[a]).map(c => ['levar', c]);
+const casa = v => v.predios.filter((p, i) => v.vivo[i] && !v.refo[i] && p.tipo === 'vazio').sort((a, b) => b.x - a.x).map(p => ['reformar', p.y * L + p.x]);
+const galpoes = v => v.predios.filter((p, i) => v.vivo[i] && !v.refo[i] && p.tipo === 'galpao' && !cobre(p)).map(p => ['reformar', p.y * L + p.x]);
+const cobre = p => CORREGO.some(c => c % L >= p.x && c % L < p.x + p.w && (c / L | 0) >= p.y && (c / L | 0) < p.y + p.h);
+Object.assign(robos, {
+  'agua e so agua': v => [...limpa(v), ...robos['metade rio, metade baixo'](v)],
+  'moradia antes': v => [...casa(v), ...galpoes(v), ...limpa(v), ...robos['metade rio, metade baixo'](v)],
+  'agua, moradia no aviso': v => [...(v.g.aviso.some(Boolean) || v.g.fora ? [...casa(v), ...galpoes(v)] : []), ...limpa(v), ...robos['metade rio, metade baixo'](v)],
+  'moradia, rio, jardim embaixo': v => [...casa(v), ...limpa(v), ...robos['rio, depois jardim embaixo'](v)],
+  'moradia, jardim ao acaso e rio': v => [...casa(v), ...limpa(v), ...mistura(robos['rio da foz para cima'](v), robos['asfalto ao acaso'](v))],
+});
 function joga(nome) {
-  const v = novoVale(), linha = []; let pior = 0, caixa = 0;
-  for (let ano = 1; ano <= ANOS; ano++) {
-    caixa += VERBA;
-    for (const [verbo, c] of robos[nome](v)) { const a = avalia(v, verbo, c); if (!a.ok) continue; if (a.custo > caixa) break; caixa -= a.custo; aplica(v, verbo, c); }
-    const s = chove(v); pior = Math.max(pior, fecha(s)); linha.push(casasAlagadas(s)); if (!linha.at(-1) || (nome === 'nada' && ano === 3) || (nome === 'so derrubar' && ano === 6)) break; envelhece(v);
+  const v = novaCidade(), linha = []; let pior = 0, caixa = 24, fim = null, ano = 1;
+  for (; ano <= ANOS; ano++) {
+    for (const [verbo, c] of robos[nome](v)) { const a = avalia(v, verbo, c); if (!a.ok) continue; if (a.custo > caixa) break; caixa -= a.custo; obra(v, verbo, c); }
+    const s = chove(v); pior = Math.max(pior, fecha(s)); const n = casasAlagadas(s), r = viraAno(v, s.alagou);
+    linha.push(n + '/' + v.g.fora); fim = desfecho(n, v); if (fim === 'garoa' || (nome === 'nada' && ano === 3) || (nome === 'so derrubar' && ano === 6)) break;
+    envelhece(v); caixa += verbaDoAno(r);
   }
-  return { nome, linha, pior };
+  return { nome, linha, pior, fim, ano, fora: v.g.fora, entulho: montes(v) };
 }
 if (!isMainThread) parentPort.postMessage(joga(workerData));
 else {
 // cada robo joga numa linha de execucao propria
 const partidas = Promise.all(Object.keys(robos).map(n => new Promise((r, e) => new Worker(new URL(import.meta.url), { workerData: n }).on('message', r).on('error', e))));
 let erros = 0; const ok = (b, t) => { console.log(b ? 'ok   ' : 'ERRO ', t); if (!b) erros++; };
-const base = novoVale();
+const base = novaCidade();
 const s0 = chove(base), n0 = casasAlagadas(s0), casas = base.predios.filter(p => p.casa).length;
 console.log({ casas, alagadas: n0, picoMax: Math.max(...s0.pico).toFixed(2), conta: Object.fromEntries(Object.entries(s0.conta).map(([k, x]) => [k, Math.round(x)])), resta: Math.round(guardada(s0)) });
 ok(fecha(s0) < 1e-9, 'o volume fecha na cidade original');
-ok(casasAlagadas(chove(novoVale())) === n0, 'a mesma cidade alaga igual');
+ok(casasAlagadas(chove(novaCidade())) === n0, 'a mesma cidade alaga igual');
 if (process.argv[2] === 'mapa') for (let y = 0; y < L; y++) console.log([...Array(L)].map((_, x) => { const c = y * L + x, p = base.dono[c]; return (p < 0 ? { rua: '.', avenida: '=', lote: ' ', patio: ':' }[base.chao[c]] : { casa: 'c', predio: 'P', galpao: 'G', garagem: 'E', vazio: 'V' }[base.predios[p].tipo]) + (s0.pico[c] > .25 ? '#' : s0.pico[c] > .08 ? '-' : ' '); }).join(''));
 
+console.log('casas alagadas / familias fora, por ano. Total de familias:', FAMILIAS);
 const res = {};
-for (const { nome, linha, pior } of await partidas) { res[nome] = linha; console.log(nome.padEnd(28), linha.join(' ')); if (pior > 1e-9) ok(false, 'volume em ' + nome); }
+for (const q of await partidas) { const { nome, linha, pior } = q; res[nome] = q; console.log(nome.padEnd(31), (q.fim || '-').padEnd(11), linha.join(' ')); if (pior > 1e-9) ok(false, 'volume em ' + nome); }
 ok(erros === 0, 'o volume fecha em todas as partidas');
-const fim = n => res[n].at(-1) === 0 ? res[n].length : 99;
 ok(CORREGO.every(c => { const p = base.dono[c]; return p < 0 || !base.predios[p].casa; }), 'nenhuma casa com gente em cima do corrego');
-ok(fim('nada') === 99, 'nao fazer nada perde'); ok(fim('so derrubar') === 99, 'so derrubar perde');
-ok(Object.keys(res).filter(k => fim(k) <= ANOS).length >= 3, 'pelo menos tres estrategias ganham');
+const ganha = n => res[n].fim === 'garoa';
+ok(!ganha('nada'), 'nao fazer nada perde'); ok(!ganha('so derrubar') && +res['so derrubar'].linha.at(-1).split('/')[0] > n0, 'derrubar tudo piora a enchente');
+ok(!ganha('agua e so agua') && res['agua e so agua'].fora > TOLERA, 'so cuidar da agua expulsa gente');
+ok(Object.keys(res).filter(ganha).length >= 3, 'pelo menos tres estrategias ganham sem expulsar');
 process.exit(erros ? 1 : 0);
 }
