@@ -1,92 +1,132 @@
-# GAROA
+# CIDADE DA GAROA (City of Garoa)
 
-**A city to undo.** SimCity in reverse: the city comes finished, hot and flooding, and you win by taking things away.
+**[Play](https://saulofilho.github.io/GAROA/?lang=en)** · [Português](README.md) · **English**
 
-**[Play](https://saulofilho.github.io/GAROA/?lang=en)** · in the browser, nothing to install · [README em português](README.md)
+**A city to undo.** SimCity in reverse: you take over a São Paulo that already floods, already boils and already scares people. Time runs, money runs out, councillors steal, and you win by taking things away from the city.
+
+In the browser, nothing to install.
 
 *Garoa* is the soft drizzle São Paulo used to be known for. At the start of the game it only storms.
 
 ![The title screen in pixel art: a drizzly night, neon signs reflected on wet asphalt, a Beetle, the moon behind the buildings and the green sign with the menu beside an open stream](img/abertura.webp)
 
-| Year 1 | Year 15 |
+| On day one | After 8 years |
 | --- | --- |
-| ![The city at the start: almost all gray, green in one corner only, and a straight brown river](img/antes.webp) | ![The same city later: six open rivers, gardens, red bus lanes and converted buildings in yellow](img/depois.webp) |
+| ![The map of the city at the start: gray and brown in the middle, green only at the ends](img/antes.webp) | ![The same city at the end: blue open streams in the east, red bus lanes downtown and animals back](img/depois.webp) |
 
-The city is invented, inspired by São Paulo, and built from Portuguese paving stone seen from above, or in whichever map style you pick. It has twelve regions and 2,382 families, from the Airport to the Landfill.
+The map is the real São Paulo: the official outline, its 96 districts in 12 regions, the Tietê, Pinheiros and Tamanduateí rivers, 17 buried streams, the reservoirs, the avenues, the Minhocão viaduct, the train and the metro.
 
 ## How to play
 
-![The game screen: the map fills everything, with the works on the left, the four numbers on top and the Election window open](img/tela.jpg)
+![The game screen: the map fills everything, with the cash and the works on the left, the five goals on top and the Police window open with the crime in each region](img/tela.jpg)
 
-The map fills the whole screen. **City**, **Animals**, **Election**, **Trains**, **Bonus** and **Menu**, at the top right, open windows you can drag. The screen is dark; light mode is in the Menu.
+You govern month by month from January 2029. Time runs on its own; stop it with the space bar and work at your own pace.
 
-A game lasts 20 years. In the dry season you have works to spend. Then you make it rain and just watch: water runs down the terrain, backs up in the pipe, takes the street, and people climb onto their roofs.
+**The garoa comes back** if, after 8 years, the five goals at the top are green:
 
-![Rain: the brown flood runs along the avenue, on top of the buried stream](img/chuva.webp)
+| goal | at the start | to win |
+| --- | --- | --- |
+| flooded homes | 40 | 25 or less |
+| families pushed out by rent | 0 | 73 or less |
+| travel per day | 2h38 | 2h36 or less |
+| hottest district | 44.1°C | 43.2°C or less |
+| crime index | 57 | 40 or less |
+
+A better neighborhood costs more, so you can end the floods and drive everyone out. The term can also end early, by bankruptcy, impeachment or at the ballot box.
+
+![Storm: the brown flood covers the streets above the buried streams](img/chuva.webp)
 
 | work | what it does |
 | --- | --- |
 | Break up | removes asphalt; rain soaks into the ground again |
 | Open river | takes a piece of the stream out of its pipe |
-| Plant | a sapling; full shade takes 8 years |
+| Plant | saplings; full shade takes 3 years |
 | Demolish | warehouses, garages, empty buildings and the Viaduct. Never a home with people in it |
 | Convert | an empty building becomes rent-protected housing |
-| Haul rubble | what you demolish clogs the pipe until someone takes it away |
-| Bus lane and Tram | get people out of cars before you take the road away |
+| Haul rubble | what is left lying around clogs the pipe, draws rats and adds to the fear |
+| Light up | a bright street has fewer robberies |
+| Pest control | clears a rats' nest or the roaches in a pipe |
+| Bus lane and Tram | get people out of cars |
 
-**The garoa comes** when, in the same year, at most 5 homes flood, at most 71 families are gone, the daily trip is shorter than 2h57 and no region is above 43.5°C. A better neighborhood costs more, so you can end the floods and drive everyone out. That is one of the eight endings.
+## Two mayors, neither one good
 
-Along the way there are eight proposals from people who want a new lane or a new tower, and nine animals and insects that only come back when the map allows it.
+- **Auntie Flood**, of Free Ground: honest and popular, but city hall is broke when she arrives, and the Council hates her.
+- **Doctor Mixer**, of Concrete Now: arrives with full coffers and the Council in his pocket, but every job costs more, theft grows faster and his name turns up on recordings. He is the hard way.
+
+## The Council
+
+![The Council window, in Portuguese: 16 of 55 councillors on your side, the month's books with the money that vanished, and a deputy asking for cash to release state funds](img/camara.webp)
+
+Every month some of the money vanishes on the way. Councillors want funds for a square that already exists, deputies hold back state money, and builders offer cash now for a problem later.
+
+You can audit, buy votes or expose them. An audit returns money and costs votes. A bought vote feeds the appetite of whoever sold it. Without 19 of the 55 councillors and without support on the street, impeachment comes.
+
+## Crime and police
+
+Each region has a crime index. What drives it up is on the map: dark streets, abandoned buildings, evicted families, rubble and police stations on the take. No neighborhood starts out worse by nature.
+
+Motorbike robberies show up in a red ring. Click one to send one of the month's three patrol cars. If the station is on the take, the car stops, has a chat and lets the motorbike go. Internal affairs cleans up the station, and two councillors change sides over it.
+
+## Crises
+
+Nobody picks the moment. Storms, hail, cyclones, earthquakes, rats, roaches and aliens arrive on their own, each with a character: Tony Ratso, Mrs. Crusty, Inspector Zorb and others. The idea of undesirable people in the game comes from *Constructor* (1997); the characters are original.
+
+![Pixel art portraits of six undesirables and of the nine animals and insects](img/personagens.webp)
+
+The train and the metro have gone years without an overhaul. First they break down, then they catch fire, then they derail. Nobody gets hurt, but the whole city gets home later.
+
+![A derailed train, its cars scattered beside the track](img/trens.webp)
+
+Nine animals and insects only come back when the map allows it.
 
 ## Election
 
-You start by picking a party. **Free Ground**, led by Auntie Flood, plays by the usual rules. **Concrete Now**, led by Doctor Mixer, gives you 25 more works a year but charges a lot for refusing a proposal.
+There is an election halfway through. The campaign opens six months before: three rallies, one promise on TV and the count, region by region. A broken promise costs support.
 
-Every 4 years the campaign opens: three rallies, one promise on TV and the vote count, region by region. A campaign helps if you are close, and does not save a bad government. A broken promise costs support.
+## Map styles
 
-| Hold **space**: the buried rivers | Hold **Q**: the heat |
+![The same part of downtown in four looks: 16-color floppy, paper map, night with lit windows and street atlas](img/mapas.webp)
+
+Pick one under **Map style** on the title screen, or in the **Menu** during the game. The game is the same; only the drawing changes.
+
+| map | what it looks like |
 | --- | --- |
-| ![Six piped streams and the big river's old, winding bed](img/chao.webp) | ![Heat map: blue in the rich districts and the lake, orange and red elsewhere](img/calor.webp) |
+| Pavement | Portuguese paving stone, seen from above |
+| Floppy | 16 colors, in the spirit of 1989 city games, with tiles drawn here |
+| Chart | an old paper map, with the buildings in profile |
+| Oil lamp | night; there is only light where people live |
+| Street atlas | the paper guide that lived in the glove box |
 
-## Train and metro
-
-The city already has a train line and a metro line, and nobody has overhauled either in years. The longer you wait, the worse the failure: first a breakdown, then a fire, then a derailment. Nobody gets hurt, but everyone's trip takes longer and you lose support until you repair it. An overhaul costs 5 works; a repair costs 6 to 22.
-
-![Left, a burning carriage with two fire trucks; right, three carriages off the track and a crane](img/trens.webp)
-
-## Bonuses
-
-The **Bonus** button, at the top right, opens the Undesirables Agency: Mrs. Crusty (cockroaches), Tony Ratso (rats), Inspector Zorb (aliens), Joe Sparks (rail breakdowns), a hurricane, an earthquake and hail. Pick one a year, send it and click the map. The idea of hiring undesirables comes from the game *Constructor* (1997); the characters are our own. Nobody loses their home. They cost support and show up in the final tally.
-
-![Pixel art portraits of six undesirables and the nine animals and insects](img/personagens.webp)
-
-![Mrs. Crusty comes out of the piped stream, surrounded by cockroaches, in the middle of the avenue](img/barata.webp)
-
-![A purple flying saucer takes an empty building with a beam of light](img/alien.webp)
+The [map study](https://saulofilho.github.io/GAROA/estudo/) (in Portuguese) shows the same city at the start and after 8 years, in all five looks, side by side. Chart and Oil lamp start from two works by MEK lab, [CarDOSgraphy](https://lab.mektxt.com/cardosgraphy/) and [Taperlight](https://lab.mektxt.com/taperlight/), with all artwork drawn here.
 
 ## Keys
 
 | key | does |
 | --- | --- |
+| space | stops and starts time |
+| + / − | changes the speed |
 | click or drag | applies the work |
-| 1 to 8 | picks the work |
-| C / Z | makes it rain / undoes |
+| 1 to 0 | picks the work |
+| H | the hand, to drag the map; on a phone, use two fingers |
+| hold R, A, T, Q, C | the ground, rent, traffic, heat, crime |
 | M | whole city or close up |
 | F | full screen |
-| hold space, A, T, Q | ground, rent, traffic, heat |
-| scroll, arrows, right button | moves around the map |
-| H | the hand, to drag the map; on a phone, use two fingers |
+| scroll, arrows, right button | move around the map |
 | Esc | closes the window |
 
-The tutorial has eight steps and takes place in the real city. The game is in Portuguese and English. Your game is saved in your browser only.
+The tutorial has seven steps and takes place in the real city. The game is in Portuguese and English; the button is on the title screen and in the Menu. Your game is saved only in your browser.
 
 ## Inside
 
-Plain JavaScript, no dependencies and no build step. The rules live in `docs/js/sim`, apart from the screen, and the tests play whole games with them. All sound is synthesized live: the music is dark ambient and brightens as the city gets better.
+Plain JavaScript, no dependencies and no build step. The rules live in `docs/js/sim`, apart from the screen. All sound is synthesized on the spot.
+
+Open the game at `localhost:9643`:
 
 ```bash
 python3 -m http.server 9643 --directory docs
 ```
+
+Check the rules, and check that every sentence has an English version:
 
 ```bash
 node tools/teste.mjs
@@ -96,28 +136,19 @@ node tools/teste.mjs
 node tools/teste-idioma.mjs
 ```
 
-The first command serves the game at `localhost:9643`. The second has 18 bots play up to 20 years, and checks that three different strategies win and that a single idea is never enough. The third checks that every sentence has an English version.
+Let robots govern for 8 years:
 
-The rain, heat and rent numbers were tuned for the game. They are not measurements of São Paulo.
+```bash
+node tools/robo-mandato.mjs tudo 1,2,3
+```
 
-## Map styles
+The road here is in the [plan](PLAN.md) and the [mood board](https://saulofilho.github.io/GAROA/moodboard/), both in Portuguese.
 
-![The sign with five maps to choose from: Pavement, Floppy, Chart, Oil lamp and Street atlas](img/mapas.webp)
+## Satire and numbers
 
-Choose under **Map style**, on the title screen or in the **Menu** during a game. The game is the same; only the drawing changes.
+Mayors, parties and characters are invented. The figures for rain, heat, rent, money and crime are game figures, not measurements or statistics about São Paulo.
 
-| map | what it looks like |
-| --- | --- |
-| Pavement (Calçada) | Portuguese paving stone, seen from above |
-| Floppy (Disquete) | 16 colours, in the spirit of the city games of 1989, with tiles drawn here |
-| Chart (Carta) | an old paper map, with buildings in elevation |
-| Oil lamp (Candeia) | night; the only lights are where people live |
-| Street atlas (Guia de ruas) | the paper street guide that lived in the glove box |
+## Credits
 
-The [map study](https://saulofilho.github.io/GAROA/estudo/) (in Portuguese) shows the same city, in year 1 and year 15, in all five looks, side by side. Carta and Candeia start from two works by MEK lab, [CarDOSgraphy](https://lab.mektxt.com/cardosgraphy/) and [Taperlight](https://lab.mektxt.com/taperlight/), with all artwork drawn here.
-
-![The city in four of the looks: paving stone, paper map, night with lit windows and street guide](img/estudo.webp)
-
-## Font
-
-IBM Plex Sans, by IBM, under the [SIL Open Font License 1.1](docs/moodboard/fonts/OFL.txt).
+- **Map:** outline by IBGE; districts, rivers, avenues and rails © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the ODbL, simplified to a grid of 104 × 160 cells.
+- **Font:** IBM Plex Sans, by IBM, under the [SIL Open Font License 1.1](docs/moodboard/fonts/OFL.txt).

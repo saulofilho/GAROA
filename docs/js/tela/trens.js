@@ -7,9 +7,9 @@ const CAR = 12, VAO = 13, QTD = 4, TREM = VAO * QTD; // vagao de 12 x 5 pedras
 const COR = [K.verm, K.azul], ease = x => 1 - (1 - Math.min(1, Math.max(0, x))) ** 3;
 export function desenha(v, t, desde, poe, larga) {
   LINHAS.forEach((l, i) => {
-    const c0 = l.via[0], bx = c0 % L * P, by = (c0 / L | 0) * P, n = l.via.length * P, f = v.trens[i].falha, est = s => l.estacoes.some(e => Math.abs((s / P | 0) - e) < 2);
+    const meioC = k => { const c = l.via[Math.max(0, Math.min(l.via.length - 1, k))]; return [c % L * P + 2, (c / L | 0) * P + 2]; }, n = l.via.length * P, f = v.trens[i].falha, est = s => l.estacoes.some(e => Math.abs((s / P | 0) - e) < 2);
     // (s, w): ao longo da via e de lado, a partir do meio dela
-    const lugar = (s, w) => l.hor ? [bx + s, by + 2 + w] : [bx + 2 + w, by + s], pe = (s, w, q) => { const [x, y] = lugar(s, w); poe(Math.round(x), Math.round(y), q); };
+    const lugar = (s, w) => { const q = (s - 2) / P, k = Math.floor(q), f = q - k, [x0, y0] = meioC(k), [x1, y1] = meioC(k + 1), a = meioC(k - 1), b = meioC(k + 2), dx = b[0] - a[0], dy = b[1] - a[1], m = Math.hypot(dx, dy) || 1, fora = s < 0 ? s : s > n ? s - n : 0; return [x0 + (x1 - x0) * f - dy / m * w + dx / m * fora, y0 + (y1 - y0) * f + dx / m * w + dy / m * fora]; }, pe = (s, w, q) => { const [x, y] = lugar(s, w); poe(Math.round(x), Math.round(y), q); };
     const vagao = (s, w, ang, k, queima = 0, solto = false) => {
       const c = Math.cos(ang), d = Math.sin(ang), R = 7;
       for (let b = -R; b <= R; b++) for (let a = -R; a <= R; a++) {

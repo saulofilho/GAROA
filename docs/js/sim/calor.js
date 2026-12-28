@@ -1,7 +1,7 @@
 // Calor do chao numa tarde de verao. Superficie, menos sombra, espalhado pela vizinhanca. Graus de jogo.
-import { L, H, TUDO, REGIOES, ENCOSTA, regiao } from './mapa.js';
+import { L, H, TUDO, REGIOES, morro, regiao } from './mapa.js';
 import { sobElevado, mora } from './terreno.js';
-const CHAO = { rua: 43, avenida: 45, patio: 47, lote: 43, aterro: 47, jardim: 33, rio: 29, canal: 36, lago: 27, piscina: 45 }, TELHADO = { casa: 44, predio: 39, mansao: 36, escritorio: 40, galpao: 48, garagem: 46, vazio: 43, tapume: 43, torre: 41, deposito: 49 };
+const CHAO = { rua: 43, avenida: 45, patio: 47, lote: 43, aterro: 47, jardim: 33, rio: 29, canal: 36, lago: 27, piscina: 45, fora: 40 }, TELHADO = { casa: 44, predio: 39, mansao: 36, escritorio: 40, galpao: 48, garagem: 46, vazio: 43, tapume: 43, torre: 41, deposito: 49 };
 export const FRIO = 20, CRESCE = 8;                    // quanto refresca uma arvore grande, e em quantos anos ela chega la
 export const sombra = a => a ? Math.min(1, ((a - 1) / CRESCE) ** 1.2) : 0; // v.arv guarda idade + 1
 function borra(a, r) {
@@ -11,7 +11,7 @@ function borra(a, r) {
 }
 export function calor(v) {
   const n = TUDO, t = new Float32Array(n);
-  for (let c = 0; c < n; c++) { const d = v.dono[c]; t[c] = (d >= 0 ? TELHADO[v.predios[d].tipo] + (regiao(c) === ENCOSTA ? 3 : 0) : CHAO[v.chao[c]] + (sobElevado(v, c) ? 3 : 0)) - FRIO * sombra(v.arv[c]); }
+  for (let c = 0; c < n; c++) { const d = v.dono[c]; t[c] = (d >= 0 ? TELHADO[v.predios[d].tipo] + (morro(c) ? 3 : 0) : CHAO[v.chao[c]] + (sobElevado(v, c) ? 3 : 0)) - FRIO * sombra(v.arv[c]); }
   const p = borra(t, 2), g = borra(t, 6), r = new Float32Array(n); for (let c = 0; c < n; c++) r[c] = .3 * t[c] + .4 * p[c] + .3 * g[c];
   const soma = REGIOES.map(() => 0), q = REGIOES.map(() => 0);
   v.predios.forEach((p, i) => { if (!v.vivo[i] || !mora(v, i)) return; const c = p.y * L + p.x, z = regiao(c); soma[z] += r[c] * p.andares; q[z] += p.andares; });

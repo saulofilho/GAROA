@@ -1,8 +1,8 @@
-// O desenho dos bonus, em pedra. Cada um: quanto dura, quando cada pedra muda e o que passa por cima.
+// O desenho das crises, em pedra. Cada um: quanto dura, quando cada pedra muda e o que passa por cima.
 import { K, P, N, NH } from './pedra.js';
 import { reduz } from './personagens.js';
 import { L, H, hash } from '../sim/terreno.js';
-import { caminho, RAIO } from '../sim/bonus.js';
+import { caminho, RAIO } from '../sim/crises.js';
 export const DURA = { alien: 9, furacao: 8, terremoto: 5, granizo: 6, rato: 6, barata: 6, faisca: 6 };
 const px = c => [(c % L + .5) * P, ((c / L | 0) + .5) * P], ROXO = [150, 96, 190], RATO = [62, 57, 60], CAUDA = [196, 150, 146], BARATA = [158, 74, 34], GELO = [214, 234, 240];
 // em que segundo a pedra (i, j) troca para a cidade nova

@@ -1,108 +1,89 @@
-# GAROA
+# CIDADE DA GAROA
 
-**Uma cidade para desfazer.** Um SimCity ao contrário: a cidade já vem pronta, quente e alagando, e você ganha tirando coisas dela.
+**[Jogar](https://saulofilho.github.io/GAROA/)** · **Português** · [English](README.en.md)
 
-**[Jogar](https://saulofilho.github.io/GAROA/)** · no navegador, sem instalar nada · [README in English](README.en.md)
+**Uma cidade para desfazer.** Um SimCity ao contrário: você assume uma São Paulo que já alaga, já ferve e já assusta. O tempo corre, o dinheiro acaba, os vereadores roubam, e você ganha tirando coisas da cidade.
+
+No navegador, sem instalar nada.
 
 ![A abertura em pixel art: noite de garoa, letreiros de neon refletidos no asfalto molhado, um fusca, a lua atrás dos prédios e a placa verde com o menu ao lado de um córrego aberto](img/abertura.webp)
 
-| Ano 1 | Ano 15 |
+| No primeiro dia | Depois de 8 anos |
 | --- | --- |
-| ![A cidade no começo: quase toda cinza, com verde só num canto e um rio marrom e reto](img/antes.webp) | ![A mesma cidade depois: seis rios abertos, jardins, faixas de ônibus vermelhas e prédios reformados em amarelo](img/depois.webp) |
+| ![O mapa da capital no começo: cinza e marrom no meio, verde só nas pontas](img/antes.webp) | ![A mesma cidade no fim: córregos azuis abertos na zona leste, faixas de ônibus vermelhas no centro e bichos de volta](img/depois.webp) |
 
-A cidade é inventada, inspirada em São Paulo, feita em pedra portuguesa vista de cima, ou no mapa que você escolher. São doze regiões e 2.382 famílias, do Aeroporto ao Aterro.
+O mapa é o da capital: o contorno oficial, os 96 distritos em 12 regiões, o Tietê, o Pinheiros, o Tamanduateí, 17 córregos enterrados, as represas, as avenidas, o Minhocão, o trem e o metrô.
 
 ## Como se joga
 
-![A tela do jogo: o mapa ocupa tudo, com as obras à esquerda, os quatro números em cima e a janela Eleição aberta](img/tela.jpg)
+![A tela do jogo: o mapa ocupa tudo, com o caixa e as obras à esquerda, as cinco metas em cima e a janela Polícia aberta com o crime de cada região](img/tela.jpg)
 
-O mapa ocupa a tela inteira. **Cidade**, **Bichos**, **Eleição**, **Trens**, **Bônus** e **Menu**, no alto à direita, abrem janelas que você pode arrastar. A tela é escura; o modo claro está no Menu.
+Você governa de janeiro de 2029 em diante, mês a mês. O tempo corre sozinho; pare com a barra de espaço e trabalhe com calma.
 
-Uma partida tem 20 anos. Na seca você tem obras para gastar. Depois você faz chover e só olha: a água desce pelo relevo, entope no cano, invade a rua, e os moradores sobem no telhado.
+**A garoa volta** se, no fim de 8 anos, as cinco metas do alto estiverem verdes:
 
-![Chuva: a enchente marrom corre pela avenida, em cima do córrego enterrado](img/chuva.webp)
+| meta | no começo | para ganhar |
+| --- | --- | --- |
+| casas alagadas | 40 | até 25 |
+| famílias expulsas pelo aluguel | 0 | até 73 |
+| viagem por dia | 2h38 | até 2h36 |
+| bairro mais quente | 44,1° | até 43,2° |
+| índice de crime | 57 | até 40 |
+
+Bairro melhor fica mais caro, então dá para acabar com a enchente e expulsar todo mundo. O mandato também pode acabar antes, por falência, por impeachment ou na urna.
+
+![Temporal: a enchente marrom cobre as ruas em cima dos córregos enterrados](img/chuva.webp)
 
 | obra | o que faz |
 | --- | --- |
 | Quebrar | tira o asfalto; a chuva volta a entrar no chão |
 | Abrir rio | tira um pedaço do córrego de dentro do cano |
-| Plantar | uma muda; a sombra só chega inteira em 8 anos |
-| Derrubar | galpão, garagem, prédio vazio e o Elevado. Casa com gente, nunca |
+| Plantar | mudas; a sombra só chega inteira em 3 anos |
+| Derrubar | galpão, garagem, prédio vazio e o Minhocão. Casa com gente, nunca |
 | Reformar | prédio vazio vira moradia de aluguel protegido |
-| Levar entulho | o que você derruba entope o cano até alguém levar |
-| Faixa de ônibus e Trilho | tiram gente do carro antes de você tirar a pista |
+| Levar entulho | o que sobra entope o cano, junta rato e aumenta o medo |
+| Iluminar | rua clara tem menos assalto |
+| Dedetizar | acaba com o ninho de ratos ou com as baratas do cano |
+| Faixa de ônibus e Trilho | tiram gente do carro |
 
-**A garoa chega** quando, no mesmo ano, há até 5 casas alagadas, até 71 famílias fora, uma viagem diária mais curta que 2h57 e nenhuma região acima de 43,5°. Bairro melhor fica mais caro, então dá para acabar com a enchente e expulsar todo mundo. Esse é um dos oito finais.
+## Dois prefeitos, nenhum bom
 
-No caminho há oito propostas de quem quer uma pista nova ou uma torre, e nove bichos e insetos que só voltam quando o mapa permite.
+- **Tia Enxurrada**, do Chão Livre: honesta e popular, mas chega com a prefeitura quebrada, e a Câmara a odeia.
+- **Doutor Betoneira**, do Concreto Já: chega com o caixa cheio e a Câmara no bolso, mas toda obra sai mais cara, o roubo cresce mais depressa e o nome dele aparece em gravação. É o caminho difícil.
 
-## Eleição
+## A Câmara
 
-Você começa escolhendo um partido. O **Chão Livre**, da Tia Enxurrada, joga com as regras de sempre. O **Concreto Já**, do Doutor Betoneira, dá 25 obras a mais por ano, mas cobra caro de quem recusa proposta.
+![A janela Câmara: 16 de 55 vereadores do seu lado, as contas do mês com o dinheiro que sumiu, e um deputado cobrando para soltar a verba do estado](img/camara.webp)
 
-A cada 4 anos a campanha abre: três comícios, uma promessa na TV e a apuração, região por região. Campanha ajuda quem está perto de ganhar, e não salva governo ruim. Promessa quebrada custa apoio.
+Todo mês uma parte do dinheiro some no caminho. Vereadores pedem emendas para uma praça que já existe, deputados seguram o repasse do estado, e construtoras oferecem dinheiro na hora por um problema para depois.
 
-| Segure **espaço**: os rios enterrados | Segure **Q**: o calor |
-| --- | --- |
-| ![Os seis córregos no cano e o leito antigo do rio grande, com curvas](img/chao.webp) | ![Mapa de calor: azul nos bairros ricos e no lago, laranja e vermelho no resto](img/calor.webp) |
+Você pode auditar, comprar votos ou denunciar. Auditoria devolve dinheiro e custa votos. Voto comprado abre o apetite de quem vendeu. Sem 19 dos 55 vereadores e sem apoio na rua, vem o impeachment.
 
-## Trem e metrô
+## Crime e polícia
 
-A cidade já vem com uma linha de trem e uma de metrô, e ninguém revisa nenhuma das duas há anos. Quanto mais tempo sem revisão, pior a falha: primeiro pane, depois fogo, depois descarrilamento. Ninguém se fere, mas a viagem de todo mundo demora mais e você perde apoio até consertar. Revisar custa 5 obras; consertar custa de 6 a 22.
+Cada região tem um índice de crime. O que faz ele subir está no mapa: rua escura, prédio abandonado, família expulsa, entulho e delegacia comprada. Nenhum bairro nasce pior do que outro.
 
-![À esquerda, um vagão pegando fogo com dois caminhões de bombeiro; à direita, três vagões fora do trilho e uma grua](img/trens.webp)
+Os assaltos de moto aparecem num aro vermelho. Clique para mandar uma das três viaturas do mês. Se a delegacia estiver comprada, a viatura para, conversa e deixa a moto ir. A corregedoria limpa a delegacia, e dois vereadores mudam de lado por isso.
 
-## Bônus
+## Crises
 
-O botão **Bônus**, no alto à direita, abre a Agência de Indesejáveis: Dona Cascuda (baratas), Tonico Ratazana (ratos), Fiscal Zorb (alienígenas), Zé Faísca (pane nos trilhos), furacão, terremoto e granizo. Escolha um por ano, mande e clique no mapa. A ideia de contratar gente indesejável vem do jogo *Constructor* (1997); os personagens são daqui. Ninguém perde a casa neles. Custam apoio e ficam anotados no balanço final.
+Ninguém escolhe a hora. Temporal, granizo, ciclone, terremoto, ratos, baratas e alienígenas chegam sozinhos, cada um com o seu personagem: Tonico Ratazana, Dona Cascuda, Fiscal Zorb e outros. A ideia de ter gente indesejável no jogo vem de *Constructor* (1997); os personagens são daqui.
 
 ![Retratos em pixel art de seis indesejáveis e dos nove bichos e insetos](img/personagens.webp)
 
-![Dona Cascuda sai do córrego no cano, cercada de baratas, no meio da avenida](img/barata.webp)
+O trem e o metrô estão há anos sem revisão. Primeiro dão pane, depois pegam fogo, depois descarrilam. Ninguém se fere, mas a cidade inteira chega mais tarde.
 
-![Um disco voador roxo leva um prédio vazio com um facho de luz](img/alien.webp)
+![Um trem fora do trilho, com os vagões espalhados ao lado da via](img/trens.webp)
 
-## Teclas
+Nove bichos e insetos só voltam quando o mapa permite.
 
-| tecla | faz |
-| --- | --- |
-| clique ou arraste | aplica a obra |
-| 1 a 8 | escolhe a obra |
-| C / Z | faz chover / desfaz |
-| M | cidade inteira ou de perto |
-| F | tela cheia |
-| segurar espaço, A, T, Q | o chão, aluguel, trânsito, calor |
-| rolagem, setas, botão direito | anda pelo mapa |
-| H | a mão, para arrastar o mapa; no celular, use dois dedos |
-| Esc | fecha a janela |
+## Eleição
 
-O tutorial tem oito passos e acontece na cidade de verdade. O jogo está em português e inglês. A partida fica salva só no seu navegador.
-
-## Por dentro
-
-JavaScript puro, sem dependências nem etapa de build. As regras ficam em `docs/js/sim`, separadas da tela, e os testes jogam partidas inteiras com elas. Todo som é sintetizado na hora: a trilha é dark ambient e clareia conforme a cidade melhora.
-
-```bash
-python3 -m http.server 9643 --directory docs
-```
-
-```bash
-node tools/teste.mjs
-```
-
-```bash
-node tools/teste-idioma.mjs
-```
-
-O primeiro comando abre o jogo em `localhost:9643`. O segundo põe 18 robôs para jogar até 20 anos e confere que três estratégias diferentes ganham e que uma ideia só nunca basta. O terceiro confere que toda frase tem inglês.
-
-Os números de chuva, calor e aluguel foram ajustados para o jogo. Não são medidas de São Paulo.
-
-O caminho até aqui está no [plano](PLAN.md) e no [mood board](https://saulofilho.github.io/GAROA/moodboard/).
+No meio do caminho há uma eleição. A campanha abre seis meses antes: três comícios, uma promessa na TV e a apuração, região por região. Promessa quebrada custa apoio.
 
 ## Tipos de mapa
 
-![A placa com os cinco mapas para escolher: Calçada, Disquete, Carta, Candeia e Guia de ruas](img/mapas.webp)
+![A mesma parte do centro em quatro desenhos: disquete em 16 cores, mapa de papel, noite com janelas acesas e guia de ruas](img/mapas.webp)
 
 Escolha em **Tipo de mapa**, na abertura, ou no **Menu** durante o jogo. A partida é a mesma; só o desenho muda.
 
@@ -114,10 +95,58 @@ Escolha em **Tipo de mapa**, na abertura, ou no **Menu** durante o jogo. A parti
 | Candeia | noite; só há luz onde mora gente |
 | Guia de ruas | o guia de papel que ficava no porta-luvas |
 
-O [estudo do mapa](https://saulofilho.github.io/GAROA/estudo/) mostra a mesma cidade, no ano 1 e no ano 15, nos cinco desenhos, lado a lado. Carta e Candeia partem de dois trabalhos do MEK lab, [CarDOSgraphy](https://lab.mektxt.com/cardosgraphy/) e [Taperlight](https://lab.mektxt.com/taperlight/), com desenhos feitos aqui.
+O [estudo do mapa](https://saulofilho.github.io/GAROA/estudo/) mostra a mesma cidade no começo e depois de 8 anos, nos cinco desenhos, lado a lado. Carta e Candeia partem de dois trabalhos do MEK lab, [CarDOSgraphy](https://lab.mektxt.com/cardosgraphy/) e [Taperlight](https://lab.mektxt.com/taperlight/), com desenhos feitos aqui.
 
-![A cidade em quatro dos desenhos: pedra portuguesa, mapa de papel, noite com janelas acesas e guia de ruas](img/estudo.webp)
+## Teclas
 
-## Fonte
+| tecla | faz |
+| --- | --- |
+| espaço | para e solta o tempo |
+| + / − | muda a velocidade |
+| clique ou arraste | aplica a obra |
+| 1 a 0 | escolhe a obra |
+| H | a mão, para arrastar o mapa; no celular, use dois dedos |
+| segurar R, A, T, Q, C | o chão, aluguel, trânsito, calor, crime |
+| M | cidade inteira ou de perto |
+| F | tela cheia |
+| rolagem, setas, botão direito | anda pelo mapa |
+| Esc | fecha a janela |
 
-IBM Plex Sans, da IBM, sob a [SIL Open Font License 1.1](docs/moodboard/fonts/OFL.txt).
+O tutorial tem sete passos e acontece na cidade de verdade. O jogo está em português e inglês; o botão fica na abertura e no Menu. A partida fica salva só no seu navegador.
+
+## Por dentro
+
+JavaScript puro, sem dependências nem etapa de build. As regras ficam em `docs/js/sim`, separadas da tela. Todo som é sintetizado na hora.
+
+Abrir o jogo em `localhost:9643`:
+
+```bash
+python3 -m http.server 9643 --directory docs
+```
+
+Conferir as regras e conferir que toda frase tem inglês:
+
+```bash
+node tools/teste.mjs
+```
+
+```bash
+node tools/teste-idioma.mjs
+```
+
+Pôr robôs para governar 8 anos:
+
+```bash
+node tools/robo-mandato.mjs tudo 1,2,3
+```
+
+O caminho até aqui está no [plano](PLAN.md) e no [mood board](https://saulofilho.github.io/GAROA/moodboard/).
+
+## Sátira e números
+
+Prefeitos, partidos e personagens são inventados. Os números de chuva, calor, aluguel, dinheiro e crime são de jogo, não medidas nem estatísticas de São Paulo.
+
+## Créditos
+
+- **Mapa:** contorno do IBGE; distritos, rios, avenidas e trilhos © [colaboradores do OpenStreetMap](https://www.openstreetmap.org/copyright), sob a ODbL, simplificados para uma grade de 104 × 160 células.
+- **Fonte:** IBM Plex Sans, da IBM, sob a [SIL Open Font License 1.1](docs/moodboard/fonts/OFL.txt).

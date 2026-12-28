@@ -1,10 +1,10 @@
-// O chao de pedra portuguesa. A cidade tem 640 x 480 pedras; a janela mostra o que couber na tela.
-import { L, H, id, hash, regiao, naPista, ENCOSTA, ANTIGO, CORREGOS } from '../sim/mapa.js';
-import { sobElevado, ELEV_X, ELEV_Y, NO_CORREGO } from '../sim/terreno.js';
+// O chao de pedra portuguesa. A cidade tem 520 x 800 pedras; a janela mostra o que couber na tela.
+import { L, H, id, hash, morro as noMorro, naPista, PISTA_Y, RIOS, CORREGOS, DESAGUA, NO_ELEV, ELEV_M, mascara, eixo, deitado, canal, dentro } from '../sim/mapa.js';
+import { sobElevado, NO_CORREGO } from '../sim/terreno.js';
 import { sombra } from '../sim/calor.js';
 import { LINHAS } from '../sim/trens.js';
 export const P = 5, MOLD = 5, E = 7, N = L * P, NH = H * P; // N x NH pedras na cidade
-export const SW = 210, SH = 160; // a moldura da cidade de longe, em pedras
+export const SW = 140, SH = 210; // a moldura da cidade de longe, em pedras
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 export const K = {}; for (const [k, v] of Object.entries({ preto: '#232326', grafite: '#46474a', grafite2: '#525357', cinza: '#85868a', prata: '#b4b4b2', branco: '#eeece4', verm: '#b8392b', telha: '#a75440', telha2: '#7f3c2e', barro: '#7f5433', barro2: '#a17747', barroE: '#58391f', verde: '#3f8a4b', verdeE: '#1f5a37', verdeC: '#8dbf55', azul: '#2b7fb0', azulE: '#175580', azulC: '#7fc3d8', amar: '#f0bf3a', rosa: '#d77a9d' })) K[k] = hex(v);
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -40,8 +40,8 @@ function riscar(linhas) {
   }
   return { d, s };
 }
-export const RIO = riscar(CORREGOS.map((p, r) => { const q = p.map(c => [c % L + .5, (c / L | 0) + .5]); q.push([q.at(-1)[0] + (r < 3 ? 1.2 : -1.2), q.at(-1)[1]]); return q; }));
-export const VELHO = riscar([ANTIGO]).d; // por onde o rio grande passava
+export const RIO = riscar(CORREGOS.map((p, r) => { const q = p.map(c => [c % L + .5, (c / L | 0) + .5]); const f = DESAGUA[r]; if (f != null) q.push([f % L + .5, (f / L | 0) + .5]); return q; }));
+export const VELHO = riscar(RIOS.slice(0, 2).map(p => p.map((c, i) => { const a = p[Math.max(0, i - 2)], b = p[Math.min(p.length - 1, i + 2)], dx = b % L - a % L, dy = (b / L | 0) - (a / L | 0), m = Math.hypot(dx, dy) || 1, o = 1.9 * Math.sin(i * .8); return [c % L + .5 - dy / m * o, (c / L | 0) + .5 + dx / m * o]; }))).d; // as voltas que o Tiete e o Pinheiros davam antes de serem retificados (desenho aproximado)
 
 // le um campo das celulas no centro de uma pedra
 export function le(c, k) {
@@ -52,28 +52,33 @@ export function le(c, k) {
 const base = new Uint8Array(N * NH * 3), alto = new Float32Array(N * NH);
 export const teto = new Uint8Array(N * NH), ponte = new Uint8Array(N * NH), cor = new Uint8Array(N * NH * 3); // telhado, ponte e a cor final de cada pedra
 // as vias elevadas do trem e do metro, e as bocas das estacoes de tunel
-export const VIA = new Uint8Array(L * H), TUNEL = new Uint8Array(L * H); const PLATA = new Uint8Array(L * H), BOCA = new Uint8Array(L * H);
-LINHAS.forEach((l, n) => { l.via.forEach((c, k) => { VIA[c] = n + 1; if (l.estacoes.some(e => Math.abs(e - k) < 2)) PLATA[c] = 1; }); for (const c of l.tunel) TUNEL[c] = 1; for (const c of l.bocas || []) BOCA[c] = 1; });
+export const VIA_M = new Uint8Array(L * H), VIA = new Uint8Array(L * H), TUNEL = new Uint8Array(L * H); const PLATA = new Uint8Array(L * H), BOCA = new Uint8Array(L * H);
+LINHAS.forEach((l, n) => { const m = mascara(l.via); l.via.forEach((c, k) => { VIA[c] = n + 1; VIA_M[c] = m[c]; if (l.estacoes.some(e => Math.abs(e - k) < 2)) PLATA[c] = 1; }); for (const c of l.tunel) TUNEL[c] = 1; for (const c of l.bocas || []) BOCA[c] = 1; });
+// o bonde: para que lados ele segue desta celula
+export const bondeM = (v, c) => { let m = 0; [1, -1, L, -L].forEach((d, i) => { if (v.tri[c + d]) m |= 1 << i; }); return m & 3 && !(m & 12) ? 3 : m & 12 && !(m & 3) ? 12 : m || (v.hor[c] ? 3 : 12); };
 const TOM = [[K.telha, K.telha2], [K.barro2, K.barro], [K.prata, K.cinza]];
 
 function pedra(v, i, j, limpo) {
   const x = i / P | 0, y = j / P | 0, a = i % P, b = j % P, c = id(x, y), k = j * N + i, h = hash(i, j, 4), d = v.dono[c], ch = v.chao[c], hor = v.hor[c];
   teto[k] = ponte[k] = 0; alto[k] = 0; let q;
+  if (ch === 'fora') { // a cidade do lado: so o contorno interessa
+    const viz = (a === 0 && x && dentro(c - 1)) || (a === 4 && x < L - 1 && dentro(c + 1)) || (b === 0 && y && dentro(c - L)) || (b === 4 && y < H - 1 && dentro(c + L)); q = viz ? K.branco : [58 + h * 9, 60 + h * 9, 65 + h * 9]; base[k * 3] = q[0]; base[k * 3 + 1] = q[1]; base[k * 3 + 2] = q[2]; return; }
   const rua = (x, y) => x >= 0 && y >= 0 && x < L && y < H && (v.chao[id(x, y)] === 'rua' || v.chao[id(x, y)] === 'avenida');
   const tr = v.tri[c] && ch !== 'jardim' ? v.trilho[v.tri[c] - 1] : null;
   const tl = VIA[c];
-  if (tl) { const l = LINHAS[tl - 1], u = l.hor ? b : a, w = l.hor ? i : j, z = tl === 1 ? K.verm : K.azul; teto[k] = 1; alto[k] = PLATA[c] ? 5 : 3; q = PLATA[c] ? (u === 0 || u === 4 ? z : u === 2 ? (w % 5 === 2 ? z : K.prata) : K.branco) : u === 0 || u === 4 ? K.preto : u === 2 ? (w % 2 ? K.barro : K.preto) : K.prata; }
+  const uv = tl ? eixo(VIA_M[c], a, b, P) : 0;
+  if (tl && uv >= 0) { const u = uv, w = deitado(VIA_M[c]) ? i : j, z = tl === 1 ? K.verm : K.azul; teto[k] = 1; alto[k] = PLATA[c] ? 5 : 3; q = PLATA[c] ? (u === 0 ? z : u === 2 ? (w % 5 === 2 ? z : K.prata) : K.branco) : u === 0 ? K.preto : u === 2 ? (w % 2 ? K.barro : K.preto) : K.prata; }
   else if (BOCA[c]) { teto[k] = 1; alto[k] = 1; q = a === 0 || b === 0 || a === 4 || b === 4 ? K.azul : a === 2 && b === 2 ? K.azul : K.branco; }
-  else if (sobElevado(v, c)) { // o Elevado, visto de cima
-    const s = (y - ELEV_Y) >> 3, w = j - ELEV_Y * P, inteiro = v.elev.every(Boolean), ponta = (w % 40 === 0 && s && !v.elev[s - 1]) || (w % 40 === 39 && s < 3 && !v.elev[s + 1]);
-    teto[k] = 1; alto[k] = 6; q = ponta ? K.telha : a === 0 || a === 4 ? K.branco : inteiro ? (a === 2 && j % 6 < 3 ? K.prata : K.preto) : h < .05 ? K.amar : h < .09 ? K.verm : h < .5 ? K.cinza : K.prata;
-  } else if (tr) { const u = tr.h ? b : a, w = tr.h ? i : j; ponte[k] = 1; q = tr.falta > 0 ? ((i + j) % 6 < 3 ? K.amar : K.preto) : u === 1 || u === 3 ? K.branco : u === 2 ? (w % 2 ? K.barroE : K.verdeE) : h < .5 ? K.verde : K.verdeE; }
+  else if (sobElevado(v, c) && eixo(ELEV_M[c], a, b, P) >= 0) { // o Elevado, visto de cima
+    const u = eixo(ELEV_M[c], a, b, P), w = deitado(ELEV_M[c]) ? i : j, inteiro = v.elev.every(Boolean);
+    teto[k] = 1; alto[k] = 6; q = u === 0 ? K.branco : inteiro ? (u === 2 && w % 6 < 3 ? K.prata : K.preto) : h < .05 ? K.amar : h < .09 ? K.verm : h < .5 ? K.cinza : K.prata;
+  } else if (tr) { const m = bondeM(v, c), u = Math.max(0, eixo(m, a, b, P)), w = deitado(m) ? i : j; ponte[k] = 1; q = tr.falta > 0 ? ((i + j) % 6 < 3 ? K.amar : K.preto) : u === 1 ? K.branco : u === 2 ? (w % 2 ? K.barroE : K.verdeE) : h < .5 ? K.verde : K.verdeE; }
   else if ((ch === 'rio' && v.via[c] && (hor ? b > 0 && b < 4 : a > 0 && a < 4)) || (ch === 'canal' && v.via[c])) { ponte[k] = 1; q = v.faixa[c] ? K.telha : ch === 'canal' && ((b === 0 && !rua(x, y - 1) && v.via[id(x, y - 1)] !== 2) || (b === 4 && v.via[id(x, y + 1)] !== 2)) ? K.branco : h < .3 ? K.cinza : K.grafite2; }
   else if (v.faixa[c] && ch !== 'rio') q = (hor ? b === 0 || b === 4 : a === 0 || a === 4) && (hor ? i : j) % 4 < 2 ? K.branco : h < .15 ? K.telha2 : K.telha;
   else if (d >= 0) {
     const p = v.predios[d], u = i - p.x * P, w = j - p.y * P, W = p.w * P - 1, H = p.h * P - 1, m = Math.min(u, w, W - u, H - w), foi = v.g.sairam[d] >= v.g.fam[d];
     if (p.tipo === 'casa') {
-      const morro = regiao(c) === ENCOSTA, t = hash(c, 5);
+      const morro = noMorro(c), t = hash(c, 5);
       if (morro ? (a === 4 && t < .5) || (b === 4 && t >= .5) : a === 4 || b === 4) q = h < .3 ? K.cinza : K.grafite2;
       else { const f = hash(c, 6) < .5 ? b : a, [l, e] = foi ? [K.grafite, K.preto] : TOM[morro ? (t < .45 ? 1 : t < .8 ? 0 : 2) : t < .62 ? 0 : t < .8 ? 1 : 2]; q = f < 2 ? l : e; teto[k] = 1; alto[k] = 2.5; if (morro && !foi && a === 1 && b === 1 && t > .3) q = K.azul; } // caixa d'agua na laje
     } else {
@@ -93,12 +98,12 @@ function pedra(v, i, j, limpo) {
   } else if (ch === 'avenida') { const vz = id(x + (hor ? 0 : 1), y + (hor ? 1 : 0)); q = (hor ? b : a) === 4 && v.chao[vz] === 'avenida' && v.hor[vz] === hor && (hor ? i : j) % 6 < 3 ? K.prata : h < .12 ? K.grafite2 : K.grafite; }
   else if (ch === 'rua') q = h < .15 ? K.grafite : K.grafite2;
   else if (ch === 'rio') { const r = RIO.d[k]; q = r < .4 ? K.azul : r < .56 ? (h < .4 ? K.barro : K.verdeE) : h < .3 ? K.verdeC : K.verde; }
-  else if (ch === 'canal') { const e = (a === 0 && x === 78) || (a === 4 && x === 80), m = noise(i * .25, j * .12, 9); q = e ? K.prata : hash(i, j, 55) < limpo ? (m > .55 ? K.azul : K.azulE) : m > .6 ? K.barro : m > .4 ? K.grafite : K.barroE; }
+  else if (ch === 'canal') { const e = (a === 0 && !canal(c - 1)) || (a === 4 && !canal(c + 1)) || (b === 0 && !canal(c - L)) || (b === 4 && !canal(c + L)), m = noise(i * .25, j * .12, 9); q = e ? K.prata : hash(i, j, 55) < limpo ? (m > .55 ? K.azul : K.azulE) : m > .6 ? K.barro : m > .4 ? K.grafite : K.barroE; }
   else if (ch === 'lago') { const m = noise(i * .12, j * .2, 10); q = hash(i, j, 55) < .35 + limpo * .65 ? (m > .55 ? K.azul : K.azulE) : m > .5 ? K.verdeE : K.barroE; }
   else if (ch === 'piscina') { const e = [[a === 0, -1, 0], [a === 4, 1, 0], [b === 0, 0, -1], [b === 4, 0, 1]].some(([t, dx, dy]) => t && v.chao[id(Math.max(0, Math.min(L - 1, x + dx)), Math.max(0, Math.min(H - 1, y + dy)))] !== 'piscina'); q = e ? K.branco : h < .12 ? K.barroE : (i + j) % 5 === 0 ? K.preto : K.grafite; }
   else if (ch === 'jardim') { const m = noise(i * .3, j * .3, 6); q = !v.idade[c] ? (h < .22 ? K.verdeC : h < .5 ? K.barro : K.barroE) : h < .04 ? K.rosa : m > .56 ? K.verdeC : K.verde; }
   else if (ch === 'aterro') { const m = noise(i * .22, j * .22, 21); q = h < .05 ? K.branco : h < .08 ? K.verm : h < .1 ? K.azul : h < .12 ? K.amar : m > .62 ? K.verdeE : m > .42 ? K.barro : h < .5 ? K.barroE : K.grafite; }
-  else if (ch === 'patio' && naPista(c)) { const w = j - 15; q = w === 1 || w === 23 ? K.branco : w === 12 && i % 14 < 8 ? K.branco : (x === 103 || x === 125) && w > 3 && w < 21 && w % 3 ? K.branco : h < .1 ? K.grafite2 : K.grafite; }
+  else if (ch === 'patio' && naPista(c)) { const w = j - PISTA_Y * P; q = w === 1 || w === 8 ? K.branco : (w === 4 || w === 5) && i % 6 < 3 ? K.branco : h < .1 ? K.grafite2 : K.grafite; }
   else { // lote e patio, com calcada na beira da rua
     const beira = (a === 0 && rua(x - 1, y)) || (a === 4 && rua(x + 1, y)) || (b === 0 && rua(x, y - 1)) || (b === 4 && rua(x, y + 1));
     if (beira) q = (i + j) % 4 < 2 ? K.branco : K.preto; else if (ch === 'patio') q = a === 2 && b !== 2 ? K.prata : h < .2 ? K.grafite : K.grafite2; else q = h < .16 ? K.cinza : K.prata;

@@ -24,7 +24,7 @@ export function titulo(cv) {
   for (let x = 0; x < w; x++) if (tem(x, 31) && hash(x, 8) < .42) { const y = 33 + hash(x, 9) * 8 | 0; o[y * w + x] = Q.branco; if (y + 1 < h) o[(y + 1) * w + x] = Q.branco; } s.putImageData(im, 0, 0);
 }
 // um pedaco da cidade em cada desenho, para escolher vendo
-const AX = 47, AY = 41, AW = 12, AH = 8; let rascunho, malha;
+const AX = 38, AY = 39, AW = 12, AH = 8; let rascunho, malha;
 export function amostra(cv, mapa, v) {
   if (mapa === 'calcada') { const { E, P, N, cor } = D, w = AW * P, h = AH * P; malha ||= D.tesselar(w, h); cv.width = w * E; cv.height = h * E; const g = cv.getContext('2d'), d = g.createImageData(w * E, h * E); for (let q = 0; q < w * h; q++) { const k = ((AY * P + (q / w | 0)) * N + AX * P + q % w) * 3, b = .93 + hash(q, 5) * .14; for (let n = malha.ini[q]; n < malha.ini[q + 1]; n++) { const p = malha.lista[n], u = malha.junta[p], f = u === 1 ? b * .84 : u === 3 ? b * 1.07 : b; for (let m = 0; m < 3; m++) d.data[p * 4 + m] = u ? cor[k + m] * f : cor[k + m] * .22 + 47; d.data[p * 4 + 3] = 255; } } return g.putImageData(d, 0, 0); }
   rascunho ||= new Uint32Array(W * A); ESTILOS[mapa](v, null, 0, { d: rascunho, x0: AX, y0: AY, x1: AX + AW - 1, y1: AY + AH - 1 }); cv.width = AW * T; cv.height = AH * T; cv.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(rascunho.buffer), W, A), -AX * T, -AY * T, AX * T, AY * T, AW * T, AH * T);

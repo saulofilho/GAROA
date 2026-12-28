@@ -1,8 +1,10 @@
 // O jogo e escrito em portugues. Aqui mora o ingles e quem troca um pelo outro na tela.
 // A chave e a frase em portugues com # no lugar de cada numero e @ no lugar de cada regiao.
-const REG = { 'Jardins murados': 'Walled Gardens', Centro: 'Downtown', 'Galpões': 'Warehouses', 'Espigão': 'The Ridge', Elevado: 'Viaduct', 'Várzea': 'Floodplain', 'Fundão': 'Far South', Encosta: 'Hillside', Represa: 'Reservoir' };
-const RR = new RegExp(Object.keys(REG).join('|'), 'g'), NUM = /\d+/g;
-const chave = s => s.replace(RR, '@').replace(NUM, '#');
+const REG = Object.fromEntries('Perus|Lapa|Pinheiros|Butantã|Ipiranga|Penha|Itaquera|Santo Amaro|Campo Limpo|Grajaú'.split('|').map(n => [n, n])); REG['Zona Norte'] = 'North Side'; REG.Centro = 'Downtown';
+const RR = new RegExp(Object.keys(REG).join('|'), 'g'), NUM = /\d+(?:[.,]\d+)?/g;
+const MESES = { janeiro: 'January', fevereiro: 'February', março: 'March', abril: 'April', maio: 'May', junho: 'June', julho: 'July', agosto: 'August', setembro: 'September', outubro: 'October', novembro: 'November', dezembro: 'December' };
+const DATA = new RegExp(`(${Object.keys(MESES).join('|')}) de (\\d+)`, 'g'), DATE = new RegExp(`(${Object.values(MESES).join('|')}) \\d+`, 'g');
+const chave = s => s.replace(DATA, '~').replace(RR, '@').replace(NUM, '#');
 const PARES = `
 Uma cidade para desfazer|A city to undo
 GAROA: uma cidade para desfazer|GAROA: a city to undo
@@ -574,12 +576,293 @@ A revisão deste ano já foi feita.|This year's overhaul is done.
 A linha voltou.|The line is back.
 Ninguém agradeceu, mas todo mundo embarcou.|Nobody said thanks, but everybody got on.
 Trilho trocado, fio trocado, freio testado.|New rails, new wire, brakes tested.
-Falhas nos trilhos|Rail failures`;
-const EN = new Map(PARES.trim().split('\n').map(l => { const i = l.indexOf('|'); return [chave(l.slice(0, i)), l.slice(i + 1).replace(new RegExp(Object.values(REG).join('|'), 'g'), '@').replace(NUM, '#')]; }));
+Falhas nos trilhos|Rail failures
+CIDADE DA|CITY OF
+CIDADE DA GAROA: uma cidade para desfazer|CITY OF GAROA: a city to undo
+Câmara|Council
+Polícia|Police
+Crises|Crises
+Pausa|Pause
+Apoio|Support
+Iluminar|Light up
+Dedetizar|Pest control
+Crime|Crime
+crime, por trimestre|crime, per quarter
+As contas do mês, em milhões|This month's books, in millions
+Nenhuma praga na cidade hoje.|No pests in the city today.
+O que aconteceu|What happened
+Mapa: contorno do IBGE e dados © colaboradores do OpenStreetMap, em versão de jogo.|Map: outline by IBGE and data © OpenStreetMap contributors, simplified for the game.
+Quem vai governar?|Who will govern?
+Nenhum dos dois é bom.|Neither one is good.
+Escolha o problema que você prefere ter.|Pick the problem you would rather have.
+Assumir com este|Take office
+Voltar um ano|Go back one year
+Novo mandato|New term
+Velocidade do tempo|Speed of time
+Ou aperte a barra de espaço|Or press the space bar
+Ou segure a tecla R|Or hold the R key
+Ou segure a tecla C|Or hold the C key
+Fim do segundo mandato|End of the second term
+Você não é mais prefeito.|You are no longer mayor.
+Não há dinheiro para isto.|There is no money for this.
+O Elevado sai em 4 trechos.|The Viaduct comes down in 4 pieces.
+Entulho entope o cano, junta rato e aumenta o medo.|Rubble clogs the pipe, draws rats and adds to the fear.
+Rua com ponto amarelo já tem luz.|A street with a yellow dot already has light.
+Clique onde está escuro.|Click where it is dark.
+Clique no ninho de ratos ou no cano de onde saem as baratas.|Click the rats' nest or the pipe the roaches come from.
+Clique num lugar para trabalhar nele.|Click a place to work on it.
+Auditar contratos|Audit contracts
+Baixa o apetite, devolve parte do dinheiro e custa 5 votos.|Lowers the appetite, returns some of the money and costs 5 votes.
+Liberar emendas|Hand out pork
+Compra 7 votos.|Buys 7 votes.
+O apetite cresce junto.|The appetite grows with it.
+Denunciar os deputados|Expose the deputies
+O povo gosta.|People like it.
+O repasse do estado para por 5 meses.|State funds stop for 5 months.
+Dá para barrar um impeachment.|Enough to block an impeachment.
+Imposto|Taxes
+Repasse do estado|State funds
+Manter a cidade de pé|Keeping the city standing
+Sumiu no caminho|Vanished on the way
+Saldo do mês|Balance for the month
+Nenhum assalto de moto este mês|No motorbike robberies this month
+Fechar a base|Close the post
+Quadra aberta à noite|Sports court open at night
+Ver no mapa|See on the map
+A cobrança vem daqui a um ano.|Payback comes in a year.
+Meses|Months
+A campanha abriu.|The campaign is open.
+São 6 meses até a urna.|It is 6 months to the ballot.
+Cidade da garoa|City of garoa
+Melhorou tudo, menos chegar em casa.|Everything got better, except getting home.
+Todo mundo atrás da grade|Everyone behind bars
+A cidade secou, esfriou e se trancou.|The city dried out, cooled down and locked itself in.
+Depois das oito, só as motos andam na rua.|After eight, only the motorbikes are out.
+Oito anos de obra e ainda tem sofá em cima da laje.|Eight years of works and there is still a sofa up on the roof.
+O dinheiro acabou|The money ran out
+Cinco meses no vermelho.|Five months in the red.
+O estado assumiu a prefeitura, e os vereadores assumiram os cargos.|The state took over city hall, and the councillors took over the jobs.
+Impeachment|Impeachment
+Votaram de madrugada, em nome da família e do contrato de limpeza.|They voted at dawn, in the name of family and the cleaning contract.
+O vice já estava de terno.|The deputy mayor was already in a suit.
+Verde tem folga, amarelo está no limite, vermelho sai na próxima revisão.|Green can afford it, yellow is at the limit, red leaves at the next review.
+Verde é calmo, vermelho é medo.|Green is calm, red is fear.
+Rua apagada aqui é rua sem luz.|A dark street here is a street with no light.
+Largar este mandato e começar outro?|Drop this term and start another?
+Bom dia, prefeito.|Good morning, mayor.
+A cidade já está assim faz tempo.|The city has been like this for a while.
+Ver como acabou|See how it ended
+Segundo mandato.|Second term.
+Faltam 7 meses.|7 months left.
+Falta 1 mês.|1 month left.
+Eleição em 7 meses.|Election in 7 months.
+Eleição em 1 mês.|Election in 1 month.
+No vermelho.|In the red.
+Falência em 7 meses.|Bankruptcy in 7 months.
+Falência em 1 mês.|Bankruptcy in 1 month.
+Impeachment em 7 meses: falta voto na Câmara e apoio na rua.|Impeachment in 7 months: short on Council votes and street support.
+Impeachment em 1 mês: falta voto na Câmara e apoio na rua.|Impeachment in 1 month: short on Council votes and street support.
+Sem resposta em 7 meses, vale a segunda opção.|With no answer in 7 months, the second option applies.
+Sem resposta em 1 mês, vale a segunda opção.|With no answer in 1 month, the second option applies.
+Segue uma avenida por até 16 células.|Follows an avenue for up to 16 cells.
+Fica pronto em 7 meses.|Ready in 7 months.
+Clique para chegar perto: Lapa.|Click to get closer: Lapa.
+Repasse do estado, preso por 7 meses|State funds, held for 7 months
+Repasse do estado, preso por 1 mês|State funds, held for 1 month
+Viaturas livres este mês: 7.|Patrol cars free this month: 7.
+Clique num assalto no mapa para mandar uma.|Click a robbery on the map to send one.
+Delegacia comprada: 7%|Police station on the take: 7%
+Temporal de 7 mm.|Storm of 7 mm.
+A água vai subir.|The water will rise.
+Depois de 7 meses de governo|After 7 months in office
+Depois de 1 mês de governo|After 1 month in office
+De volta a março de 2029.|Back to March 2029.
+O tempo está parado.|Time is stopped.
+Continuar em março de 2029|Continue in March 2029
+Largar o mandato de março de 2029?|Drop the term from March 2029?
+março de 2029|March 2029
+Seu mandato acabou.|Your term is over.
+Ainda é cedo para repetir isto.|It is too soon to do this again.
+Sete vereadores descobriram que sempre acreditaram em você.|Seven councillors found out they had always believed in you.
+O povo aplaudiu.|People applauded.
+O repasse do estado parou por 5 meses.|State funds stopped for 5 months.
+Não há viatura livre este mês.|No patrol car is free this month.
+A viatura parou, conversou e deixou a moto ir.|The patrol car stopped, had a chat and let the motorbike go.
+Teve arrego.|Somebody got paid.
+A viatura chegou a tempo.|The patrol car got there in time.
+O celular voltou para o dono.|The phone went back to its owner.
+Líder do governo|Majority leader
+Os vereadores querem conversar|The councillors want a word
+A praça ganhou uma segunda inauguração.|The square got a second grand opening.
+Três vereadores passaram a fazer discurso contra você.|Three councillors now give speeches against you.
+Deputado do partido|Party deputy
+O repasse do estado empacou|The state funds are stuck
+Não pagar|Don't pay
+O repasse andou.|The funds moved.
+O instituto também.|So did the institute.
+Sem repasse por 6 meses.|No state funds for 6 months.
+Controladoria|Comptroller
+Sumiu dinheiro da obra|Works money has vanished
+Abrir processo|Open a case
+Deixar quieto|Let it go
+Ficou quieto.|You let it go.
+O jornal, não.|The newspaper did not.
+Comando da região|District command
+A delegacia pediu um agrado|The police station wants a gift
+A ronda saiu.|The patrol went out.
+Mês que vem o preço é outro.|Next month the price will be different.
+A ronda não saiu, e os assaltos subiram.|The patrol stayed in, and robberies went up.
+Jornal da noite|Evening news
+Vazou um áudio seu|A recording of you has leaked
+Uma voz muito parecida com a sua combina o preço do cimento.|A voice much like yours is fixing the price of cement.
+O jornal quer ouvir você antes de publicar.|The newspaper wants your side before it runs.
+Negar tudo|Deny everything
+O áudio sumiu.|The recording vanished.
+Você deve um favor.|You owe someone a favor.
+Ninguém acreditou que era montagem.|Nobody believed it was edited.
+Recusado.|Refused.
+A Câmara vai lembrar disso.|The Council will remember this.
+Já tem base aqui.|There is already a post here.
+Base aberta.|Post opened.
+Com essa delegacia, ela ajuda mais o ladrão.|With this police station, it helps the thief more.
+O assalto muda de rua.|Robbery moves to another street.
+Não há base aqui.|There is no post here.
+Base fechada.|Post closed.
+O efetivo ficou livre.|The officers are free again.
+A praça já tem gente à noite.|The square already has people at night.
+Quadra aberta até meia-noite.|Court open until midnight.
+Rua cheia protege.|A busy street protects.
+A corregedoria não achou o que cortar aqui.|Internal affairs found nothing to cut here.
+Delegado afastado.|Police chief removed.
+Dois vereadores perderam o motorista e mudaram de lado.|Two councillors lost their driver and changed sides.
+Só há efetivo para 7 bases.|There are only officers for 7 posts.
+A campanha ainda não abriu.|The campaign is not open yet.
+Uma promessa por campanha.|One promise per campaign.
+A revisão está em dia.|The overhaul is up to date.
+Dedetize o ninho antes que ele cresça.|Treat the nest before it grows.
+Saíram do cano do córrego.|They came out of the stream's pipe.
+Dedetize um bueiro da linha.|Treat a drain on the line.
+Ciclone|Cyclone
+As linhas já estão paradas.|The lines are already stopped.
+Os bueiros entupiram e as lâmpadas quebraram.|The drains clogged and the street lamps broke.
+O caminho ficou no escuro.|Its path was left in the dark.
+Sobrou entulho por toda parte.|There is rubble everywhere.
+A Câmara abriu uma CPI contra você.|The Council opened an inquiry against you.
+Galpão parado|Idle warehouse
+Edifício-garagem|Parking garage
+Prédio vazio|Empty building
+Aqui já é outra cidade.|This is another city.
+O prefeito é outro.|It has another mayor.
+O trilho corre em avenida.|The tram runs on avenues.
+Já tem trilho nesta avenida.|This avenue already has a tram.
+Esta avenida é curta demais para um trilho.|This avenue is too short for a tram.
+Mudas em terra boa.|Saplings in good soil.
+Mudas na calçada.|Saplings on the pavement.
+Poste vai na rua.|Lamp posts go on the street.
+Este poste está aceso.|This lamp is on.
+Troca as lâmpadas em volta.|Replaces the lamps around here.
+Rua clara tem menos assalto.|A bright street has fewer robberies.
+Não há rato nem barata aqui.|There are no rats or roaches here.
+Ninho de ratos.|Rats' nest.
+Sem limpar o entulho, eles voltam.|Unless you clear the rubble, they come back.
+Baratas do cano.|Roaches from the pipe.
+Com o córrego aberto, elas não voltam.|With the stream open, they do not come back.
+Segue a avenida e emenda com o trecho vizinho.|Follows the avenue and joins the next stretch.
+Pronto em 7 meses.|Ready in 7 months.
+Muda de 7 meses.|Sapling, 7 months old.
+Muda de 1 mês.|Sapling, 1 month old.
+Sombra inteira aos 3 anos.|Full shade at 3 years.
+Você assumiu a prefeitura hoje.|You took over city hall today.
+A cidade já alaga, já ferve e já tem rato.|The city already floods, already boils and already has rats.
+O tempo corre, e tudo piora sozinho.|Time runs, and everything gets worse on its own.
+Há córregos correndo dentro de canos, embaixo da rua.|There are streams running inside pipes, under the street.
+Clique no Centro.|Click Downtown.
+Se não houver um por perto, arraste o mapa com a Mão.|If there is none nearby, drag the map with the Hand.
+Escolha Quebrar e clique em 2 pedaços de cimento.|Pick Break and click 2 patches of concrete.
+Acenda a rua|Light the street
+Rua escura chama assalto.|Dark streets invite robbery.
+Escolha Iluminar e clique em 2 ruas sem ponto amarelo.|Pick Light up and click 2 streets with no yellow dot.
+Solte o tempo|Let time run
+Aperte 1× e deixe o mês passar.|Press 1× and let the month go by.
+Vem chuva por aí.|Rain is coming.
+A barra de espaço para o tempo quando você quiser.|The space bar stops time whenever you like.
+Agora é com você|Now it is up to you
+A garoa volta se as cinco metas do alto estiverem verdes no fim de 8 anos.|Garoa, a soft drizzle, returns if the five goals at the top are green after 8 years.
+Até lá, os vereadores roubam, o dinheiro acaba e há uma eleição no meio.|Until then, councillors steal, money runs out and there is an election halfway.
+Quando aparecer uma moto num aro vermelho, clique nela.|When a motorbike in a red ring shows up, click it.
+O povo gosta dela, e abrir rio e plantar custam o preço certo.|People like her, and opening rivers and planting cost what they should.
+A cidade veio quebrada e a Câmara a odeia.|The city came to her broke and the Council hates her.
+Sem voto, a verba do estado atrasa e o impeachment está sempre perto.|Without votes, state money runs late and impeachment is always near.
+Caixa|Cash
+Povo|People
+Honestidade|Honesty
+Chega com caixa cheio e com a Câmara no bolso.|Arrives with full coffers and the Council in his pocket.
+Toda obra sai 35% mais cara, o verde custa ainda mais, o roubo cresce depressa e o nome dele aparece em gravação.|Every job costs 35% more, greenery costs even more, theft grows fast and his name turns up on recordings.
+Vinte quarteirões de jardim viram estacionamento.|Twenty blocks of garden become parking.
+Lapa, há 1 mês.|Lapa, for 1 month.
+Lapa, há 3 meses.|Lapa, for 3 months.
+Lapa, desde este mês.|Lapa, since this month.
+crime 50|crime 50
+40°|40°
+7 casas alagadas|7 flooded homes
+apoio 50%|support 50%
+março de 2029: 7 casas alagadas|March 2029: 7 flooded homes
+março de 2029: 1 casa alagada|March 2029: 1 flooded home
+Auditar contratos: R$ 8 mi|Audit contracts: R$ 8M
+Liberar emendas: R$ 12 mi|Hand out pork: R$ 12M
+Denunciar os deputados: espere 3 meses|Expose the deputies: wait 3 months
+Denunciar os deputados: espere 1 mês|Expose the deputies: wait 1 month
+Auditar contratos: espere 3 meses|Audit contracts: wait 3 months
+Auditar contratos: espere 1 mês|Audit contracts: wait 1 month
+Liberar emendas: espere 2 meses|Hand out pork: wait 2 months
+Liberar emendas: espere 1 mês|Hand out pork: wait 1 month
+15 de 55 vereadores votam com você.|15 of 55 councillors vote with you.
+Faltam 4 para barrar um impeachment.|You need 4 more to block an impeachment.
+Custa R$ 2,3 mi.|Costs R$ 2.3M.
+O prazo acabou.|Time ran out.
+Meses sem revisão.|Months without an overhaul.
+Risco em um ano: 7%.|Risk within a year: 7%.
+7 casas alagaram.|7 homes flooded.
+1 casa alagou.|1 home flooded.
+A prefeitura pagou R$ 7 mi de prejuízo.|City hall paid R$ 7M in damages.
+até 73|goal: 73 or less
+até 2h35|goal: 2h35 or less
+até 43,2°|goal: 43.2° or less
+R$ 90 mi|R$ 90M
+−R$ 90 mi|−R$ 90M
+Sobra R$ 2,5 mi por mês|R$ 2.5M left each month
+Perde R$ 22 mi por mês|Losing R$ 22M a month
+7 famílias não conseguiram pagar o aluguel e saíram do bairro.|7 families could not pay the rent and left the neighborhood.
+1 família não conseguiu pagar o aluguel e saiu do bairro.|1 family could not pay the rent and left the neighborhood.
+Pedem R$ 18 mi em emendas para uma praça que já existe.|They want R$ 18M in pork for a square that already exists.
+Sem isso, votam contra.|Without it, they vote against you.
+Pagar R$ 18 mi|Pay R$ 18M
+Os deputados seguram a verba até sair R$ 7 mi para o instituto do cunhado de um deles.|The deputies are holding the funds until R$ 7M goes to one of their brothers-in-law's institute.
+R$ 8 mi saíram do caixa para uma empresa aberta ontem.|R$ 8M left the coffers for a company opened yesterday.
+A empresa é de um assessor de vereador.|The company belongs to a councillor's aide.
+Voltaram R$ 4 mi.|R$ 4M came back.
+Quatro vereadores ficaram ofendidos.|Four councillors took offence.
+Em Lapa, a ronda só sai com R$ 8 mi por fora.|In Lapa, the patrol only goes out for R$ 8M on the side.
+Sem isso, a rua fica por conta das motos.|Without it, the street belongs to the motorbikes.
+Calar por R$ 14 mi|Hush it up for R$ 14M
+Aceitar: R$ 55 mi|Accept: R$ 55M
+A auditoria achou R$ 2 mi dentro de uma empresa de brindes.|The audit found R$ 2M inside a party-favor company.
+no bairro mais quente|in the hottest district
+índice de crime|crime index
+Apetite dos vereadores: 48 de 100.|Councillors' appetite: 48 of 100.
+Já levaram R$ 36 mi.|They have taken R$ 36M so far.
+A campanha abre em 36 meses.|The campaign opens in 36 months.
+A campanha abre em 1 mês.|The campaign opens in 1 month.
+25 de 100|25 out of 100
+Índice de crime|Crime index
+Milhões desviados|Millions diverted
+Projetos da Câmara aceitos|Council projects accepted
+Cinco vereadores romperam com você.|Five councillors broke with you.`;
+const EN = new Map(PARES.trim().split('\n').map(l => { const i = l.indexOf('|'); return [chave(l.slice(0, i)), l.slice(i + 1).replace(DATE, '~').replace(new RegExp(Object.values(REG).join('|'), 'g'), '@').replace(NUM, '#')]; }));
 export const faltam = new Set();
-function uma(s) { const q = EN.get(chave(s)); if (q == null) return null; const n = s.match(NUM) || [], r = s.match(RR) || []; let i = 0, j = 0; return q.replace(/#/g, () => n[i++] ?? '').replace(/@/g, () => REG[r[j++]] ?? ''); }
+function uma(s) { const q = EN.get(chave(s)); if (q == null) return null; const d = s.match(DATA) || [], t = s.replace(DATA, '~'), n = t.match(NUM) || [], r = t.match(RR) || []; let i = 0, j = 0, k = 0; return q.replace(/~/g, () => (d[k++] ?? '').replace(DATA, (_, m, a) => MESES[m] + ' ' + a)).replace(/#/g, () => (n[i++] ?? '').replace(',', '.')).replace(/@/g, () => REG[r[j++]] ?? ''); }
 export function traduz(t) {
-  const m = /^(\s*)([^]*?)(\s*)$/.exec(t), s = m[2]; if (/^\d+,\d°$/.test(s)) return m[1] + s.replace(',', '.') + m[3]; if (!/[a-zà-ú]{2}/i.test(s) || s === 'GAROA' || /^\d+h\d+$/.test(s)) return t;
+  const m = /^(\s*)([^]*?)(\s*)$/.exec(t), s = m[2]; if (/^\d+,\d°$/.test(s)) return m[1] + s.replace(',', '.') + m[3]; if (!/[a-zà-ú]{2}/i.test(s) || s === 'GAROA' || /^\d+(,\d+)?$/.test(s) || /^\d+h\d+$/.test(s)) return t;
   if (REG[s]) return m[1] + REG[s] + m[3]; const q = uma(s); if (q != null) return m[1] + q + m[3];
   const frases = s.split(/(?<=[.?!]) (?=\S)/); const r = frases.map(f => uma(f) ?? (() => { const p = f.split(/, |; /), e = p.map(x => /[a-zà-ú]{2}/i.test(x) ? uma(x) : x); if (p.length > 1 && e.every(x => x != null)) return e.join(', '); faltam.add(f); return f; })());
   return m[1] + r.join(' ') + m[3];

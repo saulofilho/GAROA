@@ -369,3 +369,16 @@ A fase 1 decide tudo: se ver a água mudar de caminho não for gostoso, o resto 
 ## Para decidir
 
 1. Tom: sério com humor seco (recomendado) ou sátira aberta, com vereador e construtora caricatos?
+
+## CIDADE DA GAROA: a refatoração (2026-12-28)
+Pedido: mapa real da capital, cidade que já começa no caos, prefeito em tempo corrido, crises esporádicas, dinheiro que acaba, vereadores e deputados corruptos, dois prefeitos sempre problemáticos, crime por região, assalto de moto, polícia corrupta, README novo com opção em inglês. As seções acima contam a versão anterior, por anos; o que vale agora está aqui.
+
+- **Mapa:** `tools/mapa-sp.py` gera `docs/js/sim/sp.js` (104 x 160 células, 96 distritos, 12 regiões) a partir do IBGE e do OpenStreetMap. Os 13 MB baixados ficam em `tools/geo/`, fora do repositório.
+- **Tempo:** 12 segundos por mês a 1x, com pausa. O temporal dura 20 segundos e segura o calendário. Eleição no mês 45, fim no mês 96.
+- **Regras:** `gente.js` (mês, caixa, Câmara, cartas, fim), `crises.js`, `crime.js`, `prefeitos.js`.
+- **Metas:** até 25 casas alagadas, 73 famílias fora, 2h36 de viagem, 43,2 graus e crime 40.
+- **Equilíbrio medido com robôs (`tools/robo-mandato.mjs`):** com a Tia Enxurrada, 4 de 6 partidas chegaram à garoa. Com o Doutor Betoneira, 6 de 6 chegaram ao mês 96 e nenhuma à garoa: ele é o caminho difícil, e falta uma pessoa provar que dá para ganhar com ele. Quem não faz nada cai no mês 28 (Tia) ou 18 (Betoneira).
+
+Para olhar depois de jogar: duração (8 anos a 1x dão cerca de 20 minutos, sem contar pausas e temporais), se a Câmara cobra demais, se dá tempo de clicar nas motos, e se o Betoneira precisa de ajuda.
+
+Medido em 2026-12-28: quebrar uma rua só muda a viagem em até 1 minuto para melhor na maioria dos casos, e em até 33 para pior. A meta fica a 2 minutos do começo, então um clique de sorte já acende o verde; ela funciona mais como "não deixe piorar" até o mês 96. Se jogando parecer fácil, apertar `VIAGEM` em `gente.js` e rodar os robôs de novo.

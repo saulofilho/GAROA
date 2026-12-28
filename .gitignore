@@ -1,1 +1,4 @@
 .DS_Store
+
+# dados baixados do IBGE e do OpenStreetMap (13 MB); so servem para refazer docs/js/sim/sp.js
+tools/geo/

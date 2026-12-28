@@ -1,21 +1,20 @@
-import { L, H, hash, REGIOES } from '../js/sim/mapa.js';
-import { novaCidade, obra, fechaAno } from '../js/sim/gente.js';
+import { L, H, hash, REGIOES, MEIO } from '../js/sim/mapa.js';
+import { novaCidade, abre } from '../js/sim/gente.js';
 import { LINHAS } from '../js/sim/trens.js';
 import * as D from '../js/tela/pedra.js';
 import { ESTILOS, placa, T, W, A } from '../js/tela/estilos.js';
 const $ = s => document.querySelector(s), cv = $('#mapa'), ctx = cv.getContext('2d', { alpha: false }), calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FICHA = {
-  calcada: ['Calçada', 'O mapa de hoje: pedra portuguesa, visto de cima.', 'Ganha na água, que corre pedra por pedra. Perde nos prédios, que só aparecem pelo telhado e pela sombra.'],
+  calcada: ['Calçada', 'O mapa padrão: pedra portuguesa, visto de cima.', 'Ganha na água, que corre pedra por pedra. Perde nos prédios, que só aparecem pelo telhado e pela sombra.'],
   disquete: ['Disquete', 'Dezesseis cores, no espírito dos jogos de cidade de 1989. Azulejos desenhados aqui.', 'Ganha na memória: você já sabe ler esse mapa. Perde na delicadeza, porque tudo grita na mesma altura.'],
   carta: ['Carta', 'Mapa antigo em papel. A rua é hachura, o prédio aparece de perfil e a casa é um sinal pequeno.', 'Ganha na calma: o olho acha rio, prédio e árvore na hora. Perde no peso, porque a cidade ruim fica bonita demais.'],
   candeia: ['Candeia', 'A cidade à noite. Só há luz onde mora gente.', 'Ganha no sentido: família expulsa é janela apagada, e a enchente apaga a rua inteira. Perde em clareza de dia, com asfalto e lote quase iguais.'],
   guia: ['Guia de ruas', 'O guia de papel que ficava no porta-luvas, com quadra, avenida amarela e malha de busca.', 'Ganha na leitura: cada tipo de lugar tem a sua cor. Perde no clima, e a água disputa atenção com o amarelo.'],
 };
 const COR = { calcada: ['#c5c7ca', '#d0402f', '#3b8fc4', '#232326'], disquete: ['#ffffff', '#aa0000', '#0000aa', '#000000'], carta: ['#fbf8ef', '#a83c46', '#3f7392', '#26262a'], candeia: ['#c9c2b2', '#e07a2e', '#4f9db2', '#ffc35a'], guia: ['#ffffff', '#d8432f', '#2458a6', '#26242c'] };
-let estilo = new URLSearchParams(location.search).get('mapa') || 'carta', corte = .5, cheia = false, zoom = innerWidth < 760 ? 1 : 2, camX = 52 * T, camY = 47 * T, sujo = true; if (!FICHA[estilo]) estilo = 'carta';
-const dados = await (await fetch('cidade.json')).json(); await document.fonts.load('600 24px Plex'); $('#a2').textContent = `Ano ${dados.ano}`; document.querySelector('[data-ano="0"]').textContent = `Ano ${dados.ano}`;
-const antes = novaCidade(), depois = novaCidade();
-for (let i = 1; i <= dados.ano; i++) { if (i > 1) { const p = dados.hist[i - 2], al = []; p.al.forEach(n => al[n] = 1); fechaAno(depois, { ...p, al }); } for (const [n, b, c] of dados.acoes) if (n === i) obra(depois, b, c); }
+let estilo = new URLSearchParams(location.search).get('mapa') || 'carta', corte = .5, cheia = false, zoom = innerWidth < 760 ? 1 : 2, camX = 46 * T, camY = 43 * T, sujo = true; if (!FICHA[estilo]) estilo = 'carta';
+const dados = await (await fetch('cidade.json')).json(); await document.fonts.load('600 24px Plex'); 
+const antes = novaCidade(dados.prefeito, dados.semente), depois = abre(JSON.stringify(dados.cidade));
 const cidades = [antes, depois], folhas = new Map(); // so guarda o desenho que esta na tela
 function folha(q, t) {
   const k = `${estilo}/${q}/${t}/${cheia}`; if (folhas.has(k)) return folhas.get(k); for (const x of folhas.keys()) if (!x.startsWith(estilo + '/') || !x.endsWith('/' + cheia)) folhas.delete(x);
@@ -31,10 +30,11 @@ function calcada(q, x0, larg) {
     for (let s = 0; s < JW * JH; s++) { const i = s % JW + a, j = (s / JW | 0) + b, dentro = i >= 0 && j >= 0 && i < D.N && j < D.NH, n = (j * D.N + i) * 3, w = .93 + hash(i, j, 5) * .14, R = dentro ? d[n] : 27, G = dentro ? d[n + 1] : 29, B = dentro ? d[n + 2] : 34; for (let p = m.ini[s]; p < m.ini[s + 1]; p++) { const e = m.lista[p], u = m.junta[e], z = e * 4; if (!u) { o[z] = R * .22 + 48; o[z + 1] = G * .22 + 47; o[z + 2] = B * .22 + 45; } else { const f = u === 1 ? w * .84 : u === 3 ? w * 1.07 : w; o[z] = R * f; o[z + 1] = G * f; o[z + 2] = B * f; } } } v.g.putImageData(v.i, 0, 0); }
   ctx.imageSmoothingEnabled = true; ctx.drawImage(v.c, a * S - (camX * zoom - cv.width / 2), b * S - (camY * zoom - cv.height / 2), JW * S, JH * S);
 }
-function trens(t, ox, oy) { // os mesmos trens em qualquer desenho
-  const [claro, tr, me, esc] = COR[estilo]; LINHAS.forEach((l, i) => { const c = l.via[0], n = l.via.length * T, comp = 156, u = (t * 60 + i * 700) % (n * 2), s = u < n ? u : 2 * n - u; ctx.fillStyle = esc; for (let k = 0; k < 4; k++) { const a = s - k * 39; if (a < 0 || a + 36 > n) continue; const X = c % L * T, Y = (c / L | 0) * T, r = (x, y, w, h) => l.hor ? ctx.fillRect(ox + (X + a + x) * zoom, oy + (Y + 2 + y) * zoom, w * zoom, h * zoom) : ctx.fillRect(ox + (X + 2 + y) * zoom, oy + (Y + a + x) * zoom, h * zoom, w * zoom); ctx.fillStyle = esc; r(0, 0, 36, 12); ctx.fillStyle = i ? me : tr; r(1, 1, 34, 10); ctx.fillStyle = claro; r(1, 3, 34, 6); ctx.fillStyle = esc; for (let w = 4; w < 32; w += 6) r(w, 5, 3, 2); } });
+function trens(t, ox, oy) { // os mesmos trens em qualquer desenho, seguindo a curva da linha
+  const [claro, tr, me, esc] = COR[estilo]; LINHAS.forEach((l, i) => { const n = (l.via.length - 1) * T, u = (t * 60 + i * 700) % (n * 2), s = u < n ? u : 2 * n - u, em = q => { const k = Math.max(0, Math.min(l.via.length - 2, Math.floor(q / T))), f = Math.max(0, Math.min(1, q / T - k)), a = l.via[k], b = l.via[k + 1]; return [(a % L + (b % L - a % L) * f + .5) * T, ((a / L | 0) + ((b / L | 0) - (a / L | 0)) * f + .5) * T]; };
+    for (let k = 0; k < 4; k++) { const q = s - k * 39; if (q < 36 || q > n) continue; const [x0, y0] = em(q - 34), [x1, y1] = em(q); ctx.save(); ctx.translate(ox + (x0 + x1) / 2 * zoom, oy + (y0 + y1) / 2 * zoom); ctx.rotate(Math.atan2(y1 - y0, x1 - x0)); ctx.scale(zoom, zoom); const r = (x, y, w, h) => ctx.fillRect(x - 18, y - 6, w, h); ctx.fillStyle = esc; r(0, 0, 36, 12); ctx.fillStyle = i ? me : tr; r(1, 1, 34, 10); ctx.fillStyle = claro; r(1, 3, 34, 6); ctx.fillStyle = esc; for (let w = 4; w < 32; w += 6) r(w, 5, 3, 2); ctx.restore(); } });
 }
-const placas = {}; function nomes(ox, oy) { const k = zoom < 1 ? 1.4 : 2; ctx.imageSmoothingEnabled = false; REGIOES.forEach((n, z) => { const c = placas[estilo + n] ||= placa(estilo, n); ctx.drawImage(c, Math.round(ox + (z % 4 * 32 + 1) * T * zoom), Math.round(oy + ((z / 4 | 0) * 32 + 1) * T * zoom), c.width * k, c.height * k); }); }
+const placas = {}; function nomes(ox, oy) { const k = zoom < 1 ? 1.4 : 2; ctx.imageSmoothingEnabled = false; REGIOES.forEach((n, z) => { const c = placas[estilo + n] ||= placa(estilo, n); ctx.drawImage(c, Math.round(ox + MEIO[z][0] * T * zoom - c.width * k / 2), Math.round(oy + MEIO[z][1] * T * zoom - c.height * k / 2), c.width * k, c.height * k); }); }
 let ondaV = 0;
 function quadro(ms) {
   requestAnimationFrame(quadro); const t = ms / 1000, f = calmo || zoom < 1 ? 0 : Math.floor(t * 1.6) % 2; if (!sujo && calmo) return; if (!sujo && zoom < 1 && ms - ondaV < 200) return; ondaV = ms; sujo = false;

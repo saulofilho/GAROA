@@ -39,6 +39,8 @@ export function trovao() { if (!ac || modo === 2) return; const t = ac.currentTi
 export function canta() { if (!ac || modo === 2) return; const t0 = ac.currentTime + .05, k = a(.94, 1.06); [[0, 2100, 2500], [.22, 2600, 2300], [.42, 2000, 2050], [.7, 2450, 2900]].forEach(([d, f, g]) => nota(t0 + d + a(0, .03), 'sine', f * k, g * k, .17, a(.035, .055))); }
 export function coaxa() { if (!ac || modo === 2) return; const t = ac.currentTime + .05, n = 2 + Math.random() * 3 | 0, f = a(150, 210); for (let i = 0; i < n; i++) for (let k = 0; k < 6; k++) sopra(t + i * .32 + k * .022, 'bandpass', f * 4, f * 3.4, 6, .03, .9); }
 export function buzina() { if (!ac || modo === 2) return; const t = ac.currentTime + .05, f = a(330, 440), d = a(.12, .5); for (const m of [1, 1.26]) nota(t, 'square', f * m, f * m * .995, d, .06, sala); }
+export function moto() { if (!ac || modo === 2) return; const t = ac.currentTime + .02; nota(t, 'sawtooth', 90, 190, .5, .05); nota(t + .45, 'sawtooth', 130, 250, .7, .045); nota(t + 1.1, 'sawtooth', 170, 110, .8, .03); }
+export function sirene(ok) { if (!ac || modo === 2) return; const t = ac.currentTime + .02; for (let i = 0; i < (ok ? 5 : 2); i++) nota(t + i * .28, 'triangle', i % 2 ? 620 : 930, i % 2 ? 930 : 620, .28, .06, sala); }
 export function falha(tipo) {
   if (!ac || modo === 2) return; const t = ac.currentTime + .05; for (let i = 0; i < 9; i++) nota(t + i * .1, 'sawtooth', 2300 - i * 90, 1900 - i * 90, .16, .03); // o freio
   if (tipo === 'descarrila') { sopra(t + .9, 'lowpass', 300, 60, 1.5, 2.6, 1.3, .05); for (let i = 0; i < 26; i++) sopra(t + .9 + Math.random() * 2, 'bandpass', a(500, 2600), a(300, 1200), 11, a(.08, .3), a(.1, .4)); }
