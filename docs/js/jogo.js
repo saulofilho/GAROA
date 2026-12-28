@@ -2,33 +2,50 @@ import * as R from './sim/terreno.js';
 import * as A from './sim/agua.js';
 import * as G from './sim/gente.js';
 import * as V from './sim/viagem.js';
+import { calor } from './sim/calor.js';
 import * as D from './tela/pedra.js';
 import * as Som from './tela/som.js';
 import { letreiro } from '../moodboard/calcada.js';
-const { L, id, hash } = R, { K, P, MOLD, S, N, T } = D;
+const { L, id, hash } = R, { K, P, MOLD, JAN, S, E, N, T, cor, teto, ponte } = D;
 const $ = s => document.querySelector(s), calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const cv = $('#vale'), ctx = cv.getContext('2d'); cv.width = cv.height = T;
+const cv = $('#mapa'), ctx = cv.getContext('2d'); cv.width = cv.height = T;
 const malha = D.tesselar(), img = ctx.createImageData(T, T), NN = N * N;
 letreiro($('#nome'));
 
 // ---------- estado: tudo sai da lista de acoes ----------
-const CHAVE = 'garoa-vale-3';
-let acoes = [], ano = 1, hist = [], v, verba, verbo = 'quebrar', ultima, fase = 'seca'; // hist: { n: casas alagadas, fora, al: quais }
+const CHAVE = 'garoa-cidade-1';
+let acoes = [], ano = 1, hist = [], v, verba, verbo = 'quebrar', ultima, fase = 'seca'; // hist: { n: casas alagadas, fora, al: quais, dia, grau }
+let marco = null; // a cidade como estava no comeco do ano, para o desfazer ser rapido
 const guarda = () => { try { localStorage.setItem(CHAVE, JSON.stringify({ acoes, ano, hist })); } catch { /* sem disco, sem memoria */ } };
 const marcadas = al => { const a = []; for (const n of al) a[n] = 1; return a; };
 function constroi(ate) {
-  const w = G.novaCidade(); let cx = 24;
+  const w = G.novaCidade(); let cx = G.VERBA;
   for (let a = 1; a <= ate; a++) { if (a > 1) { const x = G.viraAno(w, marcadas(hist[a - 2].al)); R.envelhece(w); cx += G.verbaDoAno(x, w, hist[a - 2].dia); } for (const [q, b, c] of acoes) if (q === a) { const x = G.obra(w, b, c); if (x.ok) cx -= x.custo; } }
   return [w, cx];
 }
-const refaz = () => { [v, verba] = constroi(ano); }, valeEm = a => constroi(a)[0];
+const refaz = () => { if (marco?.ano !== ano) { const m = acoes; acoes = acoes.filter(a => a[0] < ano); const [w, c] = constroi(ano); acoes = m; marco = { ano, w, c }; } v = structuredClone(marco.w); verba = marco.c; for (const [q, b, c] of acoes) if (q === ano) { const x = G.obra(v, b, c); if (x.ok) verba -= x.custo; } }, valeEm = a => constroi(a)[0];
 try { const g = JSON.parse(localStorage.getItem(CHAVE)); if (g?.ano >= 1 && g.ano < 200 && Array.isArray(g.acoes) && g.hist?.length === g.ano - 1 && g.hist.every(h => Array.isArray(h.al) && h.dia)) ({ acoes, ano, hist } = g); } catch { /* jogo novo */ }
 
+// ---------- camera: a cidade inteira ou uma janela de 32 x 32 celulas ----------
+let perto = false, camX = 160, camY = 160; // em pedras
+const limita = q => Math.max(0, Math.min(N - JAN, Math.round(q)));
+function vai(x, y) { perto = true; camX = limita(x * P - JAN / 2); camY = limita(y * P - JAN / 2); ultimo.fill(-1); emoldura(); mapinha(); onde(); }
+function longe() { perto = false; mapinha(); onde(); dica(); }
+const mini = $('#mini'), mctx = mini.getContext('2d'); mini.width = mini.height = N / 2;
+function mapinha() {
+  const g = mctx.createImageData(N / 2, N / 2); for (let j = 0; j < N / 2; j++) for (let i = 0; i < N / 2; i++) { const o = (j * N / 2 + i) * 4, k = (j * 2 * N + i * 2) * 3; g.data[o] = cor[k]; g.data[o + 1] = cor[k + 1]; g.data[o + 2] = cor[k + 2]; g.data[o + 3] = 255; }
+  mctx.putImageData(g, 0, 0); if (perto) { mctx.lineWidth = 5; mctx.strokeStyle = '#1b1d22'; mctx.strokeRect(camX / 2, camY / 2, JAN / 2, JAN / 2); mctx.lineWidth = 2.5; mctx.strokeStyle = '#f0bf3a'; mctx.strokeRect(camX / 2, camY / 2, JAN / 2, JAN / 2); }
+  $('#todo').textContent = 'Ver a cidade inteira'; $('#todo').hidden = !perto;
+}
+
 // ---------- camada seca, com troca pedra a pedra ----------
-let nova = null, velha = null, vez = new Float32Array(NN), teto, ponte, manchaDe = new Float32Array(NN);
-function redesenha(de) {
-  const c = D.cidade(v), t = performance.now() / 1000; velha = nova; teto = c.teto; ponte = c.ponte; nova = c.cor;
-  if (velha) for (let k = 0; k < NN; k++) { const a = velha[k], b = nova[k]; vez[k] = a[0] === b[0] && a[1] === b[1] && a[2] === b[2] ? 0 : t + (de ? Math.min(1.1, Math.hypot(k % N - de[0], (k / N | 0) - de[1]) * .035) + hash(k, 9) * .22 : hash(k, 9) * .6); }
+let velha = null; const vez = new Float32Array(NN), manchaDe = new Float32Array(NN);
+function redesenha(c, folga = 3) { // com uma celula, so a vizinhanca dela
+  const t = performance.now() / 1000; velha = velha ? (velha.set(cor), velha) : null; let a = [0, 0, L - 1, L - 1], de = null;
+  if (c != null) { const x = c % L, y = c / L | 0; a = [x - folga, y - folga, x + folga, y + folga]; de = [(x + .5) * P, (y + .5) * P]; }
+  D.cidade(v, ...a); if (!velha) { velha = cor.slice(); return; }
+  const l = q => Math.max(0, Math.min(N, q)), x0 = l((a[0] - 1) * P), x1 = l((a[2] + 5) * P), y0 = l((a[1] - 4) * P), y1 = l((a[3] + 4) * P);
+  for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) { const k = j * N + i, o = k * 3; vez[k] = velha[o] === cor[o] && velha[o + 1] === cor[o + 1] && velha[o + 2] === cor[o + 2] ? 0 : t + (de ? Math.min(1.1, Math.hypot(i - de[0], j - de[1]) * .035) + hash(k, 9) * .22 : hash(k, 9) * .6); }
 }
 function marca(s) { for (let k = 0; k < NN; k++) manchaDe[k] = D.le(s.pico, k); }
 
@@ -36,12 +53,12 @@ function marca(s) { for (let k = 0; k < NN; k++) manchaDe[k] = D.le(s.pico, k); 
 let carros = [];
 function estaciona() {
   carros = [];
-  for (let c = 0; c < L * L; c++) { if (v.dono[c] >= 0 || R.sobElevado(v, c)) continue; const h = hash(c, 21), ch = v.chao[c], x = c % L, y = c / L | 0; if ((ch === 'patio' && h < .5) || (ch === 'avenida' && h < .16) || (ch === 'rua' && h < .06)) carros.push({ rua: ch !== 'patio', x: x + .2, y: y + .2 + (ch === 'patio' ? 0 : hash(c, 22) * .3), deitado: ch === 'avenida' || (ch === 'rua' && [5, 10, 22, 27].includes(y)), cor: [K.branco, K.prata, K.verm, K.preto, K.branco][Math.floor(hash(c, 23) * 5)] }); }
+  for (let c = 0; c < L * L; c++) { if (v.dono[c] >= 0 || R.sobElevado(v, c)) continue; const h = hash(c, 21), ch = v.chao[c], x = c % L, y = c / L | 0; if ((ch === 'patio' && h < .5) || (ch === 'avenida' && h < .16) || (ch === 'rua' && h < .06)) carros.push({ rua: ch !== 'patio', x: x + .2, y: y + .2 + (ch === 'patio' ? 0 : hash(c, 22) * .3), deitado: v.hor[c] || ch === 'patio' && h < .25, cor: [K.branco, K.prata, K.verm, K.preto, K.branco][Math.floor(hash(c, 23) * 5)] }); }
 }
 function boia(s, dt) {
   for (const a of carros) {
     const cx = Math.floor(a.x + .3), cy = Math.floor(a.y + .3); if (cx < 0 || cy < 0 || cx >= L || cy >= L) continue;
-    const c = id(cx, cy), d = s.d[c] - (v.chao[c] === 'rio' ? R.FUNDO_RIO : 0); if (d < .22) continue;
+    const c = id(cx, cy), d = s.d[c] - (R.FUNDO[v.chao[c]] || 0); if (d < .22) continue;
     const vx = (s.qx[c] || 0) / s.d[c], vy = (s.qy[c] || 0) / s.d[c], m = Math.hypot(vx, vy) || 1, f = Math.min(1, m) * .9 * dt / m;
     const vai = (x, y) => { const i = Math.floor(x + .3), j = Math.floor(y + .3); return i >= L || (i >= 0 && j >= 0 && j < L && v.dono[id(i, j)] < 0); };
     if (vai(a.x + vx * f, a.y)) a.x += vx * f; if (vai(a.x, a.y + vy * f)) a.y += vy * f;
@@ -50,33 +67,32 @@ function boia(s, dt) {
 
 // ---------- quem esta indo e voltando do Centro ----------
 let traf, viajantes = [], bondes = [];
-const E0 = L * L, lugar = n => n >= E0 ? [n - E0, 16] : [n % L, n / L | 0];
-function rota(prox, n) { const r = []; for (let i = 0; n >= 0 && i < 200; i++) { r.push(n); n = prox[n]; } return r; }
+const { E0, T0 } = V, lugar = n => n >= E0 ? [R.ELEV_X, R.ELEV_Y + n - E0] : [n % L, n / L | 0], solta = () => id(Math.random() * L | 0, Math.random() * L | 0);
+function rota(prox, n) { const r = []; for (let i = 0; n >= 0 && n < T0 && i < 300; i++) { r.push(n); n = prox[n]; } return r; }
 function parte() {
-  const sorte = Math.random(), onibus = sorte < .14; let r;
-  if (onibus) { const f = []; for (let c = 0; c < E0; c++) if (v.faixa[c]) f.push(c); const c = f.length ? f[Math.random() * f.length | 0] : traf.de[id(Math.random() * L | 0, Math.random() * L | 0)]; r = rota(traf.bus, c); }
-  else if (Math.random() < traf.passam / (traf.passam + traf.carros * 345 + 1)) r = rota(traf.carro, R.sobElevado(v, id(0, 16)) && V.elevadoInteiro(v) ? E0 : traf.de[id(0, 16)]);
-  else r = rota(traf.carro, traf.de[id(Math.random() * L | 0, Math.random() * L | 0)]);
+  const onibus = Math.random() < .14, [casas, ol, sn] = traf.rotas; let r;
+  if (onibus) { let c = traf.de[solta()]; for (let i = 0; i < 40; i++) { const q = solta(); if (v.faixa[q]) { c = q; break; } } r = rota(casas.bus.prox, c); }
+  else { const w = Math.random() * (traf.passam + traf.carros * G.FAMILIAS + 1); if (w < ol.vai) r = rota(ol.carro.prox, ol.o); else if (w < ol.vai + sn.vai) r = rota(sn.carro.prox, sn.o); else { let i; for (let q = 0; q < 9; q++) { i = Math.random() * v.predios.length | 0; if (v.predios[i].casa) break; } const p = v.predios[i]; r = rota(casas.carro.prox, traf.de[id(p.x, p.y)]); } }
   if (r.length < 3) return; if (Math.random() < .5) r.reverse();
   viajantes.push({ r, i: 0, f: 0, onibus, cor: [K.branco, K.prata, K.verm, K.cinza, K.branco][Math.random() * 5 | 0], v: 1 });
 }
 function trafega(dt) {
-  const quer = Math.min(150, Math.round((traf.passam + traf.carros * 345) / 4.5) + 8);
-  const vazia = !viajantes.length, n = vazia ? quer : Math.ceil(dt * 60);
+  const quer = Math.min(520, Math.round((traf.passam + traf.carros * G.FAMILIAS) / 4.5) + 20);
+  const vazia = !viajantes.length, n = vazia ? quer : Math.ceil(dt * 90);
   for (let k = 0; k < n && viajantes.length < quer; k++) { const m = viajantes.length; parte(); if (vazia && viajantes.length > m) { const a = viajantes[m]; a.i = Math.random() * (a.r.length - 1) | 0; } }
   for (const a of viajantes) { const n = a.r[a.i], q = (a.onibus ? traf.cbus : traf.custo)[n]; a.v = Math.max(.35, Math.min(7, 1 / (q < 1e8 ? q : 3))); a.f += a.v * dt; while (a.f >= 1) { a.f--; a.i++; } }
   viajantes = viajantes.filter(a => a.i < a.r.length - 1);
-  const p = v.trilho.filter(t => t.falta <= 0); if (bondes.length !== p.length * 2) bondes = p.flatMap(t => [{ y: t.y, x: 2, s: 1 }, { y: t.y, x: 22, s: -1 }]);
-  for (const b of bondes) { b.x += b.s * dt * 3.4; if (b.x > L - 2.2) b.s = -1; if (b.x < 0) b.s = 1; }
+  const p = v.trilho.filter(t => t.falta <= 0); if (bondes.length !== p.length) bondes = p.map((t, i) => ({ h: t.h, de: t.de, u: 3 + i * 7 % 24, s: i % 2 ? -1 : 1 }));
+  for (const b of bondes) { b.u += b.s * dt * 3.4; if (b.u > 29.8) b.s = -1; if (b.u < 0) b.s = 1; }
 }
 function poeCarro(x, y, w, h, cor, alto, vidro, freio) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const X = x + i, Y = y + j; if (X < 0 || Y < 0 || X >= N || Y >= N) continue; const k = Y * N + X; if (teto[k] && !alto) continue; const m = w > h ? i : j; sobre[k] = m === freio ? K.verm : vidro(m) ? K.preto : cor; topo[k] = 1; } }
 function poeTrafego() {
   for (const a of viajantes) {
     const [x0, y0] = lugar(a.r[a.i]), [x1, y1] = lugar(a.r[a.i + 1] ?? a.r[a.i]), alto = a.r[a.i] >= E0 && a.r[a.i + 1] >= E0, x = (x0 + (x1 - x0) * a.f) * P, y = (y0 + (y1 - y0) * a.f) * P, h = y0 === y1, s = h ? Math.sign(x1 - x0) : Math.sign(y1 - y0), c = a.onibus ? 5 : 3, lento = a.v < 1.7 && !a.onibus;
     const cor = a.onibus ? K.amar : a.cor, vid = a.onibus ? m => m % 2 === 1 : m => m === 1, fr = lento ? (s > 0 ? 0 : c - 1) : -1;
-    if (h) poeCarro(Math.round(x), Math.round(y) + (s > 0 ? 3 : alto ? 1 : 0), c, alto ? 1 : 2, cor, alto, vid, fr); else poeCarro(Math.round(x) + (s > 0 ? 0 : 3), Math.round(y), 2, c, cor, false, vid, fr);
+    if (h) poeCarro(Math.round(x), Math.round(y) + (s > 0 ? 3 : alto ? 1 : 0), c, alto ? 1 : 2, cor, alto, vid, fr); else poeCarro(Math.round(x) + (alto ? (s > 0 ? 1 : 3) : s > 0 ? 0 : 3), Math.round(y), alto ? 1 : 2, c, cor, alto, vid, fr);
   }
-  for (const b of bondes) poeCarro(Math.round(b.x * P), b.y * P + 1, 11, 3, K.verm, false, m => m % 3 === 1, -1);
+  for (const b of bondes) { const x = b.de % L, y = b.de / L | 0, u = Math.round(b.u * P); if (b.h) poeCarro(x * P + u, y * P + 1, 11, 3, K.verm, false, m => m % 3 === 1, -1); else poeCarro(x * P + 1, y * P + u, 3, 11, K.verm, false, m => m % 3 === 1, -1); }
 }
 
 // ---------- caminhao de mudanca: um por casa que perdeu gente ----------
@@ -85,11 +101,11 @@ function muda(lista) {
   mudancas = lista.slice(0, 16).map(([n], i) => {
     const p = v.predios[n]; let m = 1e9, r = null;
     for (let c = 0; c < L * L; c++) { const ch = v.chao[c]; if ((ch !== 'rua' && ch !== 'avenida') || v.dono[c] >= 0) continue; const x = c % L, y = c / L | 0, d = Math.hypot(x - p.x, y - p.y); if (d < m) { m = d; r = [x, y]; } }
-    if (!r) return null; const [x, y] = r, deitado = [5, 10, 22, 27].includes(y) || (y >= 15 && y <= 17);
-    return { x, y, deitado, s: deitado ? (x < L / 2 ? -1 : 1) : (y < L / 2 ? -1 : 1), espera: 1 + i * .45 };
+    if (!r) return null; const [x, y] = r, deitado = !!v.hor[id(x, y)];
+    return { x, y, deitado, s: deitado ? (x < L / 2 ? -1 : 1) : (y < L / 2 ? -1 : 1), espera: 1 + i * .45, vida: 9 };
   }).filter(Boolean);
 }
-function anda(dt) { for (const m of mudancas) if ((m.espera -= dt) < 0) { if (m.deitado) m.x += m.s * dt * 3.2; else m.y += m.s * dt * 3.2; } mudancas = mudancas.filter(m => m.x > -1 && m.y > -1 && m.x < L && m.y < L); }
+function anda(dt) { for (const m of mudancas) if ((m.espera -= dt) < 0) { m.vida -= dt; if (m.deitado) m.x += m.s * dt * 3.2; else m.y += m.s * dt * 3.2; } mudancas = mudancas.filter(m => m.vida > 0 && m.x > -1 && m.y > -1 && m.x < L && m.y < L); }
 
 // ---------- pintura ----------
 const ultimo = new Int32Array(S * S).fill(-1), sobre = new Array(NN), topo = new Uint8Array(NN);
@@ -98,8 +114,11 @@ function pinta(q, r, g, b) {
   const { junta, ini, lista } = malha, d = img.data, w = .93 + hash(q, 5) * .14;
   for (let k = ini[q]; k < ini[q + 1]; k++) { const p = lista[k], j = junta[p], o = p * 4; if (!j) { d[o] = r * .22 + 48; d[o + 1] = g * .22 + 47; d[o + 2] = b * .22 + 45; } else { const f = j === 1 ? w * .84 : j === 3 ? w * 1.07 : w; d[o] = r * f; d[o + 1] = g * f; d[o + 2] = b * f; } d[o + 3] = 255; }
 }
-for (let q = 0; q < S * S; q++) pinta(q, ...D.moldura(q));
+function emoldura() { for (let q = 0; q < S * S; q++) { const i = q % S, j = q / S | 0; if (i < MOLD || j < MOLD || i >= S - MOLD || j >= S - MOLD) pinta(q, ...D.moldura(q)); } }
+emoldura(); const inteira = document.createElement('canvas'); inteira.width = inteira.height = N; const ictx = inteira.getContext('2d'), iimg = ictx.createImageData(N, N); iimg.data.fill(255);
+const LARANJA = [222, 118, 44], CURVA = [128, 130, 132];
 let sim = null, escuta = 0, escutando = null, lupa = 'rio', corCasa = [], avisadas = [], foco = null, mira = [N / 2, N / 2], garoa = false, passoT = .04, breu = 0, quadroN = 0;
+let RR = 0, GG = 0, BB = 0, limpo = 0, quente = null;
 const prof = new Float64Array(L * L), dx = new Float64Array(L * L), dy = new Float64Array(L * L);
 function quadro(t) {
   quadroN++; sobre.fill(null); topo.fill(0);
@@ -111,80 +130,101 @@ function quadro(t) {
     if (Math.sin(t * 3.4) > -.2) for (const n of avisadas) { const p = v.predios[n], i = p.x * P + (p.w * P >> 1) - 1, j = p.y * P + (p.h * P >> 1) - 1; for (const [a, b, q] of [[0, 0, K.branco], [1, 0, K.branco], [0, 1, K.verm], [1, 1, K.verm]]) { sobre[(j + b) * N + i + a] = q; topo[(j + b) * N + i + a] = 1; } } // placa de aluga-se
   }
   if (s) {
-    for (let c = 0; c < L * L; c++) { const d = s.d[c]; prof[c] = v.chao[c] === 'rio' ? Math.max(0, d - R.FUNDO_RIO) : d; const m = Math.hypot(s.qx[c], s.qy[c]) + 1e-6, f = Math.min(1, m / Math.max(d, .01)); dx[c] = s.qx[c] / m * f; dy[c] = s.qy[c] / m * f; }
+    for (let c = 0; c < L * L; c++) { const d = s.d[c]; prof[c] = Math.max(0, d - (R.FUNDO[v.chao[c]] || 0)); const m = Math.hypot(s.qx[c], s.qy[c]) + 1e-6, f = Math.min(1, m / Math.max(d, .01)); dx[c] = s.qx[c] / m * f; dy[c] = s.qy[c] / m * f; }
     // quem mora em casa alagada sobe no telhado
     s.alagou.forEach((a, n) => { if (!a) return; const p = v.predios[n], i = p.x * P + (p.w * P >> 1) - (p.w > 1 ? 1 : 0), j = p.y * P + (p.h * P >> 1) - (p.h > 1 ? 1 : 0); const cor = [K.amar, K.branco][n & 1]; for (const [a2, b2, q] of [[0, 0, cor], [1, 0, cor], [0, -1, K.barroE], [1, -1, K.barroE]]) { const k = (j + b2) * N + i + a2; sobre[k] = q; topo[k] = 1; } if (Math.sin(t * 7 + n) > 0) { const k = (j - 2) * N + i - 1; if (k >= 0) { sobre[k] = cor; topo[k] = 1; } } });
   }
   breu += ((s ? .24 : 0) - breu) * .12; const luz = 1 - Math.round(breu * 50) / 50;
-  if (escutando) lupa = escutando; escuta = escutando ? Math.min(N * 1.5, escuta + passoT * 230) : Math.max(0, escuta - passoT * 400);
-  const alvo = foco && fase === 'seca' && !escutando ? R.avalia(v, verbo, foco.c) : null, cel = alvo ? new Set(alvo.celulas) : null, podeAlvo = alvo?.ok && alvo.custo <= verba;
+  if (escutando) lupa = escutando; escuta = escutando ? Math.min(N * 1.5, escuta + passoT * (perto ? 230 : 620)) : Math.max(0, escuta - passoT * (perto ? 400 : 1400));
+  const alvo = foco && perto && fase === 'seca' && !escutando ? R.avalia(v, verbo, foco.c) : null, cel = alvo ? new Set(alvo.celulas) : null, podeAlvo = alvo?.ok && alvo.custo <= verba;
   const mostraRio = verbo === 'abrir' && fase === 'seca', curva = D.curva(v.alt);
-  for (let k = 0; k < NN; k++) {
-    const i = k % N, j = k / N | 0, cx = i / P | 0, cy = j / P | 0, c = id(cx, cy); let q = nova[k];
-    if (vez[k]) { if (t < vez[k]) q = velha[k]; else if (t < vez[k] + .13) q = [44, 42, 40]; else vez[k] = 0; }
-    let r = q[0], g = q[1], b = q[2]; const rio = v.chao[c] === 'rio' && !vez[k], canal = rio && !teto[k] && !ponte[k] && D.RIO.d[k] < .4;
-    if (canal) { const f = Math.sin(D.RIO.d[k] * 26 - 2 + D.noise(D.RIO.s[k] * 1.3 - t * (s ? 1.5 : .6), D.RIO.d[k] * 5, 3) * 6), z = f > .5 ? K.azulC : f > -.4 ? K.azul : K.azulE; [r, g, b] = z; }
+  const tinge = (k, i, j) => {
+    const cx = i / P | 0, cy = j / P | 0, c = cy * L + cx, ch = v.chao[c], o = k * 3; let q = cor, u = o;
+    let r, g, b; if (vez[k] && t < vez[k]) q = velha; r = q[u]; g = q[u + 1]; b = q[u + 2]; if (vez[k] && t >= vez[k]) { if (t < vez[k] + .13) { r = 44; g = 42; b = 40; } else vez[k] = 0; }
+    const fundo = ch === 'canal' || ch === 'lago', canal = !vez[k] && !teto[k] && !ponte[k] && (ch === 'rio' ? D.RIO.d[k] < .4 : fundo);
+    if (canal && !fundo) { const f = Math.sin(D.RIO.d[k] * 26 - 2 + D.noise(D.RIO.s[k] * 1.3 - t * (s ? 1.5 : .6), D.RIO.d[k] * 5, 3) * 6), z = f > .5 ? K.azulC : f > -.4 ? K.azul : K.azulE; r = z[0]; g = z[1]; b = z[2]; }
+    else if (fundo && canal) { const f = 1 + .22 * (D.noise(i * .3, j * .3 + t * (ch === 'canal' ? 1.6 : .4), 3) - .5); r *= f; g *= f; b *= f; }
     else if (!s && !teto[k]) { const m = manchaDe[k] - .07 + (hash(k, 12) - .5) * .06; if (m > 0 && v.dono[c] < 0) { const a = Math.min(.62, .3 + m * .7) * (hash(k, 13) < .22 ? .3 : 1); r += (K.barro[0] - r) * a; g += (K.barro[1] - g) * a; b += (K.barro[2] - b) * a; } }
-    if (sobre[k] && !topo[k] && !canal) [r, g, b] = sobre[k];
-    if (s && !teto[k]) {
+    const so = sobre[k]; if (so && !topo[k] && !canal) { r = so[0]; g = so[1]; b = so[2]; }
+    if (s && !teto[k] && (prof[c] > .004 || !perto || D.le(prof, k) > .006)) {
       const h = D.le(prof, k) + (hash(k, 14) - .5) * .02;
       if (h > .006) {
-        const fx = D.le(dx, k), fy = D.le(dy, k), u = (t * .8 + D.noise(i * .06, j * .06, 15) * 4) % 4, m = D.noise((i - fx * u * 9) * .33, (j - fy * u * 9) * .33, 7 + Math.floor((t * .8 + D.noise(i * .06, j * .06, 15) * 4) / 4) % 5);
+        const fl = (t * .8 + D.noise(i * .06, j * .06, 15) * 4), w0 = fl % 4, m = D.noise((i - D.le(dx, k) * w0 * 9) * .33, (j - D.le(dy, k) * w0 * 9) * .33, 7 + Math.floor(fl / 4) % 5);
         if (h < .06) { if (h > .017 && m > .56) { r = K.barro2[0]; g = K.barro2[1]; b = K.barro2[2]; } else { const w = Math.min(1, h / .03) * .34; r *= 1 - w; g *= 1 - w; b *= 1 - w * .9; } }
-        else if (!(sobre[k] && h < 1.4)) { const z = canal ? (m > .6 ? K.barro2 : m > .35 ? K.azul : K.barro) : h > .6 ? (m > .68 ? K.barro2 : m > .42 ? K.barro : K.barroE) : (m > .7 ? K.branco : m > .5 ? K.barro2 : K.barro); r = z[0]; g = z[1]; b = z[2]; if (z === K.branco) { r *= .82; g *= .74; b *= .6; } }
+        else if (!(so && h < 1.4)) { const z = canal ? (m > .6 ? K.barro2 : m > .35 && !fundo ? K.azul : K.barro) : h > .6 ? (m > .68 ? K.barro2 : m > .42 ? K.barro : K.barroE) : (m > .7 ? K.branco : m > .5 ? K.barro2 : K.barro); r = z[0]; g = z[1]; b = z[2]; if (z === K.branco) { r *= .82; g *= .74; b *= .6; } }
       }
     }
-    if (topo[k]) [r, g, b] = sobre[k];
+    if (so && topo[k]) { r = so[0]; g = so[1]; b = so[2]; }
     r *= luz; g *= luz; b *= luz * (1 + breu * .1);
     if (!calmo) { const x = hash(k, quadroN >> 1, 31); if (chovendo && x < .003 + chovendo * .02) { r += (238 - r) * .8; g += (236 - g) * .8; b += (232 - b) * .8; } else if (garoa && !s && x < .0035) { r += (197 - r) * .7; g += (230 - g) * .7; b += (236 - b) * .7; } }
-    const enterrado = R.NO_CORREGO[c] >= 0 && v.chao[c] !== 'rio' ? D.RIO.d[k] : 9;
     if (escuta && Math.hypot(i - mira[0], j - mira[1]) < escuta) {
-      if (lupa === 'aluguel') { const n = v.dono[c], z = n >= 0 ? corCasa[n] : null; if (z && teto[k]) { r = z[0]; g = z[1]; b = z[2]; } else { r = r * .2 + 8; g = g * .2 + 9; b = b * .2 + 12; } }
-      else if (lupa === 'transito') { const f = teto[k] && cy === 16 ? (V.elevadoInteiro(v) ? traf.carga[E0 + cx] : -1) : V.pista(v, c) ? traf.carga[c] : -1, z = f < 0 ? null : ponte[k] && v.trilho.some(q => q.y === cy) ? K.branco : v.faixa[c] ? K.azulC : f < .55 ? K.verde : f < .95 ? K.amar : K.verm; if (z) { r = z[0]; g = z[1]; b = z[2]; } else { r = r * .2 + 8; g = g * .2 + 9; b = b * .2 + 12; } if (sobre[k] && topo[k]) { r *= .45; g *= .45; b *= .45; } }
-      else if (D.RIO.d[k] < .55) { const z = D.RIO.d[k] > .4 ? (v.chao[c] === 'rio' ? K.verde : K.branco) : Math.sin(D.RIO.s[k] * 5 - t * 5 + D.RIO.d[k] * 5) > .2 ? K.azulC : K.azul; r = z[0]; g = z[1]; b = z[2]; }
-      else if (curva[k]) { r = 128; g = 130; b = 132; } else { r = r * .24 + 8; g = g * .24 + 9; b = b * .24 + 12; }
-    } else if (mostraRio && enterrado < .4 && (i + j) % 2 === 0 && Math.sin(D.RIO.s[k] * 4 - t * 4) > -.5) { r = K.azulC[0]; g = K.azulC[1]; b = K.azulC[2]; }
-    if (cel?.has(c)) { const x = i % P, y = j % P, fora = (a, b2) => a < 0 || b2 < 0 || a >= L || b2 >= L || !cel.has(id(a, b2)); if ((x === 0 && fora(cx - 1, cy)) || (x === 4 && fora(cx + 1, cy)) || (y === 0 && fora(cx, cy - 1)) || (y === 4 && fora(cx, cy + 1))) [r, g, b] = podeAlvo ? K.amar : K.verm; }
-    pinta((j + MOLD) * S + i + MOLD, Math.min(255, r), Math.min(255, g), Math.min(255, b));
+      let z = null;
+      if (lupa === 'aluguel') { const n = v.dono[c]; z = n >= 0 && teto[k] ? corCasa[n] : null; }
+      else if (lupa === 'calor') { const h = D.le(quente.t, k); z = h < 34 ? K.azulC : h < 38 ? K.verde : h < 41 ? K.verdeC : h < 43.5 ? K.amar : h < 45.5 ? LARANJA : K.verm; const w = teto[k] ? .8 : 1; z = [z[0] * w, z[1] * w, z[2] * w]; }
+      else if (lupa === 'transito') { const e = R.sobElevado(v, c), f = e ? (V.elevadoInteiro(v) ? traf.carga[E0 + cy - R.ELEV_Y] : -1) : V.pista(v, c) ? traf.carga[c] : -1; z = f < 0 ? null : v.tri[c] ? K.branco : v.faixa[c] ? K.azulC : f < .55 ? K.verde : f < .95 ? K.amar : K.verm; if (z && so && topo[k]) z = [z[0] * .45, z[1] * .45, z[2] * .45]; }
+      else if (D.RIO.d[k] < .55) z = D.RIO.d[k] > .4 ? (ch === 'rio' ? K.verde : K.branco) : Math.sin(D.RIO.s[k] * 5 - t * 5 + D.RIO.d[k] * 5) > .2 ? K.azulC : K.azul;
+      else if (D.VELHO[k] < 1.1) z = D.VELHO[k] > .95 ? K.prata : Math.sin(cy * 2 + t * 3 + D.VELHO[k] * 4) > .3 ? K.azul : K.azulE; else if (curva[k]) z = CURVA;
+      if (z) { r = z[0]; g = z[1]; b = z[2]; } else { r = r * .2 + 8; g = g * .2 + 9; b = b * .2 + 12; }
+    } else if (mostraRio && D.RIO.d[k] < .4 && ch !== 'rio' && (i + j) % 2 === 0 && Math.sin(D.RIO.s[k] * 4 - t * 4) > -.5) { r = K.azulC[0]; g = K.azulC[1]; b = K.azulC[2]; }
+    if (cel?.has(c)) { const x = i % P, y = j % P, fora = (a, b2) => a < 0 || b2 < 0 || a >= L || b2 >= L || !cel.has(id(a, b2)); if ((x === 0 && fora(cx - 1, cy)) || (x === 4 && fora(cx + 1, cy)) || (y === 0 && fora(cx, cy - 1)) || (y === 4 && fora(cx, cy + 1))) { const z = podeAlvo ? K.amar : K.verm; r = z[0]; g = z[1]; b = z[2]; } }
+    RR = r > 255 ? 255 : r; GG = g > 255 ? 255 : g; BB = b > 255 ? 255 : b;
+  };
+  if (perto) {
+    for (let y = 0; y < JAN; y++) for (let x = 0; x < JAN; x++) { const i = camX + x, j = camY + y; tinge(j * N + i, i, j); pinta((y + MOLD) * S + x + MOLD, RR, GG, BB); }
+    ctx.putImageData(img, 0, 0); return;
   }
-  ctx.putImageData(img, 0, 0);
+  const passo = s ? 4 : 2, d = iimg.data; // de longe, uma parte das fileiras por quadro
+  for (let j = quadroN % passo; j < N; j += passo) for (let i = 0; i < N; i++) { const k = j * N + i; tinge(k, i, j); const o = k * 4; d[o] = RR; d[o + 1] = GG; d[o + 2] = BB; }
+  ictx.putImageData(iimg, 0, 0); ctx.putImageData(img, 0, 0); const M = MOLD * E, W = T - 2 * M; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(inteira, M, M, W, W);
+  ctx.font = '600 30px Plex, sans-serif'; ctx.textBaseline = 'top';
+  R.REGIOES.forEach((n, z) => { const x = M + z % 3 * W / 3, y = M + (z / 3 | 0) * W / 3, aqui = foco && R.regiao(foco.c) === z; ctx.fillStyle = aqui ? '#f0bf3a' : '#1b1d22'; const l = ctx.measureText(n).width; ctx.fillRect(x + 10, y + 10, l + 20, 42); ctx.fillStyle = aqui ? '#1b1d22' : '#eeece4'; ctx.fillText(n, x + 20, y + 15); if (aqui) { ctx.lineWidth = 6; ctx.strokeStyle = '#f0bf3a'; ctx.strokeRect(x + 3, y + 3, W / 3 - 6, W / 3 - 6); } });
 }
 
 // ---------- painel ----------
 const plural = (n, a, b) => `${n} ${n === 1 ? a : b}`;
 const ICHUVA = () => ultima?.alagou;
 let preve = [];
-function gente() { // quem pode ficar, quem nao pode
-  traf = V.transito(v); preve = G.previsao(v, ICHUVA()); avisadas = [];
+let sujo = 0, alag = [], tira = [];
+function contas() { // o que custa caro: transito, aluguel, calor e mapinha
+  sujo = 0; traf = V.transito(v); preve = G.previsao(v, ICHUVA()); quente = calor(v); avisadas = [];
   corCasa = v.predios.map((p, n) => { if (!v.vivo[n]) return null; if (v.g.prot[n]) return K.azulC; if (!v.g.fam[n]) return null; if (v.g.sairam[n] >= v.g.fam[n]) return K.branco; if (v.g.aviso[n]) { avisadas.push(n); return K.verm; } return v.g.renda[n] - preve[n] < 6 ? K.amar : K.verde; });
+  alag = R.REGIOES.map(() => 0); tira = R.REGIOES.map(() => 0); (ultima?.alagou || []).forEach((a, n) => { if (a) alag[reg(n)]++; }); v.predios.forEach((p, n) => { const g = v.g; tira[reg(n)] += g.prot[n] ? g.prot[n].tem : v.vivo[n] ? g.fam[n] - g.sairam[n] : 0; });
+  $('#dia').textContent = V.relogio(traf.dia); $('#era').textContent = traf.dia === G.HOJE ? 'por dia em viagem' : `por dia em viagem (eram ${V.relogio(G.HOJE)})`;
+  $('#grau').textContent = quente.max.toFixed(1).replace('.', ',') + '°'; $('#praca').textContent = `na região mais quente: ${R.REGIOES[quente.pior]}`;
+  $('#avisos').textContent = avisadas.length ? `Aluga-se: ${plural(avisadas.length, 'endereço', 'endereços')} no último aviso.` : 'Ninguém está com aviso de aluguel.';
+  if (Object.keys(v.g.prot).length) $('#avisos').textContent += ` ${plural(G.vagas(v), 'vaga protegida', 'vagas protegidas')}.`;
+  mapinha(); onde();
 }
-function painel() {
-  const n = sim ? A.casasAlagadas(sim) : ultima ? A.casasAlagadas(ultima) : 0, m = R.montes(v); gente();
+const reg = n => R.regiao(v.predios[n].y * L + v.predios[n].x);
+function onde() {
+  if (!quente) return; const z = foco ? R.regiao(foco.c) : perto ? R.regiao(id((camX + JAN / 2) / P | 0, (camY + JAN / 2) / P | 0)) : quente.pior;
+  $('#onde').replaceChildren(Object.assign(document.createElement('strong'), { textContent: R.REGIOES[z] }), ` ${plural(tira[z], 'família', 'famílias')}, ${ultima ? plural(alag[z], 'casa alagada', 'casas alagadas') + ', ' : ''}${V.relogio(traf.regioes[z])} por dia, ${Math.round(quente.media[z])}°`);
+}
+function painel(logo = true) {
+  const n = sim ? A.casasAlagadas(sim) : ultima ? A.casasAlagadas(ultima) : null, m = R.montes(v); if (logo) contas(); else sujo = performance.now() + 180;
   $('#ano').textContent = `Ano ${ano}`; $('#fase').textContent = fase === 'chuva' ? 'Chuva' : garoa ? 'Garoa' : 'Seca';
-  $('#num').textContent = n; $('#frase').textContent = (n === 1 ? 'casa' : 'casas') + (fase === 'chuva' ? ' debaixo d’água' : n === 1 ? ' alagada na última chuva' : ' alagadas na última chuva');
-  $('#foi').textContent = v.g.fora === 1 ? 'família foi embora' : 'famílias foram embora';
-  $('#dia').textContent = V.relogio(traf.dia); $('#era').textContent = traf.dia === G.HOJE ? 'por dia no transporte' : `por dia no transporte (eram ${V.relogio(G.HOJE)})`;
-  $('#fora').textContent = v.g.fora; $('#avisos').textContent = avisadas.length ? `Aluga-se: ${plural(avisadas.length, 'endereço está', 'endereços estão')} no último aviso.` : 'Ninguém está com aviso de aluguel.';
-  const vg = G.vagas(v); if (Object.keys(v.g.prot).length) $('#avisos').textContent += ` ${plural(vg, 'vaga protegida', 'vagas protegidas')}.`;
-  $('#monte').className = m ? '' : 'nada'; $('#monte').textContent = m ? `Entulho na rua: ${m}. O cano perde ${Math.round(Math.min(.7, m / 60) * 100)}%.` : 'Sem entulho na rua.';
-  $('#verba').replaceChildren(...Array.from({ length: Math.max(24, verba) }, (_, i) => { const e = document.createElement('i'); if (i >= verba) e.className = 'gasta'; return e; })); $('#sobra').textContent = verba;
+  $('#num').textContent = n ?? '…'; $('#frase').textContent = (n === 1 ? 'casa' : 'casas') + (fase === 'chuva' ? ' debaixo d’água' : n === 1 ? ' alagada na última chuva' : ' alagadas na última chuva');
+  $('#foi').textContent = v.g.fora === 1 ? 'família foi embora' : 'famílias foram embora'; $('#fora').textContent = v.g.fora;
+  $('#monte').className = m ? '' : 'nada'; $('#monte').textContent = m ? `Entulho na rua: ${m}. O cano perde ${Math.round(A.entope(v) * 100)}%.` : 'Sem entulho na rua.';
+  $('#verba i').style.width = Math.min(100, verba / Math.max(G.VERBA, verba) * 100) + '%'; $('#sobra').textContent = verba;
   document.querySelectorAll('[data-verbo]').forEach(b => { b.setAttribute('aria-pressed', b.dataset.verbo === verbo); b.disabled = fase !== 'seca'; });
   $('#desfaz').disabled = fase !== 'seca' || !acoes.some(a => a[0] === ano);
   $('#chove').textContent = fase === 'chuva' ? 'Pular para o fim' : 'Fazer chover'; $('#repete').disabled = fase !== 'seca' || !hist.length;
-  const max = Math.max(1, ...hist.flatMap(h => [h.n, h.fora])), ini = Math.max(0, hist.length - 14);
-  $('#hist').replaceChildren(...hist.slice(ini).map((h, i) => { const s = document.createElement('span'); s.title = `Ano ${ini + i + 1}: ${plural(h.n, 'casa alagada', 'casas alagadas')}, ${plural(h.fora, 'família fora', 'famílias fora')}, ${V.relogio(h.dia)} por dia`; for (const [q, cl] of [[h.n, 'agua'], [h.fora, 'fora']]) { const e = document.createElement('i'); e.className = cl; e.style.height = Math.max(2, q / max * 44) + 'px'; s.append(e); } return s; }));
+  const max = Math.max(1, ...hist.flatMap(h => [h.n, h.fora])), ini = Math.max(0, hist.length - 20);
+  $('#hist').replaceChildren(...hist.slice(ini).map((h, i) => { const s = document.createElement('span'); s.title = `Ano ${ini + i + 1}: ${plural(h.n, 'casa alagada', 'casas alagadas')}, ${plural(h.fora, 'família fora', 'famílias fora')}, ${V.relogio(h.dia)} por dia, ${Math.round(h.grau)}°`; for (const [q, cl] of [[h.n, 'agua'], [h.fora, 'fora']]) { const e = document.createElement('i'); e.className = cl; e.style.height = Math.max(2, q / max * 44) + 'px'; s.append(e); } return s; }));
   $('#hist').setAttribute('aria-label', hist.map((h, i) => `ano ${i + 1}: ${h.n} alagadas, ${h.fora} fora`).join('; ') || 'Sem chuvas ainda'); $('#hbox').hidden = !hist.length;
 }
 function destino(s) {
-  const c = s.conta, tot = c.chuva + c.chegou, partes = [['rua', c.sai - c.rio + A.guardada(s), '#7f5433', 'correu ou parou na rua'], ['cano', c.cano, '#46474a', 'coube no cano'], ['rio', c.rio, '#2b7fb0', 'saiu pelo rio aberto'], ['chao', c.solo, '#3f8a4b', 'entrou no chão']];
+  const c = s.conta, tot = c.chuva + c.chegou, noRio = Math.max(0, c.rio - c.cano), partes = [['rua', Math.max(0, tot - c.solo - c.cano - noRio), '#7f5433', 'ficou na rua, no rio e na represa'], ['cano', c.cano, '#46474a', 'desceu pelo cano'], ['rio', noRio, '#2b7fb0', 'saiu pelo rio, sem passar no cano'], ['chao', c.solo, '#3f8a4b', 'entrou no chão']];
   $('#destino').replaceChildren(...partes.map(([, q, cor]) => { const e = document.createElement('i'); e.style.cssText = `flex:${q / tot};background:${cor}`; return e; }));
   $('#legenda').replaceChildren(...partes.map(([, q, cor, tx]) => { const e = document.createElement('li'), m = document.createElement('i'); m.style.background = cor; e.append(m, `${Math.round(q / tot * 100)}% ${tx}`); return e; }));
 }
 const painelChuva = () => { const n = A.casasAlagadas(sim); $('#num').textContent = n; $('#frase').textContent = n === 1 ? 'casa debaixo d’água' : 'casas debaixo d’água'; };
 let avisoT = 0; function diz(t, dura = 0) { $('#diz').textContent = t; avisoT = dura ? performance.now() + dura : 0; }
-const DICA = { quebrar: 'Clique ou arraste sobre rua, pátio ou quintal cimentado.', abrir: 'O pontilhado azul é o córrego no cano. Abra um trecho.', derrubar: 'Galpão, garagem e prédio vazio podem sair. O Elevado sai em 4 trechos, 6 obras cada.', reformar: 'Prédio com X ou galpão vira moradia de aluguel protegido.', faixa: 'Clique ou arraste numa rua. Cada obra pinta um trecho de quatro quadras de pedra.', trilho: 'Escolha uma rua horizontal. Custa caro e demora 3 anos.', levar: 'Entulho entope o cano. O aterro cobra; jardim novo usa 2 caçambas de base.' };
+const DICA = { quebrar: 'Clique ou arraste sobre rua, pátio ou quintal cimentado.', abrir: 'O pontilhado azul é o córrego no cano. Abra um trecho.', derrubar: 'Galpão, garagem e prédio vazio podem sair. O Elevado sai em 4 trechos, 6 obras cada.', plantar: 'Rua, pátio, lote ou jardim. A sombra chega inteira em 8 anos.', reformar: 'Prédio com X ou galpão vira moradia de aluguel protegido.', faixa: 'Clique ou arraste numa rua. Cada obra pinta um trecho de quatro células.', trilho: 'Cada trecho atravessa uma região e emenda no vizinho. Demora 3 anos.', levar: 'Entulho entope o cano. O aterro cobra; jardim novo usa 2 caçambas de base.' };
 function dica() {
   if (fase !== 'seca' || performance.now() < avisoT) return;
+  if (!perto) return diz(foco ? `Clique para chegar perto: ${R.REGIOES[R.regiao(foco.c)]}.` : 'Esta é a cidade inteira. Clique numa região para trabalhar nela.');
   if (!foco) return diz(DICA[verbo]); const a = R.avalia(v, verbo, foco.c), n = v.dono[foco.c];
   if (!a.ok && n >= 0 && v.g.prot[n]) return diz(`Moradia protegida: ${v.g.prot[n].tem} de ${v.g.prot[n].cap} vagas ocupadas.`);
   if (!a.ok && n >= 0 && v.g.fam[n]) { const q = v.g.fam[n] - v.g.sairam[n]; return diz(q ? `${plural(q, 'família', 'famílias')}. Aluguel ${Math.round(v.g.aluguel[n])}, vai a ${Math.round(preve[n])}. ${q > 1 ? 'Podem' : 'Pode'} pagar ${v.g.renda[n]}.` : 'Quem morava aqui foi embora.'); }
@@ -194,41 +234,51 @@ function faz(c) {
   const a = R.avalia(v, verbo, c); if (!a.ok || a.custo > verba) { dica(); return false; }
   G.obra(v, verbo, c); verba -= a.custo; acoes.push([ano, verbo, c]); Som.toc(verbo === 'derrubar' ? 16 : verbo === 'abrir' || verbo === 'reformar' || verbo === 'trilho' ? 9 : 5, verbo === 'derrubar' ? 2.6 : verbo === 'abrir' ? 1.5 : 1);
   if (verbo !== 'quebrar' || v.chao[c] !== 'patio') carros = carros.filter(k => id(Math.floor(k.x + .3), Math.floor(k.y + .3)) !== c);
-  redesenha([(c % L + .5) * P, ((c / L | 0) + .5) * P]); guarda(); painel(); dica(); if (verbo !== 'reformar' && verbo !== 'levar') viajantes = viajantes.filter(k => k.r.every(n => n >= E0 ? V.elevadoInteiro(v) : V.pista(v, n))); return true;
+  redesenha(...area(verbo, a)); guarda(); painel(false); dica(); if (verbo !== 'reformar' && verbo !== 'levar' && verbo !== 'plantar') viajantes = viajantes.filter(k => k.r.every(n => n >= E0 ? V.elevadoInteiro(v) : V.pista(v, n))); return true;
 }
-function desfaz() { if (fase !== 'seca' || acoes.at(-1)?.[0] !== ano) return; const c = acoes.pop()[2]; refaz(); redesenha([(c % L + .5) * P, ((c / L | 0) + .5) * P]); estaciona(); Som.toc(4, .8); guarda(); painel(); dica(); }
+// o que repintar depois de uma obra; o entulho pode cair um pouco longe
+const area = (b, a) => { const c = a.celulas[a.celulas.length >> 1]; return [c, b === 'trilho' ? 18 : b === 'derrubar' && a.custo === R.CUSTO.elevado ? 34 : b === 'plantar' || b === 'levar' ? 2 : b === 'faixa' ? 4 : 15]; };
+function desfaz() { if (fase !== 'seca' || acoes.at(-1)?.[0] !== ano) return; acoes.pop(); refaz(); redesenha(); estaciona(); Som.toc(4, .8); guarda(); painel(false); dica(); }
 
 // ---------- a chuva ----------
-let rever = null, resto = 0;
+let rever = null, resto = 0, rapido = false, lembra = null;
 function chover(repetir) {
-  if (fase !== 'seca') return; Som.acorda(); escutando = null; garoa = false; mudancas = [];
+  if (fase !== 'seca') return; Som.acorda(); escutando = null; garoa = false; mudancas = []; lembra = null; rapido = false; if (sujo) contas();
   if (repetir) { rever = v; v = valeEm(ano - 1); redesenha(); }
   estaciona(); fase = 'chuva'; sim = A.novaChuva(v); resto = 0; painel(); diz(repetir ? 'A última chuva, de novo.' : 'Agora é só olhar.');
 }
 function acabou() {
-  const n = A.casasAlagadas(sim), antes = hist.length ? hist.at(-1).n : A.casasAlagadas(ultima), denovo = !!rever; let r = null; ultima = sim; marca(sim); destino(sim); sim = null; fase = 'seca';
+  const n = A.casasAlagadas(sim), antes = hist.length ? hist.at(-1).n : ultima ? A.casasAlagadas(ultima) : n, denovo = !!rever; let r = null; ultima = sim; marca(sim); destino(sim); sim = null; fase = 'seca';
   if (rever) { v = rever; rever = null; }
-  else { const al = [], dia = V.transito(v).dia; ultima.alagou.forEach((x, k) => { if (x) al.push(k); }); r = G.viraAno(v, marcadas(al)); hist.push({ n, fora: v.g.fora, al, dia }); ano++; R.envelhece(v); verba += G.verbaDoAno(r, v, dia); guarda(); muda(r.sairam); }
-  redesenha(); estaciona(); const fim = G.desfecho(n, v, hist.at(-1)?.dia ?? G.HOJE); garoa = fim === 'garoa'; painel();
+  else { const al = [], dia = V.transito(v).dia, grau = calor(v).max; ultima.alagou.forEach((x, k) => { if (x) al.push(k); }); r = G.viraAno(v, marcadas(al)); hist.push({ n, fora: v.g.fora, al, dia, grau }); ano++; R.envelhece(v); verba += G.verbaDoAno(r, v, dia); guarda(); muda(r.sairam); }
+  redesenha(); estaciona(); const fim = G.desfecho(n, v, hist.at(-1)?.dia ?? G.HOJE, hist.at(-1)?.grau ?? 99); garoa = fim === 'garoa'; painel();
   if (denovo) return diz('Foi assim.', 3000);
-  const chuva = n === 0 ? 'Nenhuma casa alagou.' : n < antes ? `${plural(antes - n, 'casa alagada', 'casas alagadas')} a menos.` : n > antes ? `${plural(n - antes, 'casa alagada', 'casas alagadas')} a mais.` : 'A enchente foi igual.';
-  const povo = fim === 'garoa' ? ' E quase todo mundo ficou. Agora é só garoa.' : fim === 'travada' ? ` Mas a cidade travou: ${V.relogio(hist.at(-1).dia)} por dia no transporte.` : fim === 'mesmo' ? ` Mas ninguém chega mais cedo: ${V.relogio(hist.at(-1).dia)} por dia. Falta transporte.` : fim ? ` Mas ${v.g.fora} famílias de antes não moram mais aqui. Com vaga protegida, elas voltam.` : r.foi ? ` ${plural(r.foi, 'família não pôde', 'famílias não puderam')} pagar o aluguel e foi embora.`.replace('puderam pagar o aluguel e foi', 'puderam pagar o aluguel e foram') : r.voltaram ? ` ${plural(r.voltaram, 'família voltou', 'famílias voltaram')} para o bairro.` : r.abrigadas ? ` ${plural(r.abrigadas, 'família mudou', 'famílias mudaram')} para moradia protegida.` : r.avisos ? ` O bairro melhorou e ${plural(r.avisos, 'endereço recebeu', 'endereços receberam')} aviso de aluguel.` : '';
+  const chuva = n === 0 ? 'Nenhuma casa alagou.' : fim ? `Só ${plural(n, 'casa alagou', 'casas alagaram')}.` : n < antes ? `${plural(antes - n, 'casa alagada', 'casas alagadas')} a menos.` : n > antes ? `${plural(n - antes, 'casa alagada', 'casas alagadas')} a mais.` : 'A enchente foi igual.';
+  const povo = fim === 'garoa' ? ' Quase todo mundo ficou, chega mais cedo em casa e anda na sombra. Agora é só garoa.' : fim === 'travada' ? ` Mas a cidade travou: ${V.relogio(hist.at(-1).dia)} por dia no transporte.` : fim === 'mesmo' ? ` Mas ninguém chega mais cedo: ${V.relogio(hist.at(-1).dia)} por dia. Falta transporte.` : fim === 'estufa' ? ` Mas falta sombra: ${Math.round(hist.at(-1).grau)}° em ${R.REGIOES[quente.pior]}. Árvore leva 8 anos.` : fim ? ` Mas ${v.g.fora} famílias de antes não moram mais aqui. Com vaga protegida, elas voltam.` : r.foi ? ` ${plural(r.foi, 'família não pôde', 'famílias não puderam')} pagar o aluguel e foi embora.`.replace('puderam pagar o aluguel e foi', 'puderam pagar o aluguel e foram') : r.voltaram ? ` ${plural(r.voltaram, 'família voltou', 'famílias voltaram')} para o bairro.` : r.abrigadas ? ` ${plural(r.abrigadas, 'família mudou', 'famílias mudaram')} para moradia protegida.` : r.avisos ? ` O bairro melhorou e ${plural(r.avisos, 'endereço recebeu', 'endereços receberam')} aviso de aluguel.` : '';
   diz(chuva + povo, 12000);
 }
 
 // ---------- entrada ----------
-const celula = e => { const r = cv.getBoundingClientRect(), x = Math.floor(((e.clientX - r.left) / r.width * S - MOLD) / P), y = Math.floor(((e.clientY - r.top) / r.height * S - MOLD) / P); mira = [(x + .5) * P, (y + .5) * P]; return x < 0 || y < 0 || x >= L || y >= L ? null : { c: id(x, y), x, y }; };
+function celula(e) {
+  const r = cv.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * S - MOLD, py = (e.clientY - r.top) / r.height * S - MOLD; if (px < 0 || py < 0 || px >= JAN || py >= JAN) return null;
+  const i = perto ? camX + px : px * N / JAN, j = perto ? camY + py : py * N / JAN; if (!escutando) mira = [i, j]; const x = i / P | 0, y = j / P | 0; return { c: id(x, y), x, y };
+}
+let arrasta = null; const move = (x, y) => { camX = limita(x); camY = limita(y); clearTimeout(move.t); move.t = setTimeout(() => { mapinha(); onde(); }, 60); };
+cv.oncontextmenu = e => e.preventDefault();
+cv.addEventListener('wheel', e => { e.preventDefault(); const f = celula(e); if (e.ctrlKey || !perto) { if (e.deltaY > 2 && perto) longe(); else if (e.deltaY < -2 && !perto && f) { vai(f.x + .5, f.y + .5); foco = null; } return; } move(camX + e.deltaX * .25, camY + e.deltaY * .25); }, { passive: false });
+{ const vaiMini = e => { const r = mini.getBoundingClientRect(); vai((e.clientX - r.left) / r.width * L, (e.clientY - r.top) / r.height * L); foco = null; dica(); }; mini.onpointerdown = e => { mini.setPointerCapture(e.pointerId); vaiMini(e); }; mini.onpointermove = e => { if (e.buttons) vaiMini(e); }; }
+$('#todo').onclick = longe;
 let pincel = null;
-cv.onpointerdown = e => { Som.acorda(); foco = celula(e); if (!foco || fase !== 'seca' || escutando || e.button) return; avisoT = 0; pincel = new Set([foco.c]); faz(foco.c); };
-cv.onpointermove = e => { const f = celula(e); if (f?.c === foco?.c) return; const de = foco || f; foco = f; avisoT = 0;
+cv.onpointerdown = e => { Som.acorda(); foco = celula(e); if (perto && (e.button === 2 || e.button === 1)) { arrasta = [e.clientX, e.clientY, camX, camY]; cv.setPointerCapture(e.pointerId); return; } if (!perto) { if (foco && !e.button) { vai(foco.x + .5, foco.y + .5); foco = null; dica(); } return; } if (!foco || fase !== 'seca' || escutando || e.button) return; avisoT = 0; pincel = new Set([foco.c]); faz(foco.c); };
+cv.onpointermove = e => { if (arrasta) { const q = S / cv.getBoundingClientRect().width; return move(arrasta[2] - (e.clientX - arrasta[0]) * q, arrasta[3] - (e.clientY - arrasta[1]) * q); } const f = celula(e); if (f?.c === foco?.c) return; const de = foco || f; foco = f; avisoT = 0; onde();
   if (pincel && f && !['derrubar', 'reformar', 'trilho'].includes(verbo)) { const n = Math.max(1, Math.abs(f.x - de.x), Math.abs(f.y - de.y)); for (let k = 0; k <= n; k++) { const c = id(Math.round(de.x + (f.x - de.x) * k / n), Math.round(de.y + (f.y - de.y) * k / n)); if (!pincel.has(c)) { pincel.add(c); faz(c); } } }
   dica(); };
-addEventListener('pointerup', () => pincel = null); cv.onpointercancel = () => pincel = null; cv.onpointerleave = () => { foco = null; dica(); };
+addEventListener('pointerup', () => { pincel = null; arrasta = null; }); cv.onpointercancel = () => pincel = null; cv.onpointerleave = () => { foco = null; dica(); onde(); };
 document.querySelectorAll('[data-verbo]').forEach(b => { b.onclick = () => { verbo = b.dataset.verbo; avisoT = 0; painel(); dica(); }; icone(b.querySelector('canvas'), b.dataset.verbo); b.querySelector('b').textContent = R.CUSTO[b.dataset.verbo]; });
-const ouvir = l => { if (fase !== 'seca' && l) return; if (l && l !== lupa) escuta = 0; escutando = l; for (const [b, q] of LUPAS) b.classList.toggle('sim', l === q); if (l) { Som.acorda(); diz(l === 'rio' ? 'O córrego corre aqui embaixo. As linhas são a altura do terreno.' : l === 'aluguel' ? 'Verde tem folga, amarelo está no limite, vermelho sai este ano. Azul é protegida. Branco já saiu.' : 'Verde anda, amarelo aperta, vermelho parou. Azul é faixa de ônibus, branco é trilho.', l === 'rio' ? 2500 : 5000); } };
-const LUPAS = [[$('#escuta'), 'rio'], [$('#aluguel'), 'aluguel'], [$('#transito'), 'transito']];
-for (const [b, q] of LUPAS) { b.onpointerdown = e => { b.setPointerCapture(e.pointerId); mira = [N / 2, N / 2]; ouvir(q); }; b.onpointerup = b.onpointercancel = b.onblur = () => ouvir(null); b.oncontextmenu = e => e.preventDefault(); b.onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); e.stopPropagation(); ouvir(q); } }; b.onkeyup = () => ouvir(null); }
-$('#chove').onclick = () => { if (fase === 'chuva') { while (sim.t < A.DURACAO) A.passo(sim); acabou(); } else chover(false); };
+const ouvir = l => { if (fase !== 'seca' && l) return; if (l && l !== lupa) escuta = 0; escutando = l; for (const [b, q] of LUPAS) b.classList.toggle('sim', l === q); if (l) { Som.acorda(); diz(l === 'rio' ? 'Três córregos no cano e o leito antigo do rio, antes de ser retificado. As linhas são a altura.' : l === 'aluguel' ? 'Verde tem folga, amarelo está no limite, vermelho sai este ano. Azul é protegida. Branco já saiu.' : l === 'calor' ? 'O chão numa tarde de verão. Azul e verde são frescos; laranja e vermelho passam de 43°.' : 'Verde anda, amarelo aperta, vermelho parou. Azul é faixa de ônibus, branco é trilho.', l === 'rio' ? 2500 : 5000); } };
+const LUPAS = [[$('#escuta'), 'rio'], [$('#aluguel'), 'aluguel'], [$('#transito'), 'transito'], [$('#calor'), 'calor']];
+for (const [b, q] of LUPAS) { b.onpointerdown = e => { b.setPointerCapture(e.pointerId); mira = perto ? [camX + JAN / 2, camY + JAN / 2] : [N / 2, N / 2]; ouvir(q); }; b.onpointerup = b.onpointercancel = b.onblur = () => ouvir(null); b.oncontextmenu = e => e.preventDefault(); b.onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); e.stopPropagation(); ouvir(q); } }; b.onkeyup = () => ouvir(null); }
+$('#chove').onclick = () => { if (fase === 'chuva') rapido = true; else chover(false); };
 $('#repete').onclick = () => chover(true); $('#desfaz').onclick = desfaz;
 $('#som').onclick = () => { Som.acorda(); $('#som').textContent = Som.alterna() ? 'Som ligado' : 'Som desligado'; };
 $('#zera').onclick = () => { if (fase !== 'seca' || !confirm('Voltar ao ano 1 e perder esta cidade?')) return; acoes = []; ano = 1; hist = []; garoa = false; comeca(); guarda(); };
@@ -240,27 +290,35 @@ addEventListener('keydown', e => {
   if (e.key === ' ') { if (nb) return; e.preventDefault(); if (!e.repeat) ouvir('rio'); }
   else if (e.key === 'a') { if (!e.repeat) ouvir('aluguel'); }
   else if (e.key === 't') { if (!e.repeat) ouvir('transito'); }
-  else if ('1234567'.includes(e.key)) document.querySelectorAll('[data-verbo]')[e.key - 1].click();
+  else if (e.key === 'q') { if (!e.repeat) ouvir('calor'); }
+  else if (e.key === 'm') perto ? longe() : vai((camX + JAN / 2) / P, (camY + JAN / 2) / P);
+  else if ('12345678'.includes(e.key)) document.querySelectorAll('[data-verbo]')[e.key - 1].click();
   else if (e.key === 'z') desfaz(); else if (e.key === 'c') chover(false);
-  else if (document.activeElement === cv && e.key.startsWith('Arrow')) { e.preventDefault(); const f = foco || { x: 16, y: 16 }, x = Math.max(0, Math.min(L - 1, f.x + (e.key === 'ArrowRight') - (e.key === 'ArrowLeft'))), y = Math.max(0, Math.min(L - 1, f.y + (e.key === 'ArrowDown') - (e.key === 'ArrowUp'))); foco = { x, y, c: id(x, y) }; mira = [x * P, y * P]; avisoT = 0; dica(); }
-  else if (document.activeElement === cv && e.key === 'Enter' && foco && fase === 'seca') faz(foco.c);
+  else if (document.activeElement === cv && e.key.startsWith('Arrow')) { e.preventDefault(); if (!perto) vai((camX + JAN / 2) / P, (camY + JAN / 2) / P); const f = foco || { x: (camX + JAN / 2) / P | 0, y: (camY + JAN / 2) / P | 0 }, x = Math.max(0, Math.min(L - 1, f.x + (e.key === 'ArrowRight') - (e.key === 'ArrowLeft'))), y = Math.max(0, Math.min(L - 1, f.y + (e.key === 'ArrowDown') - (e.key === 'ArrowUp'))); foco = { x, y, c: id(x, y) }; mira = [x * P, y * P]; avisoT = 0; if (x * P < camX + 15 || x * P > camX + JAN - 20 || y * P < camY + 15 || y * P > camY + JAN - 20) move(x * P - JAN / 2, y * P - JAN / 2); dica(); onde(); }
+  else if (perto && e.key.startsWith('Arrow') && !nb) { e.preventDefault(); move(camX + 20 * ((e.key === 'ArrowRight') - (e.key === 'ArrowLeft')), camY + 20 * ((e.key === 'ArrowDown') - (e.key === 'ArrowUp'))); }
+  else if (document.activeElement === cv && e.key === 'Enter' && foco && perto && fase === 'seca') faz(foco.c);
 });
-addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'a' || e.key === 't') ouvir(null); }); addEventListener('blur', () => ouvir(null));
+addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'a' || e.key === 't' || e.key === 'q') ouvir(null); }); addEventListener('blur', () => ouvir(null));
 function icone(c, qual) {
   const n = 8, e = 6; c.width = c.height = n * e; const g = c.getContext('2d');
-  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const m = Math.min(i, j, 7 - i, 7 - j); const q = qual === 'quebrar' ? (i + j < 7 + (hash(i, j) - .5) * 2 ? K.grafite : hash(i, j, 2) < .4 ? K.verdeC : K.verde) : qual === 'abrir' ? (Math.abs(j - 3.5 - Math.sin(i * .9)) < 2 ? ((i + j) % 3 ? K.azul : K.azulC) : K.verde) : qual === 'reformar' ? (m === 0 ? K.preto : i % 3 && j % 3 ? K.amar : K.telha) : qual === 'faixa' ? (j === 0 || j === 7 ? (i % 4 < 2 ? K.branco : K.telha) : j > 1 && j < 5 && i > 0 && i < 7 ? (j === 3 && i % 2 ? K.preto : K.amar) : K.telha) : qual === 'trilho' ? (j === 2 || j === 5 ? K.branco : i % 3 === 0 && j > 1 && j < 6 ? K.barro2 : K.verde) : qual === 'levar' ? (j > 1 + Math.abs(i - 3.5) * 1.2 ? [K.branco, K.prata, K.telha, K.cinza][Math.floor(hash(i, j, 9) * 4)] : K.grafite) : m === 0 ? K.preto : Math.abs(i - j) < 1 || Math.abs(i + j - 7) < 1 ? K.preto : K.prata; g.fillStyle = `rgb(${q})`; g.fillRect(i * e + .5, j * e + .5, e - 1, e - 1); }
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const m = Math.min(i, j, 7 - i, 7 - j); const q = qual === 'quebrar' ? (i + j < 7 + (hash(i, j) - .5) * 2 ? K.grafite : hash(i, j, 2) < .4 ? K.verdeC : K.verde) : qual === 'abrir' ? (Math.abs(j - 3.5 - Math.sin(i * .9)) < 2 ? ((i + j) % 3 ? K.azul : K.azulC) : K.verde) : qual === 'reformar' ? (m === 0 ? K.preto : i % 3 && j % 3 ? K.amar : K.telha) : qual === 'plantar' ? (Math.hypot(i - 3.5, j - 3.5) < 3.7 ? (Math.hypot(i - 3, j - 3) < 1.6 ? K.verdeC : Math.hypot(i - 3.2, j - 3.2) < 2.8 ? K.verde : K.verdeE) : K.prata) : qual === 'faixa' ? (j === 0 || j === 7 ? (i % 4 < 2 ? K.branco : K.telha) : j > 1 && j < 5 && i > 0 && i < 7 ? (j === 3 && i % 2 ? K.preto : K.amar) : K.telha) : qual === 'trilho' ? (j === 2 || j === 5 ? K.branco : i % 3 === 0 && j > 1 && j < 6 ? K.barro2 : K.verde) : qual === 'levar' ? (j > 1 + Math.abs(i - 3.5) * 1.2 ? [K.branco, K.prata, K.telha, K.cinza][Math.floor(hash(i, j, 9) * 4)] : K.grafite) : m === 0 ? K.preto : Math.abs(i - j) < 1 || Math.abs(i + j - 7) < 1 ? K.preto : K.prata; g.fillStyle = `rgb(${q})`; g.fillRect(i * e + .5, j * e + .5, e - 1, e - 1); }
 }
 
 // ---------- vida ----------
-function comeca() { refaz(); ultima = A.chove(ano === 1 ? G.novaCidade() : valeEm(ano - 1)); marca(ultima); destino(ultima); garoa = ano > 1 && G.desfecho(A.casasAlagadas(ultima), v, hist.at(-1).dia) === 'garoa'; mudancas = []; viajantes = []; bondes = []; nova = null; redesenha(); vez.fill(0); estaciona(); painel(); dica(); }
+function comeca() {
+  marco = null; refaz(); ultima = null; manchaDe.fill(0); lembra = A.novaChuva(ano === 1 ? G.novaCidade() : valeEm(ano - 1)); // a ultima chuva e refeita aos poucos, enquanto a cidade ja aparece
+  garoa = ano > 1 && G.desfecho(hist.at(-1).n, v, hist.at(-1).dia, hist.at(-1).grau) === 'garoa'; mudancas = []; viajantes = []; bondes = []; velha = null; redesenha(); vez.fill(0); estaciona(); painel(); dica();
+}
+function relembra() { const ate = performance.now() + Math.max(14, Math.min(70, passoT * 450)); while (performance.now() < ate && lembra.t < A.DURACAO) for (let i = 0; i < 6; i++) A.passo(lembra); if (lembra.t >= A.DURACAO) { ultima = lembra; lembra = null; marca(ultima); destino(ultima); painel(); } }
 comeca();
 let ant = 0; const RITMO = A.DURACAO / 26;
 function vive(ms) {
   requestAnimationFrame(vive); const dt = Math.min(.1, (ms - ant) / 1000); if (dt < .036) return; ant = ms; passoT = dt;
-  if (sim) { resto += dt * RITMO / A.DT; for (; resto >= 1 && sim.t < A.DURACAO; resto--) A.passo(sim); boia(sim, dt); painelChuva(); $('#hora').style.width = sim.t / A.DURACAO * 100 + '%'; }
+  if (lembra) relembra(); if (sujo && ms > sujo && !pincel) contas();
+  if (sim) { resto += dt * RITMO / A.DT; if (rapido) { const ate = performance.now() + 45; resto = 0; while (sim.t < A.DURACAO && performance.now() < ate) A.passo(sim); } for (; resto >= 1 && sim.t < A.DURACAO; resto--) A.passo(sim); boia(sim, dt); painelChuva(); $('#hora').style.width = sim.t / A.DURACAO * 100 + '%'; }
   if (!sim) { trafega(dt); if (mudancas.length) anda(dt); }
-  let agua = 0; if (sim) for (let c = 0; c < L * L; c++) agua += Math.abs(sim.qx[c]); Som.ambiente(sim ? A.pulso(sim.t) / 1.57 : garoa ? .1 : 0, escutando ? .5 : Math.min(1, agua / 160));
+  let agua = 0; if (sim) for (let c = 0; c < L * L; c++) agua += Math.abs(sim.qx[c]); Som.ambiente(sim ? A.pulso(sim.t) / 1.57 : garoa ? .1 : 0, escutando ? .5 : Math.min(1, agua / 900));
   quadro(ms / 1000); if (sim && sim.t >= A.DURACAO) { acabou(); $('#hora').style.width = 0; } if (!sim && avisoT && ms > avisoT) { avisoT = 0; dica(); }
 }
 requestAnimationFrame(vive);
-window.garoaTeste = { faz: (b, c) => { verbo = b; return faz(c); }, get estado() { return { ano, verba, fase, hist: hist.map(h => h.n + '/' + h.fora), fora: v.g.fora, dia: V.relogio(traf.dia), elev: v.elev.filter(Boolean).length, andando: viajantes.length, avisos: avisadas.length, entulho: R.montes(v), acoes: acoes.length, garoa }; }, quadro, ate(t) { while (sim && sim.t < t) A.passo(sim); } };
+window.garoaTeste = { faz: (b, c) => { verbo = b; return faz(c); }, get estado() { return { ano, verba, fase, hist: hist.map(h => h.n + '/' + h.fora), fora: v.g.fora, dia: V.relogio(traf.dia), elev: v.elev.filter(Boolean).length, andando: viajantes.length, avisos: avisadas.length, entulho: R.montes(v), grau: quente?.max, perto, acoes: acoes.length, garoa }; }, quadro, ate(t) { while (sim && sim.t < t) A.passo(sim); }, vai, longe, ano(faca) { faca?.(); chover(false); this.ate(A.DURACAO); acabou(); return this.estado; }, get v() { return v; } };

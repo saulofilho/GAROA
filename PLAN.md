@@ -109,10 +109,11 @@ mesma planta (`planta.js`). **Escolhida: B, Calçada** (28/12/2026). A maquete s
 
 ```
 docs/js/sim/   regras puras, sem tela, com semente fixa (roda igual no Node e no navegador)
-  terreno.js   grade 96 x 96: altura, uso, permeabilidade, rio enterrado
+  mapa.js      a cidade no ano 0: relevo, córregos, ruas e as nove regiões
+  terreno.js   o estado da cidade e o que cada verbo faz
   agua.js      escoamento entre células vizinhas: chuva - infiltração - galeria
   calor.js     superfície + sombra + água, suavizado pela vizinhança
-  viagem.js    umas 24 zonas; carro, ônibus, trilho e a pé disputam por tempo
+  viagem.js    rua por rua; carro, ônibus, trilho e a pé disputam por tempo
   gente.js     aluguel, mudança, expulsão, apoio
 docs/js/tela/  canvas 2D, sprites, camadas, painel
 tools/         robôs que jogam e testes
@@ -138,7 +139,7 @@ Abre em `localhost:9643` (`docs/index.html`). Uma célula tem 10 m; o vale tem 3
 
 **Ainda simplificado:** os números de chuva, cano, solo e
 aluguel foram ajustados para o jogo, não medidos em São Paulo. Jardim no alto rende pouco contra a enchente, ao
-contrário do que este plano supunha: rever na fase 4, com o espigão de verdade.
+contrário do que este plano supunha: rever com o espigão de verdade.
 
 ## Gente e entulho (fase 2)
 
@@ -195,6 +196,46 @@ cidade travou; entre 2h45 e 3h, ninguém chega mais cedo.
 **A observar jogando:** uma faixa inteira custa 8 obras, ganha 5 minutos e já basta para a garoa. Se ficar fácil, pedir
 um ganho maior. Os minutos foram ajustados para o jogo, não medidos na rua.
 
+## A cidade inteira (fase 4)
+
+As nove regiões formam uma grade de 3 x 3, cada uma com 32 x 32 células. O vale das fases 1 a 3 virou a região do Elevado.
+
+| | oeste | meio | leste |
+|---|---|---|---|
+| **norte** | Jardins murados | Centro | Galpões |
+| **meio** | Espigão | Elevado | Várzea |
+| **sul** | Fundão | Encosta | Represa |
+
+- **Água:** três córregos enterrados descem para leste até o rio grande, reto entre as marginais, que sai da represa e corre
+  para o norte. "Escutar o chão" mostra também o leito antigo, com as curvas.
+- **Elevado:** agora corre de sul a norte, para o Centro. De oeste para leste ele não levava quase ninguém, e derrubar não
+  fazia diferença.
+- **Trilho:** cada trecho atravessa uma região, custa 24 e emenda no vizinho, em rua horizontal ou vertical.
+- **Calor:** cada superfície tem sua temperatura; sombra e água refrescam em volta. O placar mostra a região mais quente.
+- **Plantar (1 obra):** em rua, pátio, lote ou jardim. A sombra chega inteira em 8 anos; na calçada, cerca de uma muda em
+  quatro morre cedo. Quebrar asfalto já traz uma muda em parte dos jardins.
+- **Tela:** a cidade inteira ou uma janela de 32 x 32. Clique ou mapinha para ir, rolagem para andar, M para alternar.
+
+**O que ficou igual:** o preço de cada obra e as regras de aluguel, expulsão e volta. **O que teve de crescer com a cidade:**
+110 obras por ano em vez de 24, 1.753 famílias em vez de 345, a vazão dos canos e da foz, o limite de entulho e a
+capacidade das ruas.
+
+**A garoa agora pede:** até 5 casas alagadas, até 53 famílias fora (3%), viagem mais curta que 2h48 e a região mais quente em
+até 43,5°. Se só faltar sombra, o final é **estufa**.
+
+| robô, em 20 anos | final |
+|---|---|
+| faixa, moradia, água junto com árvore | garoa no ano 16 |
+| moradia antes, trilho, resto | garoa no ano 16 |
+| árvore primeiro, água depois | garoa no ano 19 |
+| água primeiro, árvore só depois do ano 10 | estufa: a sombra não chega a tempo |
+| sem transporte | ninguém chega mais cedo |
+| só água | condomínio: 119 famílias fora |
+
+**A observar jogando:** 110 obras por ano podem ser cliques demais; arrastar ajuda. Derrubar tudo não piora mais a enchente
+como no vale, só não resolve. Solo contaminado, risco na Encosta e urbanizar ainda não existem. Os graus foram ajustados
+para o jogo.
+
 ## Fatos que calibram
 
 Vieram de resumos de busca (28/12/2026). **Conferir cada um na fonte original antes de aparecer no jogo.**
@@ -216,7 +257,7 @@ Vieram de resumos de busca (28/12/2026). **Conferir cada um na fonte original an
 | **1 (construída, falta você jogar)** | **Protótipo de um vale:** 32 x 32, um córrego enterrado, chuva, e só derrubar, quebrar asfalto e abrir rio | dá vontade de fazer chover de novo |
 | 2 (construída, falta você jogar) | Gente e apoio: moradia, aluguel, expulsão, verba, entulho | derrubar tudo perde |
 | 3 (construída, falta você jogar) | Viagem: ônibus, trilho, carro, o Elevado | tirar pista funciona só na ordem certa |
-| 4 | Mapa inteiro 96 x 96, nove regiões, calor e árvores que crescem | uma partida de 20 anos fecha |
+| 4 (construída, falta você jogar) | Mapa inteiro 96 x 96, nove regiões, calor e árvores que crescem | uma partida de 20 anos fecha |
 | 5 | Propostas, eleições, bichos, finais, robôs de equilíbrio | três estratégias ganham |
 | 6 | Som, tutorial no primeiro vale, inglês, antes e depois, README, Pages | no ar |
 

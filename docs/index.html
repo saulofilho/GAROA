@@ -3,56 +3,58 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GAROA: uma cidade para desfazer</title>
-<meta name="description" content="GAROA: uma cidade para desfazer. Quebre o asfalto, abra o rio e faça chover.">
+<meta name="description" content="GAROA: uma cidade para desfazer. Quebre o asfalto, abra o rio, plante sombra e faça chover.">
 <style>
 @font-face{font-family:Plex;src:url(moodboard/fonts/ibm-plex-sans-latin-400-normal.woff2);font-weight:400}
 @font-face{font-family:Plex;src:url(moodboard/fonts/ibm-plex-sans-latin-600-normal.woff2);font-weight:600}
 *{box-sizing:border-box}[hidden]{display:none!important}
+html{scrollbar-gutter:stable}
 body{margin:0;background:#cfd3d4;color:#1b1d22;font:400 16px/1.4 Plex,system-ui,sans-serif}
 main{display:grid;grid-template-columns:min(calc(100vh - 32px),calc(100vw - 372px)) 324px;gap:20px;justify-content:center;padding:16px;min-height:100vh;align-items:start}
 .mapa{position:sticky;top:16px}
-#vale{display:block;width:100%;height:auto;cursor:crosshair;touch-action:pan-y}
+#mapa{display:block;width:100%;height:auto;cursor:crosshair;touch-action:pan-y}
 #hora{position:absolute;left:0;bottom:0;height:5px;width:0;background:#f0bf3a}
-aside{display:flex;flex-direction:column;gap:11px}
-#nome{width:232px;display:block}
-h1{margin:0;font-size:18px;line-height:1.3;font-weight:600}h1 span{display:block;margin-top:8px}
+aside{display:flex;flex-direction:column;gap:9px}
+#nome{width:100%;display:block}.topo{display:grid;grid-template-columns:1fr 100px;gap:12px;align-items:start}#mini{width:100px;height:100px;display:block;cursor:pointer;touch-action:none}#onde{margin:0;min-height:2.8em;font-size:15px}
+h1{margin:0;font-size:16px;line-height:1.3;font-weight:600}h1 span{display:block;margin-top:6px}
 .placar{display:grid;grid-template-columns:auto 1fr;gap:0 14px;align-items:center}
 .placar p{margin:0}
 #quando{grid-column:1/-1;font-weight:600}
-#num,#fora,#dia{font-size:36px;line-height:1.05;font-weight:600;font-variant-numeric:tabular-nums}
-#verba{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px}
-#verba i{width:10px;height:10px;background:#1b1d22}#verba i.gasta{background:#b3b8ba}
+#num,#fora,#dia,#grau{font-size:32px;line-height:1.05;font-weight:600;font-variant-numeric:tabular-nums}
+#verba{height:10px;margin-top:6px;background:#b3b8ba}#verba i{display:block;height:100%;background:#1b1d22}
 .verbos{display:grid;grid-template-columns:1fr 1fr;gap:4px}
 button{font:600 16px Plex,sans-serif;color:#1b1d22;background:#e6e9e9;border:0;padding:10px 12px;cursor:pointer;text-align:left}
 button:hover:not(:disabled,[aria-pressed=true],#chove,.sim){background:#f6f7f7}button:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:3px solid #b8392b;outline-offset:2px}
-.verbos button{display:flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;font-size:15px;line-height:1.15;min-height:44px}
+.verbos button{display:flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;font-size:15px;line-height:1.15;min-height:40px}
 .verbos canvas{width:32px;height:32px;background:#3a3936}
 .verbos b{margin-left:auto;font-variant-numeric:tabular-nums}
 .verbos [aria-pressed=true]{background:#1b1d22;color:#fff}
-#diz{margin:0;min-height:4.2em}
-.dois{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.dois button{text-align:center}
-#escuta,#aluguel,#transito{user-select:none;-webkit-user-select:none;touch-action:none}#escuta.sim,#aluguel.sim,#transito.sim{background:#2b7fb0;color:#fff}
-#chove{background:#b8392b;color:#fff;font-size:20px;padding:12px;text-align:center}#chove:hover{background:#9f2f22}
+#diz{margin:0;min-height:2.8em}
+.dois{display:grid;grid-template-columns:repeat(4,auto);gap:4px}.dois button{text-align:center;padding:9px 4px;font-size:15px}
+#escuta,#aluguel,#transito,#calor{user-select:none;-webkit-user-select:none;touch-action:none}#escuta.sim,#aluguel.sim,#transito.sim,#calor.sim{background:#2b7fb0;color:#fff}
+#chove{background:#b8392b;color:#fff;font-size:20px;padding:9px;text-align:center}#chove:hover{background:#9f2f22}
 h2{font-size:16px;font-weight:600;margin:0 0 6px}
 #hist{display:flex;align-items:end;gap:5px;height:46px}#hist span{flex:1;max-width:20px;display:flex;align-items:end;gap:1px}#hist i{flex:1}.agua{background:#7f5433}.fora{background:#1b1d22}h2 i{display:inline-block;width:10px;height:10px;margin-right:5px}
 summary{cursor:pointer;font-weight:600}#destino{margin-top:8px}#avisos,#monte{margin:0}#monte{margin-top:6px;color:#8d2a1e;font-weight:600}#monte.nada{color:inherit;font-weight:400}
-.linha{display:flex;justify-content:space-between;align-items:center}#desfaz{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px}#desfaz:disabled{opacity:.45;cursor:default}#desfaz:focus-visible{outline:3px solid #b8392b}
+.linha{display:flex;justify-content:space-between;align-items:center}#desfaz,#todo{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px}#todo{font-size:15px}#todo:disabled{cursor:default;text-decoration:none}#desfaz:disabled{opacity:.45;cursor:default}#desfaz:focus-visible,#todo:focus-visible{outline:3px solid #b8392b}
 #destino{display:flex;height:14px}
 #legenda{list-style:none;margin:8px 0 0;padding:0;font-size:15px}#legenda i{display:inline-block;width:10px;height:10px;margin-right:8px}
 .fim{display:flex;gap:16px;font-size:15px}.fim button,.fim a{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px}.fim :disabled{opacity:.5;cursor:default}.fim :focus-visible{outline:3px solid #b8392b}
-@media(max-width:860px){main{grid-template-columns:minmax(0,1fr);padding:0 0 24px;gap:14px}aside{padding:0 14px}.mapa{position:relative;top:0}#nome{width:200px}#diz{min-height:2.8em}}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr);padding:0 0 24px;gap:14px}aside{padding:0 14px}.mapa{position:relative;top:0}#diz{min-height:2.8em}}
 </style>
 <main>
-<div class="mapa"><canvas id="vale" tabindex="0" aria-label="Mapa do vale em pedra portuguesa. Setas movem, Enter aplica a obra."></canvas><div id="hora"></div></div>
+<div class="mapa"><canvas id="mapa" tabindex="0" aria-label="Mapa da cidade em pedra portuguesa. Setas movem, Enter aplica a obra, M mostra a cidade inteira."></canvas><div id="hora"></div></div>
 <aside>
-<h1><canvas id="nome" role="img" aria-label="GAROA"></canvas><span>Uma cidade para desfazer</span></h1>
-<div class="placar"><p id="quando"><span id="ano"></span>. <span id="fase"></span></p><p id="num"></p><p id="frase"></p><p id="fora"></p><p id="foi"></p><p id="dia"></p><p id="era"></p></div>
+<div class="topo"><div><h1><canvas id="nome" role="img" aria-label="GAROA"></canvas><span>Uma cidade para desfazer</span></h1><button id="todo"></button></div><canvas id="mini" aria-label="Mapa pequeno da cidade. Clique para ir até lá."></canvas></div>
+<p id="onde"></p>
+<div class="placar"><p id="quando"><span id="ano"></span>. <span id="fase"></span></p><p id="num"></p><p id="frase"></p><p id="fora"></p><p id="foi"></p><p id="dia"></p><p id="era"></p><p id="grau"></p><p id="praca"></p></div>
 <p id="avisos"></p>
-<div><div class="linha"><span>Obras deste ano: <strong id="sobra"></strong></span><button id="desfaz">Desfazer</button></div><div id="verba"></div><p id="monte"></p></div>
+<div><div class="linha"><span>Obras deste ano: <strong id="sobra"></strong></span><button id="desfaz">Desfazer</button></div><div id="verba"><i></i></div><p id="monte"></p></div>
 <div class="verbos">
 <button data-verbo="quebrar"><canvas></canvas><span>Quebrar</span><b></b></button>
 <button data-verbo="abrir"><canvas></canvas><span>Abrir rio</span><b></b></button>
+<button data-verbo="plantar"><canvas></canvas><span>Plantar</span><b></b></button>
 <button data-verbo="derrubar"><canvas></canvas><span>Derrubar</span><b></b></button>
 <button data-verbo="reformar"><canvas></canvas><span>Reformar</span><b></b></button>
 <button data-verbo="levar"><canvas></canvas><span>Levar entulho</span><b></b></button>
@@ -60,7 +62,7 @@ summary{cursor:pointer;font-weight:600}#destino{margin-top:8px}#avisos,#monte{ma
 <button data-verbo="trilho"><canvas></canvas><span>Trilho</span><b></b></button>
 </div>
 <p id="diz" role="status"></p>
-<div><h2>Segure para ver</h2><div class="dois"><button id="escuta" title="Ou segure a barra de espaço">O chão</button><button id="aluguel" title="Ou segure a tecla A">Aluguel</button><button id="transito" title="Ou segure a tecla T">Trânsito</button></div></div>
+<div><h2>Segure para ver</h2><div class="dois"><button id="escuta" title="Ou segure a barra de espaço">O chão</button><button id="aluguel" title="Ou segure a tecla A">Aluguel</button><button id="transito" title="Ou segure a tecla T">Trânsito</button><button id="calor" title="Ou segure a tecla Q">Calor</button></div></div>
 <button id="chove"></button>
 <div id="hbox"><h2><i class="agua"></i>Casas alagadas e <i class="fora"></i>famílias fora, por ano</h2><div id="hist" role="img"></div></div>
 <details><summary>Para onde foi a última chuva</summary><div id="destino"></div><ul id="legenda"></ul></details>

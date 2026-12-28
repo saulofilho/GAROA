@@ -1,6 +1,8 @@
-// O chao de pedra portuguesa: 160 x 160 pedras mais a moldura. Aqui so se pinta.
-import { L, id, hash, CORREGO, NO_CORREGO, FUNDO_RIO } from '../sim/terreno.js';
-export const P = 5, MOLD = 5, S = L * P + MOLD * 2, E = 7, T = S * E, N = L * P;
+// O chao de pedra portuguesa. A cidade tem 480 x 480 pedras; a janela mostra 160 x 160, mais a moldura.
+import { L, id, hash, regiao, ENCOSTA, ANTIGO, CORREGOS } from '../sim/mapa.js';
+import { sobElevado, ELEV_X, ELEV_Y, NO_CORREGO } from '../sim/terreno.js';
+import { sombra } from '../sim/calor.js';
+export const P = 5, MOLD = 5, JAN = 160, S = JAN + MOLD * 2, E = 7, T = S * E, N = L * P;
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 export const K = {}; for (const [k, v] of Object.entries({ preto: '#232326', grafite: '#46474a', grafite2: '#525357', cinza: '#85868a', prata: '#b4b4b2', branco: '#eeece4', verm: '#b8392b', telha: '#a75440', telha2: '#7f3c2e', barro: '#7f5433', barro2: '#a17747', barroE: '#58391f', verde: '#3f8a4b', verdeE: '#1f5a37', verdeC: '#8dbf55', azul: '#2b7fb0', azulE: '#175580', azulC: '#7fc3d8', amar: '#f0bf3a', rosa: '#d77a9d' })) K[k] = hex(v);
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -21,76 +23,94 @@ export function tesselar() {
   const at = ini.slice(), lista = new Int32Array(T * T); dono.forEach((q, i) => { lista[at[q]++] = i; });
   return { junta, ini, lista };
 }
-// linha do rio, alisada, e a distancia de cada pedra ate ela
-const LINHA = (() => {
-  let p = CORREGO.map(c => [c % L + .5, (c / L | 0) + .5]); p.unshift([-.5, p[0][1]]); p.push([L + .5, p.at(-1)[1]]);
-  for (let k = 0; k < 2; k++) p = p.map((a, i) => i && i < p.length - 1 ? [(p[i - 1][0] + a[0] * 2 + p[i + 1][0]) / 4, (p[i - 1][1] + a[1] * 2 + p[i + 1][1]) / 4] : a);
-  return p;
-})();
-export const RIO = (() => {
-  const d = new Float32Array(N * N), s = new Float32Array(N * N);
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-    const x = (i + .5) / P, y = (j + .5) / P; let m = 9, k = 0;
-    for (let a = 0; a < LINHA.length - 1; a++) { const [x0, y0] = LINHA[a], [x1, y1] = LINHA[a + 1], ux = x1 - x0, uy = y1 - y0, t = Math.max(0, Math.min(1, ((x - x0) * ux + (y - y0) * uy) / (ux * ux + uy * uy))), e = Math.hypot(x - x0 - ux * t, y - y0 - uy * t); if (e < m) { m = e; k = a + t; } }
-    d[j * N + i] = m; s[j * N + i] = k;
+// linhas de agua alisadas, e a distancia de cada pedra ate a mais proxima
+function riscar(linhas) {
+  const d = new Float32Array(N * N).fill(9), s = new Float32Array(N * N);
+  for (let p of linhas) {
+    for (let k = 0; k < 2; k++) p = p.map((a, i) => i && i < p.length - 1 ? [(p[i - 1][0] + a[0] * 2 + p[i + 1][0]) / 4, (p[i - 1][1] + a[1] * 2 + p[i + 1][1]) / 4] : a);
+    for (let a = 0; a < p.length - 1; a++) {
+      const [x0, y0] = p[a], [x1, y1] = p[a + 1], ux = x1 - x0, uy = y1 - y0, m = 2.2, lim = q => Math.max(0, Math.min(N - 1, q | 0));
+      for (let j = lim((Math.min(y0, y1) - m) * P); j <= lim((Math.max(y0, y1) + m) * P); j++) for (let i = lim((Math.min(x0, x1) - m) * P); i <= lim((Math.max(x0, x1) + m) * P); i++) {
+        const x = (i + .5) / P, y = (j + .5) / P, t = Math.max(0, Math.min(1, ((x - x0) * ux + (y - y0) * uy) / (ux * ux + uy * uy + 1e-9))), e = Math.hypot(x - x0 - ux * t, y - y0 - uy * t), k = j * N + i;
+        if (e < d[k]) { d[k] = e; s[k] = a + t; }
+      }
+    }
   }
   return { d, s };
-})();
+}
+export const RIO = riscar(CORREGOS.map(p => { const q = p.map(c => [c % L + .5, (c / L | 0) + .5]); q.push([q.at(-1)[0] + 1.2, q.at(-1)[1]]); return q; }));
+export const VELHO = riscar([ANTIGO]).d; // por onde o rio grande passava
 
-// pesos para ler um campo das celulas no centro de cada pedra
-const PESO = (() => { const w = new Array(N * N); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const x = (i + .5) / P - .5, y = (j + .5) / P - .5, a = Math.floor(x), b = Math.floor(y), u = x - a, v = y - b, g = n => Math.max(0, Math.min(L - 1, n)); w[j * N + i] = [id(g(a), g(b)), id(g(a + 1), g(b)), id(g(a), g(b + 1)), id(g(a + 1), g(b + 1)), (1 - u) * (1 - v), u * (1 - v), (1 - u) * v, u * v]; } return w; })();
-export const le = (c, k) => { const w = PESO[k]; return c[w[0]] * w[4] + c[w[1]] * w[5] + c[w[2]] * w[6] + c[w[3]] * w[7]; };
+// le um campo das celulas no centro de uma pedra
+export function le(c, k) {
+  const x = (k % N + .5) / P - .5, y = ((k / N | 0) + .5) / P - .5, a = Math.floor(x), b = Math.floor(y), u = x - a, v = y - b;
+  const a0 = a < 0 ? 0 : a, a1 = a + 1 > L - 1 ? L - 1 : a + 1, b0 = (b < 0 ? 0 : b) * L, b1 = (b + 1 > L - 1 ? L - 1 : b + 1) * L;
+  return (c[b0 + a0] * (1 - u) + c[b0 + a1] * u) * (1 - v) + (c[b1 + a0] * (1 - u) + c[b1 + a1] * u) * v;
+}
+const base = new Uint8Array(N * N * 3), alto = new Float32Array(N * N);
+export const teto = new Uint8Array(N * N), ponte = new Uint8Array(N * N), cor = new Uint8Array(N * N * 3); // telhado, ponte e a cor final de cada pedra
+const TOM = [[K.telha, K.telha2], [K.barro2, K.barro], [K.prata, K.cinza]];
 
-export const temArvore = (v, c) => v.chao[c] === 'jardim' && v.dono[c] < 0 && v.idade[c] > 0 && hash(c, 77) < .42;
-// a cidade seca: cor de cada pedra (com sombra) e se ela e telhado
-export function cidade(v) {
-  const cor = new Array(N * N), alto = new Float32Array(N * N), ponte = new Uint8Array(N * N), teto = new Uint8Array(N * N);
+function pedra(v, i, j, limpo) {
+  const x = i / P | 0, y = j / P | 0, a = i % P, b = j % P, c = id(x, y), k = j * N + i, h = hash(i, j, 4), d = v.dono[c], ch = v.chao[c], hor = v.hor[c];
+  teto[k] = ponte[k] = 0; alto[k] = 0; let q;
   const rua = (x, y) => x >= 0 && y >= 0 && x < L && y < L && (v.chao[id(x, y)] === 'rua' || v.chao[id(x, y)] === 'avenida');
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-    const x = i / P | 0, y = j / P | 0, a = i % P, b = j % P, c = id(x, y), k = j * N + i, h = hash(i, j, 4), d = v.dono[c], ch = v.chao[c];
-    let q; const tr = v.via[c] && ch !== 'jardim' ? v.trilho.find(t => t.y === y) : null, inteiro = v.elev.every(Boolean);
-    if (y === 16 && v.elev[x >> 3]) { // o Elevado, visto de cima
-      teto[k] = 1; alto[k] = 6; const ponta = (i % (8 * P) === 0 && !v.elev[(x >> 3) - 1] && x) || (i % (8 * P) === 8 * P - 1 && !v.elev[(x >> 3) + 1] && x < L - 1);
-      q = ponta ? K.telha : b === 0 || b === 4 ? K.branco : inteiro ? (b === 2 && i % 6 < 3 ? K.prata : K.preto) : h < .05 ? K.amar : h < .09 ? K.verm : h < .5 ? K.cinza : K.prata; // fechado, vira passeio
-    } else if (tr) { ponte[k] = 1; q = tr.falta > 0 ? ((i + j) % 6 < 3 ? K.amar : K.preto) : b === 1 || b === 3 ? K.branco : b === 2 ? (i % 2 ? K.barroE : K.verdeE) : h < .5 ? K.verde : K.verdeE; }
-    else if (ch === 'rio' && v.via[c] && (v.via[c] === 1 ? ([5, 10, 22, 27].includes(y) ? b > 0 && b < 4 : a > 0 && a < 4) : (y === 15 && (b === 1 || b === 2)) || (y === 17 && (b === 2 || b === 3)))) { ponte[k] = 1; q = v.faixa[c] ? K.telha : h < .3 ? K.cinza : K.grafite2; }
-    else if (v.faixa[c] && ch !== 'rio') { const hor = [5, 10, 15, 16, 17, 22, 27].includes(y); q = (hor ? b === 0 || b === 4 : a === 0 || a === 4) && (hor ? i : j) % 4 < 2 ? K.branco : h < .15 ? K.telha2 : K.telha; }
-    else if (d >= 0) {
-      const p = v.predios[d], u = i - p.x * P, w = j - p.y * P, W = p.w * P - 1, H = p.h * P - 1, m = Math.min(u, w, W - u, H - w);
-      if (p.tipo === 'casa') {
-        if (a === 4 || b === 4) q = h < .3 ? K.cinza : K.grafite2;
-        else { const foi = v.g.sairam[d] >= v.g.fam[d], t = hash(c, 5), deitado = hash(c, 6) < .5, f = deitado ? b : a, [l, e] = foi ? [K.grafite, K.preto] : t < .62 ? [K.telha, K.telha2] : t < .8 ? [K.barro2, K.barro] : [K.prata, K.cinza]; q = f < 2 ? l : e; teto[k] = 1; alto[k] = 2.5; }
-      } else {
-        teto[k] = 1; alto[k] = p.tipo === 'galpao' ? 3.5 : 3 + p.andares * 1.05;
-        if (m === 0) q = K.preto; else if (v.refo[d]) q = m === 1 ? K.branco : u % 3 && w % 3 ? K.amar : K.telha; // reformado: janela acesa
-        else if (p.tipo === 'galpao') q = u % 4 < 2 ? K.prata : K.cinza;
-        else if (m === 1) q = K.branco;
-        else if (p.tipo === 'vazio') q = Math.abs(u / W - w / H) < .09 || Math.abs(u / W + w / H - 1) < .09 ? K.preto : K.prata;
-        else if (p.tipo === 'garagem') q = w % 3 === 0 ? K.grafite : u % 3 === 0 ? K.grafite : [K.branco, K.cinza, K.verm, K.prata][Math.floor(hash(u / 3, w / 3, d) * 4)];
-        else q = m === 2 ? K.cinza : m === 3 ? K.preto : v.g.sairam[d] > v.g.fam[d] / 2 ? K.branco : K.amar; // luz acesa: tem gente de antes
-      }
-    } else if (ch === 'avenida') q = (y === 15 || y === 16) && b === 4 && i % 6 < 3 ? K.prata : h < .12 ? K.grafite2 : K.grafite;
-    else if (ch === 'rua') q = h < .15 ? K.grafite : K.grafite2;
-    else if (ch === 'rio') { const r = RIO.d[k]; q = r < .4 ? K.azul : r < .56 ? (h < .4 ? K.barro : K.verdeE) : h < .3 ? K.verdeC : K.verde; }
-    else if (ch === 'jardim') {
-      const m = noise(i * .3, j * .3, 6);
-      if (!v.idade[c]) q = h < .22 ? K.verdeC : h < .5 ? K.barro : K.barroE;
-      else { q = h < .05 ? K.rosa : m > .56 ? K.verdeC : K.verde; if (temArvore(v, c)) { const r = Math.hypot(a - 2, b - 2); if (r < 2.5) { const flor = hash(c, 8); alto[k] = 3; q = flor < .16 ? (r < 1.1 ? K.branco : K.rosa) : flor < .3 ? (r < 1.1 ? K.barro2 : K.amar) : r < .8 ? K.verdeC : r < 1.5 ? K.verde : K.verdeE; } } }
-    } else { // lote e patio, com calcada na beira da rua
-      const beira = (a === 0 && rua(x - 1, y)) || (a === 4 && rua(x + 1, y)) || (b === 0 && rua(x, y - 1)) || (b === 4 && rua(x, y + 1));
-      if (beira) q = (i + j) % 4 < 2 ? K.branco : K.preto; else if (ch === 'patio') q = a === 2 && b !== 2 ? K.prata : h < .2 ? K.grafite : K.grafite2; else q = h < .16 ? K.cinza : K.prata;
+  const tr = v.tri[c] && ch !== 'jardim' ? v.trilho[v.tri[c] - 1] : null;
+  if (sobElevado(v, c)) { // o Elevado, visto de cima
+    const s = (y - ELEV_Y) >> 3, w = j - ELEV_Y * P, inteiro = v.elev.every(Boolean), ponta = (w % 40 === 0 && s && !v.elev[s - 1]) || (w % 40 === 39 && s < 3 && !v.elev[s + 1]);
+    teto[k] = 1; alto[k] = 6; q = ponta ? K.telha : a === 0 || a === 4 ? K.branco : inteiro ? (a === 2 && j % 6 < 3 ? K.prata : K.preto) : h < .05 ? K.amar : h < .09 ? K.verm : h < .5 ? K.cinza : K.prata;
+  } else if (tr) { const u = tr.h ? b : a, w = tr.h ? i : j; ponte[k] = 1; q = tr.falta > 0 ? ((i + j) % 6 < 3 ? K.amar : K.preto) : u === 1 || u === 3 ? K.branco : u === 2 ? (w % 2 ? K.barroE : K.verdeE) : h < .5 ? K.verde : K.verdeE; }
+  else if ((ch === 'rio' && v.via[c] && (hor ? b > 0 && b < 4 : a > 0 && a < 4)) || (ch === 'canal' && v.via[c])) { ponte[k] = 1; q = v.faixa[c] ? K.telha : ch === 'canal' && ((b === 0 && !rua(x, y - 1) && v.via[id(x, y - 1)] !== 2) || (b === 4 && v.via[id(x, y + 1)] !== 2)) ? K.branco : h < .3 ? K.cinza : K.grafite2; }
+  else if (v.faixa[c] && ch !== 'rio') q = (hor ? b === 0 || b === 4 : a === 0 || a === 4) && (hor ? i : j) % 4 < 2 ? K.branco : h < .15 ? K.telha2 : K.telha;
+  else if (d >= 0) {
+    const p = v.predios[d], u = i - p.x * P, w = j - p.y * P, W = p.w * P - 1, H = p.h * P - 1, m = Math.min(u, w, W - u, H - w), foi = v.g.sairam[d] >= v.g.fam[d];
+    if (p.tipo === 'casa') {
+      const morro = regiao(c) === ENCOSTA, t = hash(c, 5);
+      if (morro ? (a === 4 && t < .5) || (b === 4 && t >= .5) : a === 4 || b === 4) q = h < .3 ? K.cinza : K.grafite2;
+      else { const f = hash(c, 6) < .5 ? b : a, [l, e] = foi ? [K.grafite, K.preto] : TOM[morro ? (t < .45 ? 1 : t < .8 ? 0 : 2) : t < .62 ? 0 : t < .8 ? 1 : 2]; q = f < 2 ? l : e; teto[k] = 1; alto[k] = 2.5; if (morro && !foi && a === 1 && b === 1 && t > .3) q = K.azul; } // caixa d'agua na laje
+    } else {
+      teto[k] = 1; alto[k] = p.tipo === 'galpao' ? 3.5 : p.tipo === 'mansao' ? 3 : 3 + p.andares * 1.05;
+      if (p.tipo === 'mansao') { const pisc = hash(d, 9) < .7 && u >= 6 && u <= 8 && w >= 6 && w <= 8; if (m === 0) { q = K.branco; alto[k] = 1; } else if (pisc) { q = (u + w) % 3 ? K.azulC : K.azul; alto[k] = 0; } else q = foi ? K.grafite : (hash(d, 8) < .5 ? w : u) < 5 ? K.telha : K.telha2; }
+      else if (m === 0) q = K.preto; else if (v.refo[d]) q = m === 1 ? K.branco : u % 3 && w % 3 ? K.amar : K.telha; // reformado: janela acesa
+      else if (p.tipo === 'galpao') q = u % 4 < 2 ? K.prata : K.cinza;
+      else if (p.tipo === 'escritorio') q = m === 1 ? K.prata : u % 2 && w % 2 ? K.branco : K.grafite; // vidro e concreto
+      else if (m === 1) q = K.branco;
+      else if (p.tipo === 'vazio') q = Math.abs(u / W - w / H) < .09 || Math.abs(u / W + w / H - 1) < .09 ? K.preto : K.prata;
+      else if (p.tipo === 'garagem') q = w % 3 === 0 || u % 3 === 0 ? K.grafite : [K.branco, K.cinza, K.verm, K.prata][Math.floor(hash(u / 3, w / 3, d) * 4)];
+      else q = m === 2 ? K.cinza : m === 3 ? K.preto : v.g.sairam[d] > v.g.fam[d] / 2 ? K.branco : K.amar;
     }
-    const e = v.entulho[c]; if (e && hash(i, j, 51) < Math.min(.9, .25 + e / 9)) { q = [K.branco, K.prata, K.telha, K.preto, K.cinza][Math.floor(hash(i, j, 52) * 5)]; alto[k] = 1; }
-    cor[k] = q;
+  } else if (ch === 'avenida') { const vz = id(x + (hor ? 0 : 1), y + (hor ? 1 : 0)); q = (hor ? b : a) === 4 && v.chao[vz] === 'avenida' && v.hor[vz] === hor && (hor ? i : j) % 6 < 3 ? K.prata : h < .12 ? K.grafite2 : K.grafite; }
+  else if (ch === 'rua') q = h < .15 ? K.grafite : K.grafite2;
+  else if (ch === 'rio') { const r = RIO.d[k]; q = r < .4 ? K.azul : r < .56 ? (h < .4 ? K.barro : K.verdeE) : h < .3 ? K.verdeC : K.verde; }
+  else if (ch === 'canal') { const e = (a === 0 && x === 78) || (a === 4 && x === 80), m = noise(i * .25, j * .12, 9); q = e ? K.prata : hash(i, j, 55) < limpo ? (m > .55 ? K.azul : K.azulE) : m > .6 ? K.barro : m > .4 ? K.grafite : K.barroE; }
+  else if (ch === 'lago') { const m = noise(i * .12, j * .2, 10); q = hash(i, j, 55) < .35 + limpo * .65 ? (m > .55 ? K.azul : K.azulE) : m > .5 ? K.verdeE : K.barroE; }
+  else if (ch === 'jardim') { const m = noise(i * .3, j * .3, 6); q = !v.idade[c] ? (h < .22 ? K.verdeC : h < .5 ? K.barro : K.barroE) : h < .04 ? K.rosa : m > .56 ? K.verdeC : K.verde; }
+  else { // lote e patio, com calcada na beira da rua
+    const beira = (a === 0 && rua(x - 1, y)) || (a === 4 && rua(x + 1, y)) || (b === 0 && rua(x, y - 1)) || (b === 4 && rua(x, y + 1));
+    if (beira) q = (i + j) % 4 < 2 ? K.branco : K.preto; else if (ch === 'patio') q = a === 2 && b !== 2 ? K.prata : h < .2 ? K.grafite : K.grafite2; else q = h < .16 ? K.cinza : K.prata;
   }
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-    const k = j * N + i; let esc = false;
-    for (let s = 1; s < 15 && !esc; s++) { const a = i - s, b = j + Math.round(s * .75); if (a < 0 || b >= N) break; if (alto[b * N + a] > alto[k] + s) esc = true; }
-    const f = (esc ? .62 : 1) * (.9 + .13 * Math.min(1, le(v.alt, k) / 11));
-    cor[k] = [cor[k][0] * f, cor[k][1] * f, cor[k][2] * f];
+  const e = v.entulho[c]; if (e && hash(i, j, 51) < Math.min(.9, .25 + e / 9)) { q = [K.branco, K.prata, K.telha, K.preto, K.cinza][Math.floor(hash(i, j, 52) * 5)]; alto[k] = 1; }
+  // a copa: de uma pedra so, na muda, ate cinco pedras de largura
+  if (v.arv[c] && d < 0) {
+    const s = sombra(v.arv[c]), viva = v.via[c] && ch !== 'jardim', ox = viva && !hor ? 0 : viva ? 2 : 2, oy = viva && hor ? 0 : 2, r = Math.hypot(a - ox, b - oy), R = viva ? .6 + 1.7 * s : .6 + 2 * s;
+    if (r < R) { const flor = hash(c, 8), f = r / R; if (R > 1.2) alto[k] = 1 + 3 * s; q = R < 1.2 ? K.verdeC : flor < .1 ? (f < .45 ? K.branco : K.rosa) : flor < .18 ? (f < .45 ? K.barro2 : K.amar) : f < .35 ? K.verdeC : f < .72 ? K.verde : K.verdeE; }
   }
-  return { cor, teto, ponte };
+  base[k * 3] = q[0]; base[k * 3 + 1] = q[1]; base[k * 3 + 2] = q[2];
+}
+// repinta um retangulo de celulas; sem retangulo, a cidade toda
+export function cidade(v, x0 = 0, y0 = 0, x1 = L - 1, y1 = L - 1) {
+  let ab = 0, q = 0; for (const p of CORREGOS) for (const c of p) { q++; if (v.chao[c] === 'rio') ab++; } const limpo = ab / q;
+  const l = n => Math.max(0, Math.min(N, n)); x0 = l(x0 * P); y0 = l(y0 * P); x1 = l((x1 + 1) * P); y1 = l((y1 + 1) * P);
+  for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) pedra(v, i, j, limpo);
+  for (let j = l(y0); j < l(y1 + 12); j++) for (let i = l(x0); i < l(x1 + 15); i++) { // a sombra cai para a direita e para cima
+    const k = j * N + i; sombreia(v, i, j, k);
+  }
+  for (let j = l(y0 - 12); j < y0; j++) for (let i = l(x0); i < l(x1 + 15); i++) sombreia(v, i, j, j * N + i);
+}
+function sombreia(v, i, j, k) {
+  let esc = false; for (let s = 1; s < 15 && !esc; s++) { const a = i - s, b = j + Math.round(s * .75); if (a < 0 || b >= N) break; if (alto[b * N + a] > alto[k] + s) esc = true; }
+  const f = (esc ? .62 : 1) * (.88 + .15 * Math.min(1, le(v.alt, k) / 14)); for (let n = 0; n < 3; n++) cor[k * 3 + n] = base[k * 3 + n] * f;
 }
 export function moldura(q) { const i = q % S, j = q / S | 0, a = Math.min(i, j, S - 1 - i, S - 1 - j); return a === 0 || a === 4 ? K.preto : a === 1 || a === 3 ? K.branco : (i + j) % 6 < 3 ? K.preto : K.branco; }
-export const curva = (() => { let m; return alt => m || (m = Uint8Array.from({ length: N * N }, (_, k) => { const n = q => Math.floor(le(alt, q) / 1.4), i = k % N; return (i < N - 1 && n(k) !== n(k + 1)) || (k + N < N * N && n(k) !== n(k + N)) ? 1 : 0; })); })();
-export { NO_CORREGO, FUNDO_RIO };
+export const curva = (() => { let m; return alt => { if (m) return m; const n = Uint8Array.from({ length: N * N }, (_, k) => Math.floor(le(alt, k) / 1.8)); return m = Uint8Array.from(n, (q, k) => (k % N < N - 1 && q !== n[k + 1]) || (k + N < N * N && q !== n[k + N]) ? 1 : 0); }; })();
+export { NO_CORREGO };

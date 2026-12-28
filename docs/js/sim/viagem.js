@@ -1,36 +1,41 @@
-// Ida ao trabalho. O Centro fica a leste, fora do mapa. Cada familia escolhe carro ou transporte pelo tempo,
-// e o tempo depende de quanta gente escolheu o mesmo caminho. Minutos de jogo, nao medidos na rua.
-import { L, id, RUAS_Y } from './terreno.js';
-export const V = { rua: .55, avenida: .34, elevado: .13, onibus: .3, trilho: .13, pe: 1.1, capRua: 60, capAv: 95, capElev: 430, passagem: 640, longe: 62, carro: 7, limite: 180 };
-const E0 = L * L; // nos E0..E0+31: em cima do Elevado
+// Ida ao trabalho, no Centro. Cada familia escolhe carro ou transporte pelo tempo, e o tempo depende de quanta
+// gente escolheu o mesmo caminho. Mais duas correntes so atravessam a cidade. Minutos de jogo, nao medidos na rua.
+import { L, id, regiao, REGIOES, ELEV_X, ELEV_Y, trilhoPronto } from './terreno.js';
+export const V = { rua: .3, avenida: .2, elevado: .08, onibus: .3, trilho: .13, pe: .8, capRua: 110, capAv: 300, capElev: 900, oesteLeste: 900, sulNorte: 900, longe: 42, carro: 7, limite: 172 };
+export const E0 = L * L, T0 = E0 + 32, NOS = T0 + L * L; // rua, em cima do Elevado, em cima do trilho
 export const elevadoInteiro = v => v.elev.every(Boolean);
-export const pista = (v, c) => (v.via[c] && v.chao[c] !== 'jardim' && v.dono[c] < 0) || false;
-const linhaDe = (v, y) => v.trilho.find(t => t.y === y);
+export const pista = (v, c) => !!v.via[c] && v.chao[c] !== 'jardim' && v.dono[c] < 0;
+const CENTRO = [], LESTE = [id(L - 1, 47), id(L - 1, 49)], NORTE = [id(76, 0), id(77, 0), id(81, 0), id(82, 0)];
+for (let y = 10; y <= 22; y++) for (let x = 41; x <= 55; x++) CENTRO.push(id(x, y));
 
 function capacidade(v) {
-  const cap = new Float64Array(E0 + L), livre = new Float64Array(E0 + L), el = elevadoInteiro(v);
+  const cap = new Float64Array(E0 + 32), livre = new Float64Array(E0 + 32);
   for (let c = 0; c < E0; c++) if (pista(v, c)) {
     const av = v.via[c] === 2; cap[c] = av ? V.capAv : V.capRua; livre[c] = av ? V.avenida : V.rua;
-    if (v.chao[c] === 'rio') cap[c] *= .6;        // sobra uma ponte estreita
-    if (v.faixa[c]) cap[c] *= .55;
-    if (linhaDe(v, c / L | 0)) cap[c] *= .35;     // trilho, ou obra do trilho
+    if (v.chao[c] === 'rio') cap[c] *= .6; // sobra uma ponte estreita
+    if (v.faixa[c]) cap[c] *= .55; if (v.tri[c]) cap[c] *= .35; if (v.arv[c]) cap[c] *= .97;
   }
-  if (el) for (let x = 0; x < L; x++) { cap[E0 + x] = V.capElev; livre[E0 + x] = V.elevado; }
+  if (elevadoInteiro(v)) for (let x = 0; x < 32; x++) { cap[E0 + x] = V.capElev; livre[E0 + x] = V.elevado; }
   return { cap, livre };
 }
-// menor tempo de cada no ate a saida leste
-function arvore(custo, el) {
-  const t = new Float64Array(E0 + L).fill(1e9), prox = new Int32Array(E0 + L).fill(-1), fila = [], na = new Uint8Array(E0 + L);
+const t = new Float64Array(NOS), na = new Uint8Array(NOS);
+// menor tempo de cada no ate o destino
+function arvore(custo, destino, trilhos) {
+  const prox = new Int32Array(NOS).fill(-1), fila = []; t.fill(1e9); na.fill(0);
   const poe = (n, q, p) => { if (q < t[n] - 1e-9) { t[n] = q; prox[n] = p; if (!na[n]) { na[n] = 1; fila.push(n); } } };
-  for (let y = 0; y < L; y++) { const c = id(L - 1, y); if (custo[c] < 1e8) poe(c, custo[c] + (y >= 15 && y <= 17 ? 0 : 5), -2); }
-  if (el) poe(E0 + L - 1, custo[E0 + L - 1], -2);
+  for (const c of destino) if (custo[c] < 1e8) poe(c, custo[c], -2);
   for (let i = 0; i < fila.length; i++) {
-    const n = fila[i]; na[n] = 0;
-    const vai = m => { if (custo[m] < 1e8) poe(m, t[n] + custo[m], n); };
-    if (n >= E0) { if (n > E0) vai(n - 1); const x = n - E0; if (x === 0 || x === 11) vai(id(x, 16)); continue; } // alcas de acesso
+    const n = fila[i], q = t[n]; na[n] = 0;
+    if (n >= T0) { const c = n - T0, x = c % L; // no trilho: segue a linha, ou alguem que estava na rua embarca aqui
+      for (const [m, ok] of [[c - 1, x], [c + 1, x < L - 1], [c - L, c >= L], [c + L, c < E0 - L]]) if (ok && trilhos[m]) poe(T0 + m, q + V.trilho, n);
+      if ((x + (c / L | 0)) % 4 === 0 && custo[c] < 1e8) poe(c, q + 3, n); continue; }
+    const vai = m => { if (custo[m] < 1e8) poe(m, q + custo[m], n); };
+    if (n >= E0) { const x = n - E0; if (x) vai(n - 1); if (x < 31) vai(n + 1); if (x === 0 || x === 19 || x === 31) vai(id(ELEV_X, ELEV_Y + x)); continue; }
     const x = n % L, y = n / L | 0; if (x) vai(n - 1); if (x < L - 1) vai(n + 1); if (y) vai(n - L); if (y < L - 1) vai(n + L);
+    if (!trilhos && x === ELEV_X && (y === ELEV_Y || y === ELEV_Y + 19 || y === ELEV_Y + 31)) vai(E0 + y - ELEV_Y); // alcas de acesso
+    if (trilhos && trilhos[n]) poe(T0 + n, q, n);
   }
-  return { t, prox };
+  return { t: t.slice(), prox };
 }
 // rua mais perto da porta, a pe
 function portas(v) {
@@ -39,30 +44,31 @@ function portas(v) {
   for (let i = 0; i < f.length; i++) { const c = f[i], x = c % L, y = c / L | 0; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const p = x + a, q = y + b, k = id(p, q); if (p >= 0 && q >= 0 && p < L && q < L && de[k] < 0) { de[k] = de[c]; d[k] = d[c] + 1; f.push(k); } } }
   return { de, d };
 }
+const VOLTAS = 16, TETO = 90;
 export function transito(v) {
-  const { cap, livre } = capacidade(v), el = elevadoInteiro(v), { de, d } = portas(v), n = E0 + L, fluxo = new Float64Array(n), custo = new Float64Array(n), cbus = new Float64Array(n);
-  const trilhos = v.trilho.filter(t => t.falta <= 0).map(t => t.y), casas = [];
+  const { cap, livre } = capacidade(v), { de, d } = portas(v), n = E0 + 32, fluxo = new Float64Array(n), custo = new Float64Array(NOS).fill(1e9), cbus = new Float64Array(NOS).fill(1e9), casas = [];
+  let trilhos = null; if (v.trilho.some(q => q.falta <= 0)) { trilhos = new Uint8Array(E0); for (let c = 0; c < E0; c++) if (trilhoPronto(v, c)) trilhos[c] = 1; }
   v.predios.forEach((p, i) => { const g = v.g, q = !v.vivo[i] ? 0 : g.prot[i] ? g.prot[i].tem : g.fam[i]; if (q) casas.push([id(p.x, p.y), q]); });
-  const origem = id(0, 16); let carro, bus, soma = 0, gente = 0, deCarro = 0, passam = 0;
-  const trem = (x, y) => { let m = 1e9; for (const l of trilhos) { const e = Math.min(L - 2, Math.round((x - 2) / 4) * 4 + 2); m = Math.min(m, (Math.abs(y - l) + Math.abs(x - Math.max(2, e))) * V.pe * .8 + 3 + (L - e) * V.trilho); } return m; };
-  const VOLTAS = 14;
+  const rotas = [{ dest: CENTRO }, { dest: LESTE, de: [47, 49, 48, 42, 54].map(y => id(0, y)), q: V.oesteLeste }, { dest: NORTE, de: [89, 68, 74].map(x => id(x, L - 1)), q: V.sulNorte }];
+  let soma, gente, deCarro, passam; const reg = REGIOES.map(() => [0, 0]);
+  const escolhe = (tc, tt, teto) => teto / (1 + Math.exp(Math.max(-30, Math.min(30, (tc + V.carro - tt) / 4))));
   for (let k = 1; k <= VOLTAS; k++) {
-    for (let c = 0; c < n; c++) { const r = cap[c] ? fluxo[c] / cap[c] : 0; custo[c] = cap[c] ? livre[c] * (1 + 2.6 * r * r) : 1e9; cbus[c] = c >= E0 || !cap[c] ? 1e9 : v.faixa[c] ? V.onibus : custo[c] * 1.25 + .1; }
-    carro = arvore(custo, el); bus = arvore(cbus, false);
-    const novo = new Float64Array(n); soma = gente = deCarro = 0;
-    const desce = (c, q) => { for (let i = 0; c >= 0 && i < 300; i++) { novo[c] += q; c = carro.prox[c]; } };
-    const escolhe = (tc, tt, teto) => teto / (1 + Math.exp(Math.max(-30, Math.min(30, (tc + V.carro - tt) / 4))));
-    for (const [c, q] of casas) {
-      const r = de[c], pe = d[c] * V.pe; if (r < 0) { soma += q * 60; gente += q; continue; }
-      const tc = Math.min(60, pe * .5 + carro.t[r]), tt = Math.min(60, pe + (v.faixa[r] ? 4 : 8) + bus.t[r], trem(c % L, c / L | 0)), s = escolhe(tc, tt, .75);
-      soma += q * (s * tc + (1 - s) * tt); gente += q; deCarro += q * s; desce(r, q * s);
+    for (let c = 0; c < n; c++) { if (!cap[c]) continue; const r = fluxo[c] / cap[c]; custo[c] = livre[c] * (1 + 2.6 * r * r); if (c < E0) cbus[c] = v.faixa[c] ? V.onibus : custo[c] * 1.25 + .05; }
+    const novo = new Float64Array(n); soma = gente = deCarro = passam = 0; for (const q of reg) q[0] = q[1] = 0;
+    for (const r of rotas) {
+      r.carro = arvore(custo, r.dest, null); r.bus = arvore(cbus, r.dest, trilhos || new Uint8Array(E0));
+      const desce = (c, q) => { for (let i = 0; c >= 0 && i < 600; i++) { if (c < n) novo[c] += q; c = r.carro.prox[c]; } };
+      if (!r.de) for (const [c, q] of casas) {
+        const o = de[c], pe = d[c] * V.pe, z = reg[regiao(c)]; if (o < 0) continue;
+        const tc = Math.min(TETO, pe * .5 + r.carro.t[o]), tt = Math.min(TETO, pe + (v.faixa[o] ? 4 : 8) + r.bus.t[o]), s = escolhe(tc, tt, .75), m = s * tc + (1 - s) * tt;
+        soma += q * m; gente += q; z[0] += q * m; z[1] += q; deCarro += q * s; desce(o, q * s);
+      } else { // quem so atravessa: parte muda de modo, parte desiste da viagem
+        const o = r.de.find(c => pista(v, c)); if (o == null) continue; const tc = Math.min(TETO, r.carro.t[o]), s = escolhe(tc, Math.min(TETO, 5 + r.bus.t[o]), .9), some = Math.min(1, (20 / Math.max(20, tc)) ** .4); r.vai = r.q * s * some; r.o = o; passam += r.vai; desce(o, r.vai);
+      }
     }
-    // quem so atravessa o vale: parte muda de modo, parte desiste da viagem
-    const o = pista(v, origem) ? origem : [id(0, 15), id(0, 17), ...RUAS_Y.map(y => id(0, y))].find(c => pista(v, c)) ?? -1;
-    if (o >= 0) { const tc = Math.min(60, Math.min(carro.t[o], el ? carro.t[E0] : 1e9)), tt = Math.min(60, 5 + bus.t[o], trem(0, 16)), s = escolhe(tc, tt, .9), some = Math.min(1, (9 / Math.max(9, tc)) ** .3); passam = V.passagem * s * some; desce(el && carro.t[E0] <= carro.t[o] ? E0 : o, passam); }
     for (let c = 0; c < n; c++) fluxo[c] += (novo[c] - fluxo[c]) / k;
   }
   const carga = new Float32Array(n); for (let c = 0; c < n; c++) carga[c] = cap[c] ? fluxo[c] / cap[c] : 0;
-  return { dia: gente ? Math.round(2 * (V.longe + soma / gente)) : 0, carros: gente ? deCarro / gente : 0, passam, fluxo, carga, custo, cbus, carro: carro.prox, bus: bus.prox, de };
+  return { dia: gente ? Math.round(2 * (V.longe + soma / gente)) : 0, regioes: reg.map(([s, q]) => q ? Math.round(2 * (V.longe + s / q)) : 0), gente, carros: gente ? deCarro / gente : 0, passam, fluxo, carga, custo, cbus, rotas, de };
 }
 export const relogio = m => `${m / 60 | 0}h${String(m % 60).padStart(2, '0')}`;

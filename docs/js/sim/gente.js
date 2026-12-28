@@ -1,35 +1,40 @@
 // Quem mora no vale, quanto paga e quem precisa sair.
 // O aluguel sobe quando o lugar melhora. Quem recebe o segundo aviso vai embora, a nao ser que haja moradia protegida.
 import { V, transito } from './viagem.js';
-import { L, novoVale, hash, aplica } from './terreno.js';
-export const REGRA = { jardim: 4, rio: 5, teto: 75, alaga: 22, sobe: 14, desce: 9, folga: 50, volta: 6, longe: 10, luz: 8, trilho: 8 };
+import { calor } from './calor.js';
+import { L, novaTerra, hash, aplica, regiao, trilhoPronto, ELEV_X, ELEV_Y } from './terreno.js';
+export const REGRA = { jardim: 4, rio: 5, teto: 75, alaga: 22, sobe: 14, desce: 9, folga: 50, volta: 30, longe: 10, luz: 8, trilho: 8, sombra: .8 };
+export const VERBA = 110, PISO = 55, FRESCO = 43.5; // obras por ano na cidade inteira; o calor que ainda se aguenta
+
+const meio = p => [p.x + p.w / 2, p.y + p.h / 2];
 
 export function novaCidade() {
-  const v = novoVale();
-  v.g = { fam: [], aluguel: [], renda: [], aviso: [], sairam: [], prot: {}, fora: 0 };
+  const v = novaTerra();
+  v.g = { fam: [], aluguel: [], renda: [], aviso: [], sairam: [], prot: {}, fora: 0 }; v.predios.forEach((p, n) => { v.g.fam[n] = p.casa ? 1 : 0; });
+  v.g.base = perto(v).map(q => q?.b || 0);
   v.predios.forEach((p, n) => {
-    const h = v.alt[p.y * L + p.x];
-    v.g.fam[n] = p.tipo === 'casa' ? 1 : p.tipo === 'predio' ? p.andares : 0;
-    v.g.aluguel[n] = 100; v.g.renda[n] = Math.round(106 + REGRA.folga * hash(n, 41) + h * 2.2); v.g.aviso[n] = 0; v.g.sairam[n] = 0;
+    const h = Math.min(11, v.alt[p.y * L + p.x]);
+    v.g.fam[n] = p.casa ? p.andares : 0;
+    v.g.aluguel[n] = 100; v.g.renda[n] = Math.round(106 + REGRA.folga * hash(n, 41) + h * 2.2) + (p.tipo === 'mansao' ? 90 : 0); v.g.aviso[n] = 0; v.g.sairam[n] = 0;
   });
   return v;
 }
 const total0 = novaCidade().g.fam.reduce((a, b) => a + b, 0);
 export const FAMILIAS = total0;
 export const vagas = v => Object.values(v.g.prot).reduce((s, p) => s + p.cap - p.tem, 0);
-const meio = p => [p.x + p.w / 2, p.y + p.h / 2];
 
 // quanto o lugar melhorou, visto da porta de cada casa
 function perto(v) {
-  const bons = []; for (let c = 0; c < L * L; c++) if (v.dono[c] < 0 && (v.chao[c] === 'rio' || (v.chao[c] === 'jardim' && v.idade[c] > 0))) bons.push([c % L + .5, (c / L | 0) + .5, v.chao[c] === 'rio' ? REGRA.rio : REGRA.jardim]);
+  const bom = new Float32Array(L * L); for (let c = 0; c < L * L; c++) if (v.dono[c] < 0) bom[c] = (v.chao[c] === 'rio' ? REGRA.rio : v.chao[c] === 'jardim' && v.idade[c] > 0 ? REGRA.jardim : 0) + (v.arv[c] > 8 ? REGRA.sombra : 0);
   const prot = Object.keys(v.g.prot).map(n => meio(v.predios[n]));
   return v.predios.map((p, n) => {
     if (!v.g.fam[n] || v.g.prot[n]) return null; const [x, y] = meio(p); let b = 0, s = 0;
-    for (const [a, c, q] of bons) { const d = Math.hypot(a - x, c - y); if (d < 4.5) b += q * (1 - d / 5.5); }
+    for (let j = Math.max(0, Math.floor(y - 5)); j < Math.min(L, y + 5); j++) for (let i = Math.max(0, Math.floor(x - 5)); i < Math.min(L, x + 5); i++) { const q = bom[j * L + i]; if (!q) continue; const d = Math.hypot(i + .5 - x, j + .5 - y); if (d < 4.5) b += q * (1 - d / 5.5); }
     for (const [a, c] of prot) s = Math.max(s, 1 - Math.hypot(a - x, c - y) / 9);
-    if (Math.abs(y - 16.5) < 3.6 && !v.elev[Math.min(3, x >> 3)]) b += REGRA.luz; // sem viaduto na janela
-    if (v.trilho.some(t => t.falta <= 0 && Math.abs(t.y + .5 - y) < 4)) b += REGRA.trilho;
-    return { b: Math.min(REGRA.teto, b), s };
+    if (Math.abs(x - ELEV_X - .5) < 3.6 && y >= ELEV_Y && y < ELEV_Y + 32 && !v.elev[(y - ELEV_Y) >> 3]) b += REGRA.luz; // sem viaduto na janela
+    const cx = x | 0, cy = y | 0; let tr = false; for (let k = -3; k <= 3 && !tr; k++) tr = !!((cy + k >= 0 && cy + k < L && trilhoPronto(v, (cy + k) * L + cx)) || (cx + k >= 0 && cx + k < L && trilhoPronto(v, cy * L + cx + k)));
+    if (tr) b += REGRA.trilho;
+    return { b: Math.min(REGRA.teto, Math.max(0, b - (v.g.base?.[n] || 0))), s };
   });
 }
 // para onde o aluguel vai no proximo ano
@@ -54,8 +59,10 @@ export function viraAno(v, alagou) {
   return r;
 }
 // vizinho expulso ou preso no transito nao apoia obra; cada trecho de Elevado derrubado poupa manutencao
-export const verbaDoAno = (r, v, dia) => Math.max(12, 24 + v.elev.filter(e => !e).length - Math.ceil((r?.foi || 0) / 2) - Math.max(0, Math.floor((dia - V.limite) / 5)));
-export const TOLERA = 10;
-export const desfecho = (casas, v, dia) => casas ? null : v.g.fora > TOLERA ? 'condominio' : dia > V.limite ? 'travada' : dia >= HOJE ? 'mesmo' : 'garoa';
-export const HOJE = transito(novaCidade()).dia; // a garoa pede viagem mais curta que a do comeco
+export const verbaDoAno = (r, v, dia) => Math.max(PISO, VERBA + 2 * v.elev.filter(e => !e).length - Math.ceil((r?.foi || 0) / 2) - 3 * Math.max(0, Math.floor((dia - V.limite) / 5)));
+export const TOLERA = Math.round(FAMILIAS * .03), SECO = 5;
+const inicio = novaCidade();
+export const HOJE = transito(inicio).dia, QUENTE = calor(inicio).max;
+// casas alagadas, tempo por dia e calor da pior regiao
+export const desfecho = (casas, v, dia, grau) => casas > SECO ? null : v.g.fora > TOLERA ? 'condominio' : dia > V.limite ? 'travada' : dia >= HOJE ? 'mesmo' : grau > FRESCO ? 'estufa' : 'garoa';
 export function obra(v, verbo, c) { const n = v.dono[c], a = aplica(v, verbo, c); if (a.ok && verbo === 'reformar') reforma(v, n); return a; }
