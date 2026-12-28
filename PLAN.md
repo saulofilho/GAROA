@@ -114,7 +114,9 @@ docs/js/sim/   regras puras, sem tela, com semente fixa (roda igual no Node e no
   agua.js      escoamento entre células vizinhas: chuva - infiltração - galeria
   calor.js     superfície + sombra + água, suavizado pela vizinhança
   viagem.js    rua por rua; carro, ônibus, trilho e a pé disputam por tempo
-  gente.js     aluguel, mudança, expulsão, apoio
+  gente.js     aluguel, mudança, expulsão, apoio, eleição e finais
+  propostas.js quem bate na porta: o que oferece e o que faz no mapa
+  bichos.js    a condição de cada bicho
 docs/js/tela/  canvas 2D, sprites, camadas, painel
 tools/         robôs que jogam e testes
 ```
@@ -236,6 +238,47 @@ até 43,5°. Se só faltar sombra, o final é **estufa**.
 como no vale, só não resolve. Solo contaminado, risco na Encosta e urbanizar ainda não existem. Os graus foram ajustados
 para o jogo.
 
+## Propostas, eleições, bichos e finais (fase 5)
+
+**Propostas.** Nos anos pares, até o 18, alguém bate na porta. Os lugares piscam no mapa e a chuva só sai depois da resposta.
+Aceitar dá obras na hora e +5 de apoio; recusar custa 3.
+
+| proposta | obras | o que deixa |
+|---|---|---|
+| Mais uma pista na marginal | 60 | asfalto na beira do rio e mais carros |
+| Um piscinão | 10 | segura água, ocupa o quarteirão |
+| Torre com 4 suítes | 55 | aluguel mais alto em volta |
+| Vagas no lugar do canteiro | 35 | 20 jardins a menos |
+| Centro de distribuição | 45 | três galpões e mais vans |
+| Poda preventiva | 30 | árvores de rua perdem 6 anos |
+| Tampar o córrego | 40 | 14 trechos voltam para o cano |
+| Comprar os prédios vazios | 50 | três prédios que não dá mais para reformar |
+
+**Eleição.** A cada 4 anos, até o 16, precisa de 40% de apoio. O apoio anda devagar para o que a cidade sente: enchente, viagem,
+calor, bichos e famílias expulsas. Quem não faz nada, ou só derruba, cai na primeira.
+
+**Bichos.** Não se compram, e vão embora se a condição deixar de valer.
+
+| bicho | volta com |
+|---|---|
+| Vira-lata | 25 famílias em moradia protegida |
+| Sapo | 60 jardins de 3 anos perto de córrego aberto |
+| Garça | 30 células abertas num mesmo córrego |
+| Sabiá | 100 árvores crescidas fora dos bairros que já tinham |
+| Maritaca | três regiões com 30 árvores crescidas |
+| Capivara | 40 jardins na beira do rio grande |
+| Lontra | 70% de um córrego aberto e menos de 20 caçambas na rua |
+
+**Finais.** São oito: garoa, condomínio-parque, cidade travada, o mesmo ônibus das cinco (ninguém chega mais cedo), estufa
+(faltou sombra), mais do mesmo (5 propostas aceitas), a água voltou e sem mandato. A garoa pode vir antes do ano 20. No balanço
+dá para continuar, voltar 4 anos ou recomeçar.
+
+**Equilíbrio:** preços, água, aluguel e metas da garoa não mudaram. Com os robôs, as três estratégias que ganhavam continuam
+ganhando, nos anos 16 e 19; aceitar duas propostas ganha no ano 15, e aceitar as oito dá mais do mesmo.
+
+**A observar jogando:** a eleição só derruba quem quase não age. Aceitar duas propostas adianta a vitória em um ano; se
+parecer sem custo, elas precisam deixar marca maior. Nenhum robô trouxe a lontra: o entulho segura.
+
 ## Fatos que calibram
 
 Vieram de resumos de busca (28/12/2026). **Conferir cada um na fonte original antes de aparecer no jogo.**
@@ -258,7 +301,7 @@ Vieram de resumos de busca (28/12/2026). **Conferir cada um na fonte original an
 | 2 (construída, falta você jogar) | Gente e apoio: moradia, aluguel, expulsão, verba, entulho | derrubar tudo perde |
 | 3 (construída, falta você jogar) | Viagem: ônibus, trilho, carro, o Elevado | tirar pista funciona só na ordem certa |
 | 4 (construída, falta você jogar) | Mapa inteiro 96 x 96, nove regiões, calor e árvores que crescem | uma partida de 20 anos fecha |
-| 5 | Propostas, eleições, bichos, finais, robôs de equilíbrio | três estratégias ganham |
+| 5 (construída, falta você jogar) | Propostas, eleições, bichos, finais, robôs de equilíbrio | três estratégias ganham |
 | 6 | Som, tutorial no primeiro vale, inglês, antes e depois, README, Pages | no ar |
 
 A fase 1 decide tudo: se ver a água mudar de caminho não for gostoso, o resto não salva. Custa pouco descobrir.

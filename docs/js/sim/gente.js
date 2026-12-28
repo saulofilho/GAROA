@@ -2,8 +2,10 @@
 // O aluguel sobe quando o lugar melhora. Quem recebe o segundo aviso vai embora, a nao ser que haja moradia protegida.
 import { V, transito } from './viagem.js';
 import { calor } from './calor.js';
-import { L, novaTerra, hash, aplica, regiao, trilhoPronto, ELEV_X, ELEV_Y } from './terreno.js';
-export const REGRA = { jardim: 4, rio: 5, teto: 75, alaga: 22, sobe: 14, desce: 9, folga: 50, volta: 30, longe: 10, luz: 8, trilho: 8, sombra: .8 };
+import { sorteia, responde } from './propostas.js';
+import { vePorPerto } from './bichos.js';
+import { L, novaTerra, hash, aplica, envelhece, regiao, trilhoPronto, ELEV_X, ELEV_Y } from './terreno.js';
+export const REGRA = { jardim: 4, rio: 5, teto: 75, alaga: 22, sobe: 14, desce: 9, folga: 50, volta: 30, longe: 10, luz: 8, trilho: 8, sombra: .8, torre: 45 };
 export const VERBA = 110, PISO = 55, FRESCO = 43.5; // obras por ano na cidade inteira; o calor que ainda se aguenta
 
 const meio = p => [p.x + p.w / 2, p.y + p.h / 2];
@@ -26,7 +28,7 @@ export const vagas = v => Object.values(v.g.prot).reduce((s, p) => s + p.cap - p
 // quanto o lugar melhorou, visto da porta de cada casa
 function perto(v) {
   const bom = new Float32Array(L * L); for (let c = 0; c < L * L; c++) if (v.dono[c] < 0) bom[c] = (v.chao[c] === 'rio' ? REGRA.rio : v.chao[c] === 'jardim' && v.idade[c] > 0 ? REGRA.jardim : 0) + (v.arv[c] > 8 ? REGRA.sombra : 0);
-  const prot = Object.keys(v.g.prot).map(n => meio(v.predios[n]));
+  const prot = Object.keys(v.g.prot).map(n => meio(v.predios[n])), torres = v.predios.filter(p => p.tipo === 'torre').map(meio);
   return v.predios.map((p, n) => {
     if (!v.g.fam[n] || v.g.prot[n]) return null; const [x, y] = meio(p); let b = 0, s = 0;
     for (let j = Math.max(0, Math.floor(y - 5)); j < Math.min(L, y + 5); j++) for (let i = Math.max(0, Math.floor(x - 5)); i < Math.min(L, x + 5); i++) { const q = bom[j * L + i]; if (!q) continue; const d = Math.hypot(i + .5 - x, j + .5 - y); if (d < 4.5) b += q * (1 - d / 5.5); }
@@ -34,6 +36,7 @@ function perto(v) {
     if (Math.abs(x - ELEV_X - .5) < 3.6 && y >= ELEV_Y && y < ELEV_Y + 32 && !v.elev[(y - ELEV_Y) >> 3]) b += REGRA.luz; // sem viaduto na janela
     const cx = x | 0, cy = y | 0; let tr = false; for (let k = -3; k <= 3 && !tr; k++) tr = !!((cy + k >= 0 && cy + k < L && trilhoPronto(v, (cy + k) * L + cx)) || (cx + k >= 0 && cx + k < L && trilhoPronto(v, cy * L + cx + k)));
     if (tr) b += REGRA.trilho;
+    for (const [a, c] of torres) b += REGRA.torre * Math.max(0, 1 - Math.hypot(a - x, c - y) / 9);
     return { b: Math.min(REGRA.teto, Math.max(0, b - (v.g.base?.[n] || 0))), s };
   });
 }
@@ -65,4 +68,24 @@ const inicio = novaCidade();
 export const HOJE = transito(inicio).dia, QUENTE = calor(inicio).max;
 // casas alagadas, tempo por dia e calor da pior regiao
 export const desfecho = (casas, v, dia, grau) => casas > SECO ? null : v.g.fora > TOLERA ? 'condominio' : dia > V.limite ? 'travada' : dia >= HOJE ? 'mesmo' : grau > FRESCO ? 'estufa' : 'garoa';
-export function obra(v, verbo, c) { const n = v.dono[c], a = aplica(v, verbo, c); if (a.ok && verbo === 'reformar') reforma(v, n); return a; }
+export function obra(v, verbo, c) {
+  if (verbo === 'aceitar' || verbo === 'recusar') return responde(v, verbo === 'aceitar');
+  const n = v.dono[c], a = aplica(v, verbo, c); if (a.ok && verbo === 'reformar') reforma(v, n); return a;
+}
+
+// ---------- apoio e eleicao ----------
+export const MANDATO = 4, PRAZO = 20, MINIMO = 40, N0 = 50; // eleicao a cada 4 anos; N0: casas alagadas no ano 0
+const entre = x => Math.max(-1, Math.min(1, x));
+// o que a cidade acha, de 0 a 100. O apoio anda devagar para la
+export const humor = (v, h, foi = 0) => 38 + 30 * entre((N0 - h.n) / N0) + 18 * entre((HOJE - h.dia) / 30) + 14 * entre((QUENTE - h.grau) / 2.6) + 1.5 * v.bichos - .6 * foi - 30 * Math.min(1, v.g.fora / (TOLERA * 2));
+// fecha o ano: h = { n, al: quem alagou, dia, grau }. Um lugar so, para jogo, desfazer e robos darem o mesmo resultado
+export function fechaAno(v, h) {
+  if (v.prop) responde(v, false); // quem nao responde, recusou
+  const r = viraAno(v, h.al); r.verba = verbaDoAno(r, v, h.dia); r.antes = v.apoio;
+  v.apoio = Math.max(0, Math.min(100, v.apoio + (humor(v, h, r.foi) - v.apoio) * .3));
+  if (v.ano % MANDATO === 0 && v.ano < PRAZO) { r.eleicao = v.apoio >= MINIMO; if (!r.eleicao) v.cassado = true; }
+  envelhece(v); v.bichos = vePorPerto(v).filter(b => b.veio).length; sorteia(v); return r;
+}
+// como a historia acaba no ano 20, ou antes
+export const DEMAIS = 5; // aceitar tantas propostas assim ja e mais do mesmo
+export const final = (v, h) => v.cassado ? 'cassado' : v.aceitas.length >= DEMAIS ? 'mais' : desfecho(h.n, v, h.dia, h.grau) || 'enchente';

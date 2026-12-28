@@ -1,10 +1,10 @@
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { availableParallelism } from 'node:os';
-import { avalia, montes, envelhece, mora, regiao, REGIOES, CORREGO, CORREGOS, FUNDO, ELEV_X, ELEV_Y, L, id, hash } from '../docs/js/sim/terreno.js';
+import { avalia, montes, mora, regiao, REGIOES, CORREGO, CORREGOS, FUNDO, ELEV_X, ELEV_Y, L, id, hash } from '../docs/js/sim/terreno.js';
 import { chove, casasAlagadas, guardada } from '../docs/js/sim/agua.js';
 import { transito, relogio, V } from '../docs/js/sim/viagem.js';
 import { calor, sombra } from '../docs/js/sim/calor.js';
-import { novaCidade, viraAno, obra, verbaDoAno, desfecho, VERBA, FAMILIAS, TOLERA, SECO, FRESCO, HOJE, QUENTE, REGRA } from '../docs/js/sim/gente.js';
+import { novaCidade, fechaAno, final, obra, desfecho, MANDATO, PRAZO, N0, VERBA, FAMILIAS, TOLERA, SECO, FRESCO, HOJE, QUENTE, REGRA } from '../docs/js/sim/gente.js';
 // para experimentar outra calibragem: R='{"rio":4}' node tools/teste.mjs
 Object.assign(REGRA, JSON.parse(process.env.R || '{}'));
 const fecha = s => Math.abs(s.conta.tinha + s.conta.chuva + s.conta.chegou - s.conta.solo - s.conta.sai - guardada(s)) / s.conta.chuva;
@@ -40,17 +40,20 @@ const robos = {
   'agua primeiro, arvore no fim': v => [...casa(v), ...limpa(v), ...faixas(), ...agua(v), ...(v.ano > 10 ? planta(v) : [])],
   'moradia antes, trilho, resto': v => [...casaJa(v), ...trilhos(v), ...limpa(v), ...mistura([agua(v), 4], [planta(v), 3])],
 };
+const boa = v => robos['faixa, moradia, agua com arvore'](v);
+Object.assign(robos, { 'boa, mas aceita tudo': boa, 'boa, aceita duas': boa });
+const responde = { 'boa, mas aceita tudo': () => true, 'boa, aceita duas': v => v.aceitas.length < 2 };
 function joga(nome) {
   const v = novaCidade(), linha = [], acoes = [], hist = []; let pior = 0, caixa = VERBA, fim = null, ganhou = 0, dia = 0, n = 0, grau;
   for (let ano = 1; ano <= ANOS; ano++) {
+    if (v.prop) { const q = responde[nome]?.(v) ? 'aceitar' : 'recusar', p = v.prop.i; caixa -= obra(v, q, p).custo; acoes.push([ano, q, p]); }
     for (const [verbo, c] of robos[nome](v)) { const a = avalia(v, verbo, c); if (!a.ok) continue; if (a.custo > caixa) break; caixa -= a.custo; obra(v, verbo, c); acoes.push([ano, verbo, c]); }
     const s = chove(v); pior = Math.max(pior, fecha(s)); n = casasAlagadas(s); dia = transito(v).dia; grau = calor(v).max;
     v.ultima = [0, 0, 0]; s.alagou.forEach((a, i) => { if (a) v.ultima[v.predios[i].y / 32 | 0]++; });
-    const r = viraAno(v, s.alagou); hist.push({ n, fora: v.g.fora, al: [...s.alagou.keys()].filter(i => s.alagou[i]), dia, grau }); linha.push(`${n}/${v.g.fora}/${relogio(dia)}/${grau.toFixed(1)}`); fim = desfecho(n, v, dia, grau); if (fim === 'garoa') { ganhou = ano; break; }
-    if ((nome === 'nada' && ano === 3) || (nome === 'so derrubar' && ano === 6)) break;
-    envelhece(v); caixa += verbaDoAno(r, v, dia);
+    const r = fechaAno(v, { n, al: s.alagou, dia, grau }); hist.push({ n, fora: v.g.fora, al: [...s.alagou.keys()].filter(i => s.alagou[i]), dia, grau }); linha.push(`${n}/${v.g.fora}/${relogio(dia)}/${grau.toFixed(1)}/${Math.round(v.apoio)}`); fim = final(v, { n, dia, grau }); if (fim === 'garoa') { ganhou = ano; break; } if (v.cassado) break;
+    caixa += r.verba;
   }
-  return { nome, linha, pior, fim, ganhou, n, dia, grau, fora: v.g.fora, caixa, entulho: montes(v), media: calor(v).media, partida: { acoes, ano: hist.length, hist: hist.slice(0, -1) } };
+  return { nome, linha, pior, fim, ganhou, n, dia, grau, fora: v.g.fora, ano: linha.length, bichos: v.bichos, aceitas: v.aceitas.length, caixa, entulho: montes(v), media: calor(v).media, partida: { acoes, ano: hist.length, hist: hist.slice(0, -1) } };
 }
 if (!isMainThread) parentPort.postMessage(joga(workerData));
 else if (process.argv[2] === 'partida') process.stdout.write(JSON.stringify(joga(process.argv[3])));  // para abrir a partida de um robo no navegador
@@ -71,12 +74,17 @@ const com = f => { const v = novaCidade(); for (const [q, c] of f(v)) obra(v, q,
 const sem = com(elevado), certo = com(v => [...faixas(), ...elevado(v)]), trem = com(v => [...trilhos(v), ...elevado(v)]);
 console.log('tempo por dia: hoje', relogio(HOJE), '| sem Elevado', relogio(sem), '| faixa e sem Elevado', relogio(certo), '| trilho e sem Elevado', relogio(trem));
 ok(sem > V.limite && certo < HOJE && trem < HOJE, 'derrubar o Elevado so funciona com transporte antes');
-await partidas; console.log('casas alagadas / familias fora / tempo por dia / calor da pior regiao, anos 1, 5, 10, 15 e 20');
-for (const n of Object.keys(robos)) { const q = res[n]; console.log(n.padEnd(38), (q.fim || '-').padEnd(10), q.linha.filter((_, i) => !i || i % 5 === 4 || (q.linha.length < 20 && i === q.linha.length - 1)).join('  '), q.ganhou ? 'garoa no ano ' + q.ganhou : '', 'sobra', q.caixa); }
+await partidas; console.log('casas alagadas / familias fora / tempo por dia / calor da pior regiao / apoio, anos 1, 5, 10, 15 e 20');
+for (const n of Object.keys(robos)) { const q = res[n]; console.log(n.padEnd(38), (q.fim || '-').padEnd(10), q.linha.filter((_, i) => !i || i % 5 === 4 || (q.linha.length < 20 && i === q.linha.length - 1)).join('  '), q.ganhou ? 'garoa no ano ' + q.ganhou : 'ate o ano ' + q.ano, '| bichos', q.bichos, 'aceitas', q.aceitas, 'sobra', q.caixa); }
 ok(Object.values(res).every(q => q.pior < 1e-9), 'o volume fecha em todas as partidas');
 const ganha = n => res[n].ganhou > 0;
 ok(!ganha('nada') && !ganha('so plantar') && !ganha('so agua') && !ganha('asfalto ao acaso'), 'uma ideia so nao basta');
 ok(!ganha('so derrubar') && res['so derrubar'].n > n0 * .8, 'derrubar tudo nao resolve a enchente');
+ok(n0 === N0, 'o apoio parte da enchente certa');
+ok(res.nada.fim === 'cassado' && res['so derrubar'].fim === 'cassado', 'quem nao faz nada, ou so derruba, perde a eleicao');
+ok(res['boa, mas aceita tudo'].fim === 'mais', 'aceitar todas as propostas da em mais do mesmo');
+ok(ganha('boa, aceita duas'), 'da para aceitar duas propostas e ainda ganhar');
+ok(Object.values(res).every(q => !q.ganhou || q.bichos >= 4), 'cidade que ganha tem bicho');
 ok(!ganha('elevado primeiro') && !ganha('agua, moradia, arvore, sem transporte'), 'sem cuidar do transporte nao ha garoa');
 ok(!ganha('agua, moradia, faixa, sem arvore'), 'sem sombra nao ha garoa');
 ok(Object.keys(res).filter(ganha).length >= 3, 'pelo menos tres estrategias ganham em 20 anos');

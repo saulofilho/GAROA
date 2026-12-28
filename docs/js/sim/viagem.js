@@ -49,7 +49,7 @@ export function transito(v) {
   const { cap, livre } = capacidade(v), { de, d } = portas(v), n = E0 + 32, fluxo = new Float64Array(n), custo = new Float64Array(NOS).fill(1e9), cbus = new Float64Array(NOS).fill(1e9), casas = [];
   let trilhos = null; if (v.trilho.some(q => q.falta <= 0)) { trilhos = new Uint8Array(E0); for (let c = 0; c < E0; c++) if (trilhoPronto(v, c)) trilhos[c] = 1; }
   v.predios.forEach((p, i) => { const g = v.g, q = !v.vivo[i] ? 0 : g.prot[i] ? g.prot[i].tem : g.fam[i]; if (q) casas.push([id(p.x, p.y), q]); });
-  const rotas = [{ dest: CENTRO }, { dest: LESTE, de: [47, 49, 48, 42, 54].map(y => id(0, y)), q: V.oesteLeste }, { dest: NORTE, de: [89, 68, 74].map(x => id(x, L - 1)), q: V.sulNorte }];
+  const rotas = [{ dest: CENTRO }, { dest: LESTE, de: [47, 49, 48, 42, 54].map(y => id(0, y)), q: V.oesteLeste + v.extra.ol }, { dest: NORTE, de: [89, 68, 74].map(x => id(x, L - 1)), q: V.sulNorte + v.extra.sn }];
   let soma, gente, deCarro, passam; const reg = REGIOES.map(() => [0, 0]);
   const escolhe = (tc, tt, teto) => teto / (1 + Math.exp(Math.max(-30, Math.min(30, (tc + V.carro - tt) / 4))));
   for (let k = 1; k <= VOLTAS; k++) {

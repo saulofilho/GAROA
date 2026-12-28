@@ -1,7 +1,7 @@
 // Calor do chao numa tarde de verao. Superficie, menos sombra, espalhado pela vizinhanca. Graus de jogo.
 import { L, REGIOES, ENCOSTA, regiao } from './mapa.js';
 import { sobElevado, mora } from './terreno.js';
-const CHAO = { rua: 43, avenida: 45, patio: 47, lote: 43, jardim: 33, rio: 29, canal: 36, lago: 27 }, TELHADO = { casa: 44, predio: 39, mansao: 36, escritorio: 40, galpao: 48, garagem: 46, vazio: 43 };
+const CHAO = { rua: 43, avenida: 45, patio: 47, lote: 43, jardim: 33, rio: 29, canal: 36, lago: 27, piscina: 45 }, TELHADO = { casa: 44, predio: 39, mansao: 36, escritorio: 40, galpao: 48, garagem: 46, vazio: 43, tapume: 43, torre: 41, deposito: 49 };
 export const FRIO = 20, CRESCE = 8;                    // quanto refresca uma arvore grande, e em quantos anos ela chega la
 export const sombra = a => a ? Math.min(1, ((a - 1) / CRESCE) ** 1.2) : 0; // v.arv guarda idade + 1
 function borra(a, r) {

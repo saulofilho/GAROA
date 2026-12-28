@@ -19,12 +19,16 @@ aside{display:flex;flex-direction:column;gap:9px}
 h1{margin:0;font-size:16px;line-height:1.3;font-weight:600}h1 span{display:block;margin-top:6px}
 .placar{display:grid;grid-template-columns:auto 1fr;gap:0 14px;align-items:center}
 .placar p{margin:0}
+#apoio{grid-column:1/-1;font-size:15px}#apoio.mau{color:#8d2a1e;font-weight:600}
+#proposta{background:#e6e9e9;padding:12px 14px}#proposta p{margin:0}#proposta h2{font-size:20px;line-height:1.2;margin:2px 0 6px}#proposta #conta{margin:8px 0 10px;font-size:15px}#proposta div{display:flex;gap:4px}#proposta button{background:#fff;font-size:15px;padding:9px 10px;white-space:nowrap}#proposta #sim{background:#1b1d22;color:#fff}
+dialog{border:0;padding:24px 26px;max-width:460px;width:calc(100vw - 32px);background:#eeece4;color:#1b1d22}dialog::backdrop{background:#1b1d2299}dialog h2{font-size:34px;line-height:1.1;margin:2px 0 10px}dialog p{margin:0}dialog table{width:100%;border-collapse:collapse;margin:16px 0}dialog th{text-align:left;font-weight:400}dialog td{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}dialog thead td{font-weight:400}dialog tbody tr{border-top:1px solid #1b1d2230}dialog th,dialog td{padding:5px 0}dialog div{display:flex;flex-wrap:wrap;gap:6px}dialog button{background:#fff}dialog #segue{background:#1b1d22;color:#fff}
+#zoo ul{list-style:none;margin:6px 0 0;padding:0;font-size:15px}#zoo li{margin-bottom:3px}#zoo span{font-weight:600}#zoo button{padding:0;background:none;text-decoration:underline;text-underline-offset:3px;font-size:15px}
 #quando{grid-column:1/-1;font-weight:600}
 #num,#fora,#dia,#grau{font-size:32px;line-height:1.05;font-weight:600;font-variant-numeric:tabular-nums}
 #verba{height:10px;margin-top:6px;background:#b3b8ba}#verba i{display:block;height:100%;background:#1b1d22}
 .verbos{display:grid;grid-template-columns:1fr 1fr;gap:4px}
 button{font:600 16px Plex,sans-serif;color:#1b1d22;background:#e6e9e9;border:0;padding:10px 12px;cursor:pointer;text-align:left}
-button:hover:not(:disabled,[aria-pressed=true],#chove,.sim){background:#f6f7f7}button:disabled{opacity:.5;cursor:default}
+button:hover:not(:disabled,[aria-pressed=true],#chove,#sim,#segue,.sim){background:#f6f7f7}button:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:3px solid #b8392b;outline-offset:2px}
 .verbos button{display:flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;font-size:15px;line-height:1.15;min-height:40px}
 .verbos canvas{width:32px;height:32px;background:#3a3936}
@@ -48,9 +52,10 @@ summary{cursor:pointer;font-weight:600}#destino{margin-top:8px}#avisos,#monte{ma
 <aside>
 <div class="topo"><div><h1><canvas id="nome" role="img" aria-label="GAROA"></canvas><span>Uma cidade para desfazer</span></h1><button id="todo"></button></div><canvas id="mini" aria-label="Mapa pequeno da cidade. Clique para ir até lá."></canvas></div>
 <p id="onde"></p>
-<div class="placar"><p id="quando"><span id="ano"></span>. <span id="fase"></span></p><p id="num"></p><p id="frase"></p><p id="fora"></p><p id="foi"></p><p id="dia"></p><p id="era"></p><p id="grau"></p><p id="praca"></p></div>
+<div class="placar"><p id="quando"><span id="ano"></span>. <span id="fase"></span></p><p id="apoio"></p><p id="num"></p><p id="frase"></p><p id="fora"></p><p id="foi"></p><p id="dia"></p><p id="era"></p><p id="grau"></p><p id="praca"></p></div>
 <p id="avisos"></p>
 <div><div class="linha"><span>Obras deste ano: <strong id="sobra"></strong></span><button id="desfaz">Desfazer</button></div><div id="verba"><i></i></div><p id="monte"></p></div>
+<section id="proposta" hidden><p id="quem"></p><h2 id="titulo"></h2><p id="oque"></p><p id="conta"></p><div><button id="sim"></button><button id="nao">Recusar</button><button id="ver">Ver onde</button></div></section>
 <div class="verbos">
 <button data-verbo="quebrar"><canvas></canvas><span>Quebrar</span><b></b></button>
 <button data-verbo="abrir"><canvas></canvas><span>Abrir rio</span><b></b></button>
@@ -66,8 +71,10 @@ summary{cursor:pointer;font-weight:600}#destino{margin-top:8px}#avisos,#monte{ma
 <button id="chove"></button>
 <div id="hbox"><h2><i class="agua"></i>Casas alagadas e <i class="fora"></i>famílias fora, por ano</h2><div id="hist" role="img"></div></div>
 <details><summary>Para onde foi a última chuva</summary><div id="destino"></div><ul id="legenda"></ul></details>
+<details id="zoo"><summary></summary><ul></ul></details>
 <div class="fim"><button id="repete">Rever a chuva</button><button id="som">Som ligado</button><button id="zera">Recomeçar</button></div>
 </aside>
 </main>
+<dialog id="fim" aria-labelledby="fimNome"><p id="fimQuando"></p><h2 id="fimNome"></h2><p id="fimTexto"></p><table><thead><tr><th></th><td>No começo</td><td>Agora</td></tr></thead><tbody id="fimTabela"></tbody></table><div><button id="segue"></button><button id="volta">Voltar 4 anos</button><button id="nova">Recomeçar</button></div></dialog>
 <script type="module" src="js/jogo.js"></script>
 </html>

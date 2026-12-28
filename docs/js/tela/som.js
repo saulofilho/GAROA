@@ -14,3 +14,8 @@ export function toc(n = 1, grave = 1) {
   for (let i = 0; i < n; i++) { const t = ac.currentTime + i * .028 + Math.random() * .02, s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = ruido; b.type = 'bandpass'; b.frequency.value = (900 + Math.random() * 1700) / grave; b.Q.value = 7; g.gain.setValueAtTime(.55, t); g.gain.exponentialRampToValueAtTime(.001, t + .06 * grave); s.connect(b).connect(g).connect(mestre); s.start(t, Math.random() * 2, .09 * grave); }
 }
 export function alterna() { ligado = !ligado; if (mestre) mestre.gain.setTargetAtTime(ligado ? .7 : 0, ac.currentTime, .05); return ligado; }
+// quatro assobios de sabia, de vez em quando
+export function canta() {
+  if (!ac || !ligado) return; const t0 = ac.currentTime + .05;
+  [[0, 2100, 2500], [.22, 2600, 2300], [.42, 2000, 2050], [.7, 2450, 2900]].forEach(([d, a, b]) => { const o = ac.createOscillator(), g = ac.createGain(), t = t0 + d + Math.random() * .03; o.frequency.setValueAtTime(a, t); o.frequency.linearRampToValueAtTime(b, t + .14); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.05, t + .03); g.gain.linearRampToValueAtTime(0, t + .17); o.connect(g).connect(mestre); o.start(t); o.stop(t + .2); });
+}

@@ -69,13 +69,16 @@ function pedra(v, i, j, limpo) {
       if (morro ? (a === 4 && t < .5) || (b === 4 && t >= .5) : a === 4 || b === 4) q = h < .3 ? K.cinza : K.grafite2;
       else { const f = hash(c, 6) < .5 ? b : a, [l, e] = foi ? [K.grafite, K.preto] : TOM[morro ? (t < .45 ? 1 : t < .8 ? 0 : 2) : t < .62 ? 0 : t < .8 ? 1 : 2]; q = f < 2 ? l : e; teto[k] = 1; alto[k] = 2.5; if (morro && !foi && a === 1 && b === 1 && t > .3) q = K.azul; } // caixa d'agua na laje
     } else {
-      teto[k] = 1; alto[k] = p.tipo === 'galpao' ? 3.5 : p.tipo === 'mansao' ? 3 : 3 + p.andares * 1.05;
+      teto[k] = 1; alto[k] = p.tipo === 'galpao' || p.tipo === 'deposito' ? 3.5 : p.tipo === 'mansao' ? 3 : 3 + p.andares * 1.05;
       if (p.tipo === 'mansao') { const pisc = hash(d, 9) < .7 && u >= 6 && u <= 8 && w >= 6 && w <= 8; if (m === 0) { q = K.branco; alto[k] = 1; } else if (pisc) { q = (u + w) % 3 ? K.azulC : K.azul; alto[k] = 0; } else q = foi ? K.grafite : (hash(d, 8) < .5 ? w : u) < 5 ? K.telha : K.telha2; }
       else if (m === 0) q = K.preto; else if (v.refo[d]) q = m === 1 ? K.branco : u % 3 && w % 3 ? K.amar : K.telha; // reformado: janela acesa
+      else if (p.tipo === 'torre') q = m === 1 ? K.branco : u % 2 ? K.azulC : w % 3 ? K.prata : K.branco;
+      else if (p.tipo === 'deposito') q = m === 1 ? K.amar : u % 4 < 2 ? K.branco : K.prata;
+      else if (p.tipo === 'tapume' && m === 1) q = (u + w) % 4 < 2 ? K.amar : K.preto;
       else if (p.tipo === 'galpao') q = u % 4 < 2 ? K.prata : K.cinza;
       else if (p.tipo === 'escritorio') q = m === 1 ? K.prata : u % 2 && w % 2 ? K.branco : K.grafite; // vidro e concreto
       else if (m === 1) q = K.branco;
-      else if (p.tipo === 'vazio') q = Math.abs(u / W - w / H) < .09 || Math.abs(u / W + w / H - 1) < .09 ? K.preto : K.prata;
+      else if (p.tipo === 'vazio' || p.tipo === 'tapume') q = Math.abs(u / W - w / H) < .09 || Math.abs(u / W + w / H - 1) < .09 ? K.preto : K.prata;
       else if (p.tipo === 'garagem') q = w % 3 === 0 || u % 3 === 0 ? K.grafite : [K.branco, K.cinza, K.verm, K.prata][Math.floor(hash(u / 3, w / 3, d) * 4)];
       else q = m === 2 ? K.cinza : m === 3 ? K.preto : v.g.sairam[d] > v.g.fam[d] / 2 ? K.branco : K.amar;
     }
@@ -84,6 +87,7 @@ function pedra(v, i, j, limpo) {
   else if (ch === 'rio') { const r = RIO.d[k]; q = r < .4 ? K.azul : r < .56 ? (h < .4 ? K.barro : K.verdeE) : h < .3 ? K.verdeC : K.verde; }
   else if (ch === 'canal') { const e = (a === 0 && x === 78) || (a === 4 && x === 80), m = noise(i * .25, j * .12, 9); q = e ? K.prata : hash(i, j, 55) < limpo ? (m > .55 ? K.azul : K.azulE) : m > .6 ? K.barro : m > .4 ? K.grafite : K.barroE; }
   else if (ch === 'lago') { const m = noise(i * .12, j * .2, 10); q = hash(i, j, 55) < .35 + limpo * .65 ? (m > .55 ? K.azul : K.azulE) : m > .5 ? K.verdeE : K.barroE; }
+  else if (ch === 'piscina') { const e = [[a === 0, -1, 0], [a === 4, 1, 0], [b === 0, 0, -1], [b === 4, 0, 1]].some(([t, dx, dy]) => t && v.chao[id(Math.max(0, Math.min(L - 1, x + dx)), Math.max(0, Math.min(L - 1, y + dy)))] !== 'piscina'); q = e ? K.branco : h < .12 ? K.barroE : (i + j) % 5 === 0 ? K.preto : K.grafite; }
   else if (ch === 'jardim') { const m = noise(i * .3, j * .3, 6); q = !v.idade[c] ? (h < .22 ? K.verdeC : h < .5 ? K.barro : K.barroE) : h < .04 ? K.rosa : m > .56 ? K.verdeC : K.verde; }
   else { // lote e patio, com calcada na beira da rua
     const beira = (a === 0 && rua(x - 1, y)) || (a === 4 && rua(x + 1, y)) || (b === 0 && rua(x, y - 1)) || (b === 4 && rua(x, y + 1));

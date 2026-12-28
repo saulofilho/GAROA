@@ -3,6 +3,8 @@ import * as A from './sim/agua.js';
 import * as G from './sim/gente.js';
 import * as V from './sim/viagem.js';
 import { calor } from './sim/calor.js';
+import { PROPOSTAS } from './sim/propostas.js';
+import { BICHOS, vePorPerto } from './sim/bichos.js';
 import * as D from './tela/pedra.js';
 import * as Som from './tela/som.js';
 import { letreiro } from '../moodboard/calcada.js';
@@ -13,14 +15,14 @@ const malha = D.tesselar(), img = ctx.createImageData(T, T), NN = N * N;
 letreiro($('#nome'));
 
 // ---------- estado: tudo sai da lista de acoes ----------
-const CHAVE = 'garoa-cidade-1';
+const CHAVE = 'garoa-cidade-2';
 let acoes = [], ano = 1, hist = [], v, verba, verbo = 'quebrar', ultima, fase = 'seca'; // hist: { n: casas alagadas, fora, al: quais, dia, grau }
 let marco = null; // a cidade como estava no comeco do ano, para o desfazer ser rapido
 const guarda = () => { try { localStorage.setItem(CHAVE, JSON.stringify({ acoes, ano, hist })); } catch { /* sem disco, sem memoria */ } };
 const marcadas = al => { const a = []; for (const n of al) a[n] = 1; return a; };
 function constroi(ate) {
   const w = G.novaCidade(); let cx = G.VERBA;
-  for (let a = 1; a <= ate; a++) { if (a > 1) { const x = G.viraAno(w, marcadas(hist[a - 2].al)); R.envelhece(w); cx += G.verbaDoAno(x, w, hist[a - 2].dia); } for (const [q, b, c] of acoes) if (q === a) { const x = G.obra(w, b, c); if (x.ok) cx -= x.custo; } }
+  for (let a = 1; a <= ate; a++) { if (a > 1) { const h = hist[a - 2]; cx += G.fechaAno(w, { ...h, al: marcadas(h.al) }).verba; } for (const [q, b, c] of acoes) if (q === a) { const x = G.obra(w, b, c); if (x.ok) cx -= x.custo; } }
   return [w, cx];
 }
 const refaz = () => { if (marco?.ano !== ano) { const m = acoes; acoes = acoes.filter(a => a[0] < ano); const [w, c] = constroi(ano); acoes = m; marco = { ano, w, c }; } v = structuredClone(marco.w); verba = marco.c; for (const [q, b, c] of acoes) if (q === ano) { const x = G.obra(v, b, c); if (x.ok) verba -= x.custo; } }, valeEm = a => constroi(a)[0];
@@ -95,6 +97,19 @@ function poeTrafego() {
   for (const b of bondes) { const x = b.de % L, y = b.de / L | 0, u = Math.round(b.u * P); if (b.h) poeCarro(x * P + u, y * P + 1, 11, 3, K.verm, false, m => m % 3 === 1, -1); else poeCarro(x * P + 1, y * P + u, 3, 11, K.verm, false, m => m % 3 === 1, -1); }
 }
 
+// ---------- bichos ----------
+const CORES = { c: K.barro2, k: K.preto, v: K.verdeC, b: K.branco, a: K.amar, m: K.barroE, l: [222, 118, 44], z: K.azulC, r: K.verm, t: K.barro }, FORMA = {
+  'Vira-lata': ['c...cc', 'ccccck', 'c..c..'], Sapo: ['k.k', 'vvv', 'v.v'], 'Garça': ['.ba', '.b.', 'bb.', 'bb.', '.a.'], 'Sabiá': ['mk.', 'mla', 'm..'], Maritaca: ['.va', 'vz.', 'v..'], Capivara: ['...tt', 'ttttk', 'ttttt', 't..t.'], Lontra: ['...mm', 'mmmmk'] };
+let zoo = [], soltos = [];
+function solta_bichos() {
+  zoo = vePorPerto(v); soltos = soltos.filter(a => zoo.some(b => b.veio && b.nome === a.nome));
+  for (const b of zoo) if (b.veio) { const meus = soltos.filter(a => a.nome === b.nome); for (const a of meus) a.onde = b.onde; for (let i = meus.length; i < 4; i++) { const c = b.onde[hash(i, BICHOS.findIndex(q => q.nome === b.nome), 700) * b.onde.length | 0]; soltos.push({ nome: b.nome, onde: b.onde, x: c % L + .5, y: (c / L | 0) + .5, para: null, s: 1, espera: i }); } }
+}
+function passeia(dt) { for (const a of soltos) { if ((a.espera -= dt) > 0) continue; if (!a.para) { const l = []; for (let i = 0; i < 40; i++) { const c = a.onde[Math.random() * a.onde.length | 0], x = c % L + .5, y = (c / L | 0) + .5; if (Math.hypot(x - a.x, y - a.y) < 3) l.push([x, y]); } if (!l.length) { a.espera = 2; continue; } a.para = l[0]; a.s = a.para[0] < a.x ? -1 : 1; } const d = Math.hypot(a.para[0] - a.x, a.para[1] - a.y), p = dt * .8; if (d <= p) { [a.x, a.y] = a.para; a.para = null; a.espera = 1 + Math.random() * 4; } else { a.x += (a.para[0] - a.x) / d * p; a.y += (a.para[1] - a.y) / d * p; } } }
+function poeBichos() { const agora = performance.now(); for (const a of soltos) {
+  if (a.pisca > agora && agora % 700 < 450) { const cx = Math.round(a.x * P), cy = Math.round(a.y * P); for (let d = -5; d <= 5; d++) for (const [i, j] of [[d, -5], [d, 5], [-5, d], [5, d]]) { const X = cx + i, Y = cy + j; if (X >= 0 && Y >= 0 && X < N && Y < N) { sobre[Y * N + X] = K.amar; topo[Y * N + X] = 1; } } }
+  const f = FORMA[a.nome], w = Math.max(...f.map(l => l.length)), x0 = Math.round(a.x * P - w / 2), y0 = Math.round(a.y * P - f.length / 2); f.forEach((l, j) => { for (let i = 0; i < l.length; i++) { const q = CORES[l[a.s > 0 ? i : l.length - 1 - i]], X = x0 + i, Y = y0 + j; if (q && X >= 0 && Y >= 0 && X < N && Y < N) { sobre[Y * N + X] = q; topo[Y * N + X] = 1; } } }); } }
+
 // ---------- caminhao de mudanca: um por casa que perdeu gente ----------
 let mudancas = [];
 function muda(lista) {
@@ -123,7 +138,7 @@ const prof = new Float64Array(L * L), dx = new Float64Array(L * L), dy = new Flo
 function quadro(t) {
   quadroN++; sobre.fill(null); topo.fill(0);
   const s = sim, forca = s ? A.pulso(s.t) / 1.57 : 0, chovendo = s ? forca : 0;
-  if (!s) poeTrafego();
+  if (!s) { poeTrafego(); poeBichos(); }
   for (const a of carros) { if (!s && a.rua) continue; const x = Math.round(a.x * P), y = Math.round(a.y * P), w = a.deitado ? 4 : 2, h = a.deitado ? 2 : 4; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const X = x + i, Y = y + j; if (X >= 0 && Y >= 0 && X < N && Y < N && !teto[Y * N + X]) { const m = a.deitado ? i : j; sobre[Y * N + X] = m === 1 ? (a.cor === K.preto ? K.cinza : K.preto) : a.cor; } } }
   if (!s) {
     for (const m of mudancas) { const x = Math.round(m.x * P) + (m.deitado ? 0 : 1), y = Math.round(m.y * P) + (m.deitado ? 1 : 0), w = m.deitado ? 5 : 3, h = m.deitado ? 3 : 5; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const X = x + i, Y = y + j; if (X < 0 || Y < 0 || X >= N || Y >= N) continue; const a = m.deitado ? i : j, frente = m.s > 0 ? a === 4 : a === 0; sobre[Y * N + X] = frente ? K.verm : (a === 2 ? K.barro2 : K.branco); topo[Y * N + X] = 1; } }
@@ -136,7 +151,7 @@ function quadro(t) {
   }
   breu += ((s ? .24 : 0) - breu) * .12; const luz = 1 - Math.round(breu * 50) / 50;
   if (escutando) lupa = escutando; escuta = escutando ? Math.min(N * 1.5, escuta + passoT * (perto ? 230 : 620)) : Math.max(0, escuta - passoT * (perto ? 400 : 1400));
-  const alvo = foco && perto && fase === 'seca' && !escutando ? R.avalia(v, verbo, foco.c) : null, cel = alvo ? new Set(alvo.celulas) : null, podeAlvo = alvo?.ok && alvo.custo <= verba;
+  const alvo = foco && perto && fase === 'seca' && !escutando ? R.avalia(v, verbo, foco.c) : null, oferta = v.prop && fase === 'seca', cel = oferta ? (v.prop.set ||= new Set(v.prop.celulas)) : alvo ? new Set(alvo.celulas) : null, podeAlvo = oferta ? Math.sin(t * 5) > -.3 : alvo?.ok && alvo.custo <= verba;
   const mostraRio = verbo === 'abrir' && fase === 'seca', curva = D.curva(v.alt);
   const tinge = (k, i, j) => {
     const cx = i / P | 0, cy = j / P | 0, c = cy * L + cx, ch = v.chao[c], o = k * 3; let q = cor, u = o;
@@ -166,7 +181,7 @@ function quadro(t) {
       else if (D.VELHO[k] < 1.1) z = D.VELHO[k] > .95 ? K.prata : Math.sin(cy * 2 + t * 3 + D.VELHO[k] * 4) > .3 ? K.azul : K.azulE; else if (curva[k]) z = CURVA;
       if (z) { r = z[0]; g = z[1]; b = z[2]; } else { r = r * .2 + 8; g = g * .2 + 9; b = b * .2 + 12; }
     } else if (mostraRio && D.RIO.d[k] < .4 && ch !== 'rio' && (i + j) % 2 === 0 && Math.sin(D.RIO.s[k] * 4 - t * 4) > -.5) { r = K.azulC[0]; g = K.azulC[1]; b = K.azulC[2]; }
-    if (cel?.has(c)) { const x = i % P, y = j % P, fora = (a, b2) => a < 0 || b2 < 0 || a >= L || b2 >= L || !cel.has(id(a, b2)); if ((x === 0 && fora(cx - 1, cy)) || (x === 4 && fora(cx + 1, cy)) || (y === 0 && fora(cx, cy - 1)) || (y === 4 && fora(cx, cy + 1))) { const z = podeAlvo ? K.amar : K.verm; r = z[0]; g = z[1]; b = z[2]; } }
+    if (cel?.has(c)) { const x = i % P, y = j % P, fora = (a, b2) => a < 0 || b2 < 0 || a >= L || b2 >= L || !cel.has(id(a, b2)); if ((x === 0 && fora(cx - 1, cy)) || (x === 4 && fora(cx + 1, cy)) || (y === 0 && fora(cx, cy - 1)) || (y === 4 && fora(cx, cy + 1))) { const z = podeAlvo ? K.amar : oferta ? K.preto : K.verm; r = z[0]; g = z[1]; b = z[2]; } }
     RR = r > 255 ? 255 : r; GG = g > 255 ? 255 : g; BB = b > 255 ? 255 : b;
   };
   if (perto) {
@@ -193,6 +208,8 @@ function contas() { // o que custa caro: transito, aluguel, calor e mapinha
   $('#grau').textContent = quente.max.toFixed(1).replace('.', ',') + '°'; $('#praca').textContent = `na região mais quente: ${R.REGIOES[quente.pior]}`;
   $('#avisos').textContent = avisadas.length ? `Aluga-se: ${plural(avisadas.length, 'endereço', 'endereços')} no último aviso.` : 'Ninguém está com aviso de aluguel.';
   if (Object.keys(v.g.prot).length) $('#avisos').textContent += ` ${plural(G.vagas(v), 'vaga protegida', 'vagas protegidas')}.`;
+  solta_bichos(); const tem = zoo.filter(b => b.veio).length; $('#zoo summary').textContent = `Bichos: ${tem} de ${zoo.length} voltaram`;
+  $('#zoo ul').replaceChildren(...zoo.map(b => { const e = document.createElement('li'), n = Object.assign(document.createElement(b.veio ? 'button' : 'span'), { textContent: b.nome }); if (b.veio) n.onclick = () => { const a = soltos.find(q => q.nome === b.nome); if (a) { vai(a.x, a.y); a.para = null; a.espera = 5; a.pisca = performance.now() + 5000; } }; e.append(n, b.veio ? ' voltou.' : ` ${b.tem}${b.un || ''} de ${b.meta}${b.un || ''} ${b.quer}.`); return e; }));
   mapinha(); onde();
 }
 const reg = n => R.regiao(v.predios[n].y * L + v.predios[n].x);
@@ -202,14 +219,16 @@ function onde() {
 }
 function painel(logo = true) {
   const n = sim ? A.casasAlagadas(sim) : ultima ? A.casasAlagadas(ultima) : null, m = R.montes(v); if (logo) contas(); else sujo = performance.now() + 180;
-  $('#ano').textContent = `Ano ${ano}`; $('#fase').textContent = fase === 'chuva' ? 'Chuva' : garoa ? 'Garoa' : 'Seca';
+  $('#ano').textContent = ano <= G.PRAZO ? `Ano ${ano} de ${G.PRAZO}` : `Ano ${ano}, sem prazo`;
+  const falta = ano < G.PRAZO ? (G.MANDATO - ano % G.MANDATO) % G.MANDATO : -1, ap = Math.round(v.apoio); $('#apoio').textContent = `Apoio ${ap}%. ` + (v.cassado ? 'Você perdeu a eleição.' : falta < 0 || ano > G.PRAZO - G.MANDATO ? 'Não há mais eleição.' : falta ? `Eleição em ${plural(falta, 'ano', 'anos')}: precisa de ${G.MINIMO}%.` : `Eleição depois desta chuva: precisa de ${G.MINIMO}%.`); $('#apoio').className = !v.cassado && falta >= 0 && ap >= G.MINIMO ? '' : ano > G.PRAZO - G.MANDATO && !v.cassado ? '' : 'mau';
+  const of = fase === 'seca' ? v.prop : null; $('#proposta').hidden = !of; $('.verbos').hidden = !!of; if (of) { const p = PROPOSTAS[of.i], q = v.aceitas.length; $('#quem').textContent = p.quem; $('#titulo').textContent = p.titulo; $('#oque').textContent = p.texto; $('#sim').textContent = `Aceitar: ${p.obras} obras`; $('#conta').textContent = q ? `Você já aceitou ${q}. Com ${G.DEMAIS}, a cidade vira mais do mesmo.` : `Aceitar agrada agora. Recusar custa apoio.`; } $('#fase').textContent = fase === 'chuva' ? 'Chuva' : garoa ? 'Garoa' : 'Seca';
   $('#num').textContent = n ?? '…'; $('#frase').textContent = (n === 1 ? 'casa' : 'casas') + (fase === 'chuva' ? ' debaixo d’água' : n === 1 ? ' alagada na última chuva' : ' alagadas na última chuva');
   $('#foi').textContent = v.g.fora === 1 ? 'família foi embora' : 'famílias foram embora'; $('#fora').textContent = v.g.fora;
   $('#monte').className = m ? '' : 'nada'; $('#monte').textContent = m ? `Entulho na rua: ${m}. O cano perde ${Math.round(A.entope(v) * 100)}%.` : 'Sem entulho na rua.';
   $('#verba i').style.width = Math.min(100, verba / Math.max(G.VERBA, verba) * 100) + '%'; $('#sobra').textContent = verba;
   document.querySelectorAll('[data-verbo]').forEach(b => { b.setAttribute('aria-pressed', b.dataset.verbo === verbo); b.disabled = fase !== 'seca'; });
   $('#desfaz').disabled = fase !== 'seca' || !acoes.some(a => a[0] === ano);
-  $('#chove').textContent = fase === 'chuva' ? 'Pular para o fim' : 'Fazer chover'; $('#repete').disabled = fase !== 'seca' || !hist.length;
+  $('#chove').textContent = fase === 'chuva' ? 'Pular para o fim' : fase === 'fim' ? 'Ver o balanço' : of ? 'Responda à proposta antes' : 'Fazer chover'; $('#chove').disabled = !!of; $('#repete').disabled = fase !== 'seca' || !hist.length;
   const max = Math.max(1, ...hist.flatMap(h => [h.n, h.fora])), ini = Math.max(0, hist.length - 20);
   $('#hist').replaceChildren(...hist.slice(ini).map((h, i) => { const s = document.createElement('span'); s.title = `Ano ${ini + i + 1}: ${plural(h.n, 'casa alagada', 'casas alagadas')}, ${plural(h.fora, 'família fora', 'famílias fora')}, ${V.relogio(h.dia)} por dia, ${Math.round(h.grau)}°`; for (const [q, cl] of [[h.n, 'agua'], [h.fora, 'fora']]) { const e = document.createElement('i'); e.className = cl; e.style.height = Math.max(2, q / max * 44) + 'px'; s.append(e); } return s; }));
   $('#hist').setAttribute('aria-label', hist.map((h, i) => `ano ${i + 1}: ${h.n} alagadas, ${h.fora} fora`).join('; ') || 'Sem chuvas ainda'); $('#hbox').hidden = !hist.length;
@@ -223,6 +242,7 @@ const painelChuva = () => { const n = A.casasAlagadas(sim); $('#num').textConten
 let avisoT = 0; function diz(t, dura = 0) { $('#diz').textContent = t; avisoT = dura ? performance.now() + dura : 0; }
 const DICA = { quebrar: 'Clique ou arraste sobre rua, pátio ou quintal cimentado.', abrir: 'O pontilhado azul é o córrego no cano. Abra um trecho.', derrubar: 'Galpão, garagem e prédio vazio podem sair. O Elevado sai em 4 trechos, 6 obras cada.', plantar: 'Rua, pátio, lote ou jardim. A sombra chega inteira em 8 anos.', reformar: 'Prédio com X ou galpão vira moradia de aluguel protegido.', faixa: 'Clique ou arraste numa rua. Cada obra pinta um trecho de quatro células.', trilho: 'Cada trecho atravessa uma região e emenda no vizinho. Demora 3 anos.', levar: 'Entulho entope o cano. O aterro cobra; jardim novo usa 2 caçambas de base.' };
 function dica() {
+  if (v.prop && fase === 'seca' && performance.now() >= avisoT) return diz('Os lugares da proposta piscam no mapa.');
   if (fase !== 'seca' || performance.now() < avisoT) return;
   if (!perto) return diz(foco ? `Clique para chegar perto: ${R.REGIOES[R.regiao(foco.c)]}.` : 'Esta é a cidade inteira. Clique numa região para trabalhar nela.');
   if (!foco) return diz(DICA[verbo]); const a = R.avalia(v, verbo, foco.c), n = v.dono[foco.c];
@@ -231,6 +251,7 @@ function dica() {
   diz(!a.ok ? a.texto : a.custo > verba ? `Custa ${a.custo}. Sobram ${verba} este ano.` : `${a.texto} Custa ${a.custo}.`);
 }
 function faz(c) {
+  if (v.prop) { dica(); return false; }
   const a = R.avalia(v, verbo, c); if (!a.ok || a.custo > verba) { dica(); return false; }
   G.obra(v, verbo, c); verba -= a.custo; acoes.push([ano, verbo, c]); Som.toc(verbo === 'derrubar' ? 16 : verbo === 'abrir' || verbo === 'reformar' || verbo === 'trilho' ? 9 : 5, verbo === 'derrubar' ? 2.6 : verbo === 'abrir' ? 1.5 : 1);
   if (verbo !== 'quebrar' || v.chao[c] !== 'patio') carros = carros.filter(k => id(Math.floor(k.x + .3), Math.floor(k.y + .3)) !== c);
@@ -238,25 +259,51 @@ function faz(c) {
 }
 // o que repintar depois de uma obra; o entulho pode cair um pouco longe
 const area = (b, a) => { const c = a.celulas[a.celulas.length >> 1]; return [c, b === 'trilho' ? 18 : b === 'derrubar' && a.custo === R.CUSTO.elevado ? 34 : b === 'plantar' || b === 'levar' ? 2 : b === 'faixa' ? 4 : 15]; };
+function responder(sim) {
+  if (!v.prop || fase !== 'seca') return; const i = v.prop.i, a = G.obra(v, sim ? 'aceitar' : 'recusar', i); verba -= a.custo; acoes.push([ano, sim ? 'aceitar' : 'recusar', i]); Som.toc(sim ? 12 : 3, sim ? 2 : 1); redesenha(); if (sim) { estaciona(); viajantes = []; } guarda(); painel(); diz(a.texto, 6000);
+}
 function desfaz() { if (fase !== 'seca' || acoes.at(-1)?.[0] !== ano) return; acoes.pop(); refaz(); redesenha(); estaciona(); Som.toc(4, .8); guarda(); painel(false); dica(); }
 
 // ---------- a chuva ----------
 let rever = null, resto = 0, rapido = false, lembra = null;
 function chover(repetir) {
-  if (fase !== 'seca') return; Som.acorda(); escutando = null; garoa = false; mudancas = []; lembra = null; rapido = false; if (sujo) contas();
+  if (fase !== 'seca' || (v.prop && !repetir)) return; Som.acorda(); escutando = null; garoa = false; mudancas = []; lembra = null; rapido = false; if (sujo) contas();
   if (repetir) { rever = v; v = valeEm(ano - 1); redesenha(); }
   estaciona(); fase = 'chuva'; sim = A.novaChuva(v); resto = 0; painel(); diz(repetir ? 'A última chuva, de novo.' : 'Agora é só olhar.');
 }
 function acabou() {
   const n = A.casasAlagadas(sim), antes = hist.length ? hist.at(-1).n : ultima ? A.casasAlagadas(ultima) : n, denovo = !!rever; let r = null; ultima = sim; marca(sim); destino(sim); sim = null; fase = 'seca';
   if (rever) { v = rever; rever = null; }
-  else { const al = [], dia = V.transito(v).dia, grau = calor(v).max; ultima.alagou.forEach((x, k) => { if (x) al.push(k); }); r = G.viraAno(v, marcadas(al)); hist.push({ n, fora: v.g.fora, al, dia, grau }); ano++; R.envelhece(v); verba += G.verbaDoAno(r, v, dia); guarda(); muda(r.sairam); }
-  redesenha(); estaciona(); const fim = G.desfecho(n, v, hist.at(-1)?.dia ?? G.HOJE, hist.at(-1)?.grau ?? 99); garoa = fim === 'garoa'; painel();
+  else { const al = [], dia = V.transito(v).dia, grau = calor(v).max; ultima.alagou.forEach((x, k) => { if (x) al.push(k); }); r = G.fechaAno(v, { n, al: marcadas(al), dia, grau }); hist.push({ n, fora: v.g.fora, al, dia, grau }); ano++; verba += r.verba; guarda(); muda(r.sairam); }
+  redesenha(); estaciona(); const eraGaroa = garoaAntes, fz = hist.length ? G.final(v, hist.at(-1)) : null, fim = fz === 'enchente' ? null : fz; garoa = garoaAntes = fim === 'garoa'; if (v.cassado) fase = 'fim'; painel();
   if (denovo) return diz('Foi assim.', 3000);
-  const chuva = n === 0 ? 'Nenhuma casa alagou.' : fim ? `Só ${plural(n, 'casa alagou', 'casas alagaram')}.` : n < antes ? `${plural(antes - n, 'casa alagada', 'casas alagadas')} a menos.` : n > antes ? `${plural(n - antes, 'casa alagada', 'casas alagadas')} a mais.` : 'A enchente foi igual.';
-  const povo = fim === 'garoa' ? ' Quase todo mundo ficou, chega mais cedo em casa e anda na sombra. Agora é só garoa.' : fim === 'travada' ? ` Mas a cidade travou: ${V.relogio(hist.at(-1).dia)} por dia no transporte.` : fim === 'mesmo' ? ` Mas ninguém chega mais cedo: ${V.relogio(hist.at(-1).dia)} por dia. Falta transporte.` : fim === 'estufa' ? ` Mas falta sombra: ${Math.round(hist.at(-1).grau)}° em ${R.REGIOES[quente.pior]}. Árvore leva 8 anos.` : fim ? ` Mas ${v.g.fora} famílias de antes não moram mais aqui. Com vaga protegida, elas voltam.` : r.foi ? ` ${plural(r.foi, 'família não pôde', 'famílias não puderam')} pagar o aluguel e foi embora.`.replace('puderam pagar o aluguel e foi', 'puderam pagar o aluguel e foram') : r.voltaram ? ` ${plural(r.voltaram, 'família voltou', 'famílias voltaram')} para o bairro.` : r.abrigadas ? ` ${plural(r.abrigadas, 'família mudou', 'famílias mudaram')} para moradia protegida.` : r.avisos ? ` O bairro melhorou e ${plural(r.avisos, 'endereço recebeu', 'endereços receberam')} aviso de aluguel.` : '';
-  diz(chuva + povo, 12000);
+  const chuva = n === 0 ? 'Nenhuma casa alagou.' : fim && n <= G.SECO ? `Só ${plural(n, 'casa alagou', 'casas alagaram')}.` : n < antes ? `${plural(antes - n, 'casa alagada', 'casas alagadas')} a menos.` : n > antes ? `${plural(n - antes, 'casa alagada', 'casas alagadas')} a mais.` : 'A enchente foi igual.';
+  const voto = r.eleicao ? ` Eleição: você ficou, com ${Math.round(v.apoio)}% de apoio.` : '', bicho = v.bichos > bichosAntes ? ' Voltou bicho novo.' : ''; bichosAntes = v.bichos;
+  if (v.cassado || (garoa && !eraGaroa) || hist.length === G.PRAZO) setTimeout(balanco, 1600);
+  const povo = fim === 'garoa' ? ' Quase todo mundo ficou, chega mais cedo em casa e anda na sombra. Agora é só garoa.' : fim === 'cassado' ? ` Mas a eleição veio com ${Math.round(v.apoio)}% de apoio, e era preciso ${G.MINIMO}%.` : fim === 'mais' ? ` Mas você aceitou ${v.aceitas.length} propostas, e a cidade voltou a ser a de antes.` : fim === 'travada' ? ` Mas a cidade travou: ${V.relogio(hist.at(-1).dia)} por dia no transporte.` : fim === 'mesmo' ? ` Mas ninguém chega mais cedo: ${V.relogio(hist.at(-1).dia)} por dia. Falta transporte.` : fim === 'estufa' ? ` Mas falta sombra: ${Math.round(hist.at(-1).grau)}° em ${R.REGIOES[quente.pior]}. Árvore leva 8 anos.` : fim ? ` Mas ${v.g.fora} famílias de antes não moram mais aqui. Com vaga protegida, elas voltam.` : r.foi ? ` ${plural(r.foi, 'família não pôde', 'famílias não puderam')} pagar o aluguel e foi embora.`.replace('puderam pagar o aluguel e foi', 'puderam pagar o aluguel e foram') : r.voltaram ? ` ${plural(r.voltaram, 'família voltou', 'famílias voltaram')} para o bairro.` : r.abrigadas ? ` ${plural(r.abrigadas, 'família mudou', 'famílias mudaram')} para moradia protegida.` : r.avisos ? ` O bairro melhorou e ${plural(r.avisos, 'endereço recebeu', 'endereços receberam')} aviso de aluguel.` : '';
+  diz(chuva + povo + voto + bicho, 12000);
 }
+let garoaAntes = false, bichosAntes = 0;
+const FIM = {
+  garoa: ['Garoa', 'Choveu a tarde inteira e ninguém subiu no telhado. A água achou o caminho antigo, e quem morava aqui continua aqui. É só garoa.'],
+  condominio: ['Condomínio-parque', 'O rio corre limpo, o jardim está lindo e a portaria não conhece ninguém que morava aqui.'],
+  travada: ['Cidade travada', 'A pista saiu antes de o ônibus chegar. Tem fila até para ver o rio.'],
+  mesmo: ['O mesmo ônibus das cinco', 'Nada alaga mais. Todo mundo vê isso da janela do ônibus, por horas, igual a antes.'],
+  estufa: ['Estufa', 'A água foi embora e a sombra não chegou. Árvore não aceita prazo de mandato.'],
+  mais: ['Mais do mesmo', 'Você disse sim para quase todo mundo. Tem pista nova, vaga nova e torre nova. É a cidade que você recebeu, com outra placa.'],
+  enchente: ['A água voltou', 'Vinte anos de obra e ainda tem sofá em cima da laje. O rio não leu o projeto.'],
+  cassado: ['Sem mandato', 'A apuração acabou cedo. Quem ganhou prometeu uma avenida.'],
+};
+function balanco() {
+  const h = hist.at(-1), f = G.final(v, h), d = $('#fim'); if (d.open || fase === 'chuva') return; $('#fimNome').textContent = FIM[f][0]; $('#fimTexto').textContent = FIM[f][1]; $('#fimQuando').textContent = `Depois de ${plural(hist.length, 'ano', 'anos')}`;
+  $('#fimTabela').replaceChildren(...[['Casas alagadas', G.N0, h.n], ['Famílias fora', 0, h.fora], ['Tempo por dia', V.relogio(G.HOJE), V.relogio(h.dia)], ['Região mais quente', Math.round(G.QUENTE) + '°', Math.round(h.grau) + '°'], ['Bichos', 0, v.bichos], ['Propostas aceitas', 0, v.aceitas.length]].map(l => { const e = document.createElement('tr'); l.forEach((q, i) => e.append(Object.assign(document.createElement(i ? 'td' : 'th'), { textContent: q }))); return e; }));
+  $('#segue').textContent = v.cassado ? 'Olhar a cidade' : 'Continuar a cidade'; d.showModal();
+}
+$('#segue').onclick = () => $('#fim').close();
+$('#volta').onclick = () => { const a = Math.max(1, ano - G.MANDATO); $('#fim').close(); acoes = acoes.filter(q => q[0] < a); hist = hist.slice(0, a - 1); ano = a; comeca(); guarda(); };
+$('#nova').onclick = () => { $('#fim').close(); $('#zera').click(); };
+$('#sim').onclick = () => responder(true); $('#nao').onclick = () => responder(false);
+$('#ver').onclick = () => { const l = v.prop?.celulas; if (l) { const c = l[l.length >> 1]; vai(c % L, c / L | 0); } };
 
 // ---------- entrada ----------
 function celula(e) {
@@ -278,13 +325,14 @@ document.querySelectorAll('[data-verbo]').forEach(b => { b.onclick = () => { ver
 const ouvir = l => { if (fase !== 'seca' && l) return; if (l && l !== lupa) escuta = 0; escutando = l; for (const [b, q] of LUPAS) b.classList.toggle('sim', l === q); if (l) { Som.acorda(); diz(l === 'rio' ? 'Três córregos no cano e o leito antigo do rio, antes de ser retificado. As linhas são a altura.' : l === 'aluguel' ? 'Verde tem folga, amarelo está no limite, vermelho sai este ano. Azul é protegida. Branco já saiu.' : l === 'calor' ? 'O chão numa tarde de verão. Azul e verde são frescos; laranja e vermelho passam de 43°.' : 'Verde anda, amarelo aperta, vermelho parou. Azul é faixa de ônibus, branco é trilho.', l === 'rio' ? 2500 : 5000); } };
 const LUPAS = [[$('#escuta'), 'rio'], [$('#aluguel'), 'aluguel'], [$('#transito'), 'transito'], [$('#calor'), 'calor']];
 for (const [b, q] of LUPAS) { b.onpointerdown = e => { b.setPointerCapture(e.pointerId); mira = perto ? [camX + JAN / 2, camY + JAN / 2] : [N / 2, N / 2]; ouvir(q); }; b.onpointerup = b.onpointercancel = b.onblur = () => ouvir(null); b.oncontextmenu = e => e.preventDefault(); b.onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); e.stopPropagation(); ouvir(q); } }; b.onkeyup = () => ouvir(null); }
-$('#chove').onclick = () => { if (fase === 'chuva') rapido = true; else chover(false); };
+$('#chove').onclick = () => { if (fase === 'fim') balanco(); else if (fase === 'chuva') rapido = true; else chover(false); };
 $('#repete').onclick = () => chover(true); $('#desfaz').onclick = desfaz;
 $('#som').onclick = () => { Som.acorda(); $('#som').textContent = Som.alterna() ? 'Som ligado' : 'Som desligado'; };
-$('#zera').onclick = () => { if (fase !== 'seca' || !confirm('Voltar ao ano 1 e perder esta cidade?')) return; acoes = []; ano = 1; hist = []; garoa = false; comeca(); guarda(); };
+$('#zera').onclick = () => { if (fase === 'chuva' || !confirm('Voltar ao ano 1 e perder esta cidade?')) return; acoes = []; ano = 1; hist = []; garoa = false; comeca(); guarda(); };
 // clique de mouse nao prende o foco: a barra de espaco continua sendo escutar
 document.addEventListener('click', e => { if (e.detail) e.target.closest?.('button')?.blur(); });
 addEventListener('keydown', e => {
+  if ($('#fim').open) return;
   if (e.metaKey || e.ctrlKey || e.altKey) { if (e.key === 'z') { e.preventDefault(); desfaz(); } return; }
   const nb = document.activeElement?.tagName === 'BUTTON';
   if (e.key === ' ') { if (nb) return; e.preventDefault(); if (!e.repeat) ouvir('rio'); }
@@ -306,8 +354,8 @@ function icone(c, qual) {
 
 // ---------- vida ----------
 function comeca() {
-  marco = null; refaz(); ultima = null; manchaDe.fill(0); lembra = A.novaChuva(ano === 1 ? G.novaCidade() : valeEm(ano - 1)); // a ultima chuva e refeita aos poucos, enquanto a cidade ja aparece
-  garoa = ano > 1 && G.desfecho(hist.at(-1).n, v, hist.at(-1).dia, hist.at(-1).grau) === 'garoa'; mudancas = []; viajantes = []; bondes = []; velha = null; redesenha(); vez.fill(0); estaciona(); painel(); dica();
+  marco = null; refaz(); fase = v.cassado ? 'fim' : 'seca'; soltos = []; bichosAntes = v.bichos; ultima = null; manchaDe.fill(0); lembra = A.novaChuva(ano === 1 ? G.novaCidade() : valeEm(ano - 1)); // a ultima chuva e refeita aos poucos, enquanto a cidade ja aparece
+  garoa = ano > 1 && G.final(v, hist.at(-1)) === 'garoa'; garoaAntes = garoa; mudancas = []; viajantes = []; bondes = []; velha = null; redesenha(); vez.fill(0); estaciona(); painel(); dica();
 }
 function relembra() { const ate = performance.now() + Math.max(14, Math.min(70, passoT * 450)); while (performance.now() < ate && lembra.t < A.DURACAO) for (let i = 0; i < 6; i++) A.passo(lembra); if (lembra.t >= A.DURACAO) { ultima = lembra; lembra = null; marca(ultima); destino(ultima); painel(); } }
 comeca();
@@ -316,9 +364,9 @@ function vive(ms) {
   requestAnimationFrame(vive); const dt = Math.min(.1, (ms - ant) / 1000); if (dt < .036) return; ant = ms; passoT = dt;
   if (lembra) relembra(); if (sujo && ms > sujo && !pincel) contas();
   if (sim) { resto += dt * RITMO / A.DT; if (rapido) { const ate = performance.now() + 45; resto = 0; while (sim.t < A.DURACAO && performance.now() < ate) A.passo(sim); } for (; resto >= 1 && sim.t < A.DURACAO; resto--) A.passo(sim); boia(sim, dt); painelChuva(); $('#hora').style.width = sim.t / A.DURACAO * 100 + '%'; }
-  if (!sim) { trafega(dt); if (mudancas.length) anda(dt); }
+  if (!sim) { trafega(dt); passeia(dt); if (zoo[3]?.veio && Math.random() < dt / 14) Som.canta(); if (mudancas.length) anda(dt); }
   let agua = 0; if (sim) for (let c = 0; c < L * L; c++) agua += Math.abs(sim.qx[c]); Som.ambiente(sim ? A.pulso(sim.t) / 1.57 : garoa ? .1 : 0, escutando ? .5 : Math.min(1, agua / 900));
   quadro(ms / 1000); if (sim && sim.t >= A.DURACAO) { acabou(); $('#hora').style.width = 0; } if (!sim && avisoT && ms > avisoT) { avisoT = 0; dica(); }
 }
 requestAnimationFrame(vive);
-window.garoaTeste = { faz: (b, c) => { verbo = b; return faz(c); }, get estado() { return { ano, verba, fase, hist: hist.map(h => h.n + '/' + h.fora), fora: v.g.fora, dia: V.relogio(traf.dia), elev: v.elev.filter(Boolean).length, andando: viajantes.length, avisos: avisadas.length, entulho: R.montes(v), grau: quente?.max, perto, acoes: acoes.length, garoa }; }, quadro, ate(t) { while (sim && sim.t < t) A.passo(sim); }, vai, longe, ano(faca) { faca?.(); chover(false); this.ate(A.DURACAO); acabou(); return this.estado; }, get v() { return v; } };
+window.garoaTeste = { faz: (b, c) => { verbo = b; return faz(c); }, get estado() { return { ano, verba, fase, hist: hist.map(h => h.n + '/' + h.fora), fora: v.g.fora, dia: V.relogio(traf.dia), elev: v.elev.filter(Boolean).length, andando: viajantes.length, avisos: avisadas.length, entulho: R.montes(v), grau: quente?.max, perto, apoio: Math.round(v.apoio), prop: v.prop && PROPOSTAS[v.prop.i].id, aceitas: v.aceitas.length, bichos: v.bichos, cassado: v.cassado, acoes: acoes.length, garoa }; }, quadro, ate(t) { while (sim && sim.t < t) A.passo(sim); }, responder, balanco, get zoo() { return zoo.map(b => [b.nome, b.tem, b.meta]); }, vai, longe, ano(faca) { faca?.(); chover(false); this.ate(A.DURACAO); acabou(); return this.estado; }, get v() { return v; } };
