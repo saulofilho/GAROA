@@ -4,7 +4,7 @@ export { L, CEL, AREA, id, hash, regiao, REGIOES, CORREGO, CORREGOS, NO_CORREGO,
 export const FUNDO = { rio: 2.2, canal: 2.4, lago: 3, piscina: 3.5 };
 export function novaTerra() {
   const m = novoMapa(), n = L * L;
-  return { ...m, vivo: m.predios.map(() => true), refo: m.predios.map(() => false), entulho: new Int16Array(n), faixa: new Uint8Array(n), trilho: [], tri: new Uint8Array(n), plantio: new Uint8Array(n), elev: [true, true, true, true], ano: 1, apoio: 50, extra: { ol: 0, sn: 0 }, prop: null, viu: [], aceitas: [], bichos: 0, cassado: false };
+  return { ...m, vivo: m.predios.map(() => true), refo: m.predios.map(() => false), entulho: new Int16Array(n), faixa: new Uint8Array(n), trilho: [], tri: new Uint8Array(n), plantio: new Uint8Array(n), elev: [true, true, true, true], ano: 1, apoio: 50, extra: { ol: 0, sn: 0 }, prop: null, viu: [], aceitas: [], bichos: 0, cassado: false, bonus: 0, bonusAno: 0, pragas: [] };
 }
 export const mora = (v, n) => v.predios[n].casa || v.refo[n];
 export const montes = v => v.entulho.reduce((a, b) => a + b, 0);

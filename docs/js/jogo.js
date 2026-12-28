@@ -7,12 +7,16 @@ import { PROPOSTAS } from './sim/propostas.js';
 import { BICHOS, vePorPerto } from './sim/bichos.js';
 import * as D from './tela/pedra.js';
 import * as Som from './tela/som.js';
+import { BONUS } from './sim/bonus.js';
+import * as B from './tela/bonus.js';
+import { PASSOS } from './tela/guia.js';
+import { tr, vigia, troca, idioma, faltam } from './textos.js';
 import { letreiro } from '../moodboard/calcada.js';
 const { L, id, hash } = R, { K, P, MOLD, JAN, S, E, N, T, cor, teto, ponte } = D;
 const $ = s => document.querySelector(s), calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const cv = $('#mapa'), ctx = cv.getContext('2d'); cv.width = cv.height = T;
 const malha = D.tesselar(), img = ctx.createImageData(T, T), NN = N * N;
-letreiro($('#nome'));
+letreiro($('#nome')); vigia(document.body);
 
 // ---------- estado: tudo sai da lista de acoes ----------
 const CHAVE = 'garoa-cidade-2';
@@ -31,7 +35,7 @@ try { const g = JSON.parse(localStorage.getItem(CHAVE)); if (g?.ano >= 1 && g.an
 // ---------- camera: a cidade inteira ou uma janela de 32 x 32 celulas ----------
 let perto = false, camX = 160, camY = 160; // em pedras
 const limita = q => Math.max(0, Math.min(N - JAN, Math.round(q)));
-function vai(x, y) { perto = true; camX = limita(x * P - JAN / 2); camY = limita(y * P - JAN / 2); ultimo.fill(-1); emoldura(); mapinha(); onde(); }
+function vai(x, y) { perto = true; camX = limita(x * P - JAN / 2); camY = limita(y * P - JAN / 2); ultimo.fill(-1); emoldura(); mapinha(); onde(); if (passo === 2) guia(); }
 function longe() { perto = false; mapinha(); onde(); dica(); }
 const mini = $('#mini'), mctx = mini.getContext('2d'); mini.width = mini.height = N / 2;
 function mapinha() {
@@ -135,10 +139,12 @@ const LARANJA = [222, 118, 44], CURVA = [128, 130, 132];
 let sim = null, escuta = 0, escutando = null, lupa = 'rio', corCasa = [], avisadas = [], foco = null, mira = [N / 2, N / 2], garoa = false, passoT = .04, breu = 0, quadroN = 0;
 let RR = 0, GG = 0, BB = 0, limpo = 0, quente = null;
 const prof = new Float64Array(L * L), dx = new Float64Array(L * L), dy = new Float64Array(L * L);
+const poe = (x, y, q) => { if (x >= 0 && y >= 0 && x < N && y < N) { const k = y * N + x; sobre[k] = q; topo[k] = 1; } };
 function quadro(t) {
   quadroN++; sobre.fill(null); topo.fill(0);
   const s = sim, forca = s ? A.pulso(s.t) / 1.57 : 0, chovendo = s ? forca : 0;
-  if (!s) { poeTrafego(); poeBichos(); }
+  if (!s) { poeTrafego(); if (!evento) poeBichos(); }
+  if (evento) B.desenha(evento, evento.t, poe);
   for (const a of carros) { if (!s && a.rua) continue; const x = Math.round(a.x * P), y = Math.round(a.y * P), w = a.deitado ? 4 : 2, h = a.deitado ? 2 : 4; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const X = x + i, Y = y + j; if (X >= 0 && Y >= 0 && X < N && Y < N && !teto[Y * N + X]) { const m = a.deitado ? i : j; sobre[Y * N + X] = m === 1 ? (a.cor === K.preto ? K.cinza : K.preto) : a.cor; } } }
   if (!s) {
     for (const m of mudancas) { const x = Math.round(m.x * P) + (m.deitado ? 0 : 1), y = Math.round(m.y * P) + (m.deitado ? 1 : 0), w = m.deitado ? 5 : 3, h = m.deitado ? 3 : 5; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const X = x + i, Y = y + j; if (X < 0 || Y < 0 || X >= N || Y >= N) continue; const a = m.deitado ? i : j, frente = m.s > 0 ? a === 4 : a === 0; sobre[Y * N + X] = frente ? K.verm : (a === 2 ? K.barro2 : K.branco); topo[Y * N + X] = 1; } }
@@ -151,7 +157,7 @@ function quadro(t) {
   }
   breu += ((s ? .24 : 0) - breu) * .12; const luz = 1 - Math.round(breu * 50) / 50;
   if (escutando) lupa = escutando; escuta = escutando ? Math.min(N * 1.5, escuta + passoT * (perto ? 230 : 620)) : Math.max(0, escuta - passoT * (perto ? 400 : 1400));
-  const alvo = foco && perto && fase === 'seca' && !escutando ? R.avalia(v, verbo, foco.c) : null, oferta = v.prop && fase === 'seca', cel = oferta ? (v.prop.set ||= new Set(v.prop.celulas)) : alvo ? new Set(alvo.celulas) : null, podeAlvo = oferta ? Math.sin(t * 5) > -.3 : alvo?.ok && alvo.custo <= verba;
+  const alvo = foco && perto && fase === 'seca' && !escutando ? R.avalia(v, verbo, foco.c) : null, oferta = v.prop && fase === 'seca', cel = oferta ? (v.prop.set ||= new Set(v.prop.celulas)) : !alvo?.ok && guiaCel && fase === 'seca' ? guiaCel : alvo ? new Set(alvo.celulas) : null, podeAlvo = oferta || (cel && cel === guiaCel) ? Math.sin(t * 5) > -.3 : alvo?.ok && alvo.custo <= verba;
   const mostraRio = verbo === 'abrir' && fase === 'seca', curva = D.curva(v.alt);
   const tinge = (k, i, j) => {
     const cx = i / P | 0, cy = j / P | 0, c = cy * L + cx, ch = v.chao[c], o = k * 3; let q = cor, u = o;
@@ -181,18 +187,20 @@ function quadro(t) {
       else if (D.VELHO[k] < 1.1) z = D.VELHO[k] > .95 ? K.prata : Math.sin(cy * 2 + t * 3 + D.VELHO[k] * 4) > .3 ? K.azul : K.azulE; else if (curva[k]) z = CURVA;
       if (z) { r = z[0]; g = z[1]; b = z[2]; } else { r = r * .2 + 8; g = g * .2 + 9; b = b * .2 + 12; }
     } else if (mostraRio && D.RIO.d[k] < .4 && ch !== 'rio' && (i + j) % 2 === 0 && Math.sin(D.RIO.s[k] * 4 - t * 4) > -.5) { r = K.azulC[0]; g = K.azulC[1]; b = K.azulC[2]; }
-    if (cel?.has(c)) { const x = i % P, y = j % P, fora = (a, b2) => a < 0 || b2 < 0 || a >= L || b2 >= L || !cel.has(id(a, b2)); if ((x === 0 && fora(cx - 1, cy)) || (x === 4 && fora(cx + 1, cy)) || (y === 0 && fora(cx, cy - 1)) || (y === 4 && fora(cx, cy + 1))) { const z = podeAlvo ? K.amar : oferta ? K.preto : K.verm; r = z[0]; g = z[1]; b = z[2]; } }
+    if (cel?.has(c)) { const x = i % P, y = j % P, fora = (a, b2) => a < 0 || b2 < 0 || a >= L || b2 >= L || !cel.has(id(a, b2)); if ((x === 0 && fora(cx - 1, cy)) || (x === 4 && fora(cx + 1, cy)) || (y === 0 && fora(cx, cy - 1)) || (y === 4 && fora(cx, cy + 1))) { const z = podeAlvo ? K.amar : oferta || cel === guiaCel ? K.preto : K.verm; r = z[0]; g = z[1]; b = z[2]; } }
     RR = r > 255 ? 255 : r; GG = g > 255 ? 255 : g; BB = b > 255 ? 255 : b;
   };
+  const tr0 = evento && !calmo ? B.treme(evento, evento.t) : 0, sx = tr0 ? Math.round((Math.random() - .5) * 2 * tr0) : 0, sy = tr0 ? Math.round((Math.random() - .5) * 2 * tr0) : 0;
   if (perto) {
-    for (let y = 0; y < JAN; y++) for (let x = 0; x < JAN; x++) { const i = camX + x, j = camY + y; tinge(j * N + i, i, j); pinta((y + MOLD) * S + x + MOLD, RR, GG, BB); }
+    const ox = Math.max(0, Math.min(N - JAN, camX + sx)), oy = Math.max(0, Math.min(N - JAN, camY + sy));
+    for (let y = 0; y < JAN; y++) for (let x = 0; x < JAN; x++) { const i = ox + x, j = oy + y; tinge(j * N + i, i, j); pinta((y + MOLD) * S + x + MOLD, RR, GG, BB); }
     ctx.putImageData(img, 0, 0); return;
   }
   const passo = s ? 4 : 2, d = iimg.data; // de longe, uma parte das fileiras por quadro
   for (let j = quadroN % passo; j < N; j += passo) for (let i = 0; i < N; i++) { const k = j * N + i; tinge(k, i, j); const o = k * 4; d[o] = RR; d[o + 1] = GG; d[o + 2] = BB; }
-  ictx.putImageData(iimg, 0, 0); ctx.putImageData(img, 0, 0); const M = MOLD * E, W = T - 2 * M; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(inteira, M, M, W, W);
+  ictx.putImageData(iimg, 0, 0); ctx.putImageData(img, 0, 0); const M = MOLD * E, W = T - 2 * M; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(inteira, M + sx * 2, M + sy * 2, W, W);
   ctx.font = '600 30px Plex, sans-serif'; ctx.textBaseline = 'top';
-  R.REGIOES.forEach((n, z) => { const x = M + z % 3 * W / 3, y = M + (z / 3 | 0) * W / 3, aqui = foco && R.regiao(foco.c) === z; ctx.fillStyle = aqui ? '#f0bf3a' : '#1b1d22'; const l = ctx.measureText(n).width; ctx.fillRect(x + 10, y + 10, l + 20, 42); ctx.fillStyle = aqui ? '#1b1d22' : '#eeece4'; ctx.fillText(n, x + 20, y + 15); if (aqui) { ctx.lineWidth = 6; ctx.strokeStyle = '#f0bf3a'; ctx.strokeRect(x + 3, y + 3, W / 3 - 6, W / 3 - 6); } });
+  R.REGIOES.forEach((n0, z) => { const n = tr(n0); const x = M + z % 3 * W / 3, y = M + (z / 3 | 0) * W / 3, aqui = (foco && R.regiao(foco.c) === z) || (z === 4 && PASSOS[passo]?.ok && passo === 2 && Math.sin(t * 5) > -.3); ctx.fillStyle = aqui ? '#f0bf3a' : '#1b1d22'; const l = ctx.measureText(n).width; ctx.fillRect(x + 10, y + 10, l + 20, 42); ctx.fillStyle = aqui ? '#1b1d22' : '#eeece4'; ctx.fillText(n, x + 20, y + 15); if (aqui) { ctx.lineWidth = 6; ctx.strokeStyle = '#f0bf3a'; ctx.strokeRect(x + 3, y + 3, W / 3 - 6, W / 3 - 6); } });
 }
 
 // ---------- painel ----------
@@ -221,14 +229,15 @@ function painel(logo = true) {
   const n = sim ? A.casasAlagadas(sim) : ultima ? A.casasAlagadas(ultima) : null, m = R.montes(v); if (logo) contas(); else sujo = performance.now() + 180;
   $('#ano').textContent = ano <= G.PRAZO ? `Ano ${ano} de ${G.PRAZO}` : `Ano ${ano}, sem prazo`;
   const falta = ano < G.PRAZO ? (G.MANDATO - ano % G.MANDATO) % G.MANDATO : -1, ap = Math.round(v.apoio); $('#apoio').textContent = `Apoio ${ap}%. ` + (v.cassado ? 'Você perdeu a eleição.' : falta < 0 || ano > G.PRAZO - G.MANDATO ? 'Não há mais eleição.' : falta ? `Eleição em ${plural(falta, 'ano', 'anos')}: precisa de ${G.MINIMO}%.` : `Eleição depois desta chuva: precisa de ${G.MINIMO}%.`); $('#apoio').className = !v.cassado && falta >= 0 && ap >= G.MINIMO ? '' : ano > G.PRAZO - G.MANDATO && !v.cassado ? '' : 'mau';
-  const of = fase === 'seca' ? v.prop : null; $('#proposta').hidden = !of; $('.verbos').hidden = !!of; if (of) { const p = PROPOSTAS[of.i], q = v.aceitas.length; $('#quem').textContent = p.quem; $('#titulo').textContent = p.titulo; $('#oque').textContent = p.texto; $('#sim').textContent = `Aceitar: ${p.obras} obras`; $('#conta').textContent = q ? `Você já aceitou ${q}. Com ${G.DEMAIS}, a cidade vira mais do mesmo.` : `Aceitar agrada agora. Recusar custa apoio.`; } $('#fase').textContent = fase === 'chuva' ? 'Chuva' : garoa ? 'Garoa' : 'Seca';
+  const of = fase === 'seca' ? v.prop : null; $('#proposta').hidden = !of; $('.verbos').hidden = !!of; if (of && passo >= 0) $('#proposta').hidden = passo === PASSOS.length - 1;
+  document.querySelectorAll('[data-bonus]').forEach(b => b.disabled = fase !== 'seca' || !!of || v.bonusAno === ano); if (of) { const p = PROPOSTAS[of.i], q = v.aceitas.length; $('#quem').textContent = p.quem; $('#titulo').textContent = p.titulo; $('#oque').textContent = p.texto; $('#sim').textContent = `Aceitar: ${p.obras} obras`; $('#conta').textContent = q ? `Você já aceitou ${q}. Com ${G.DEMAIS}, a cidade vira mais do mesmo.` : `Aceitar agrada agora. Recusar custa apoio.`; } $('#fase').textContent = fase === 'chuva' ? 'Chuva' : garoa ? 'Garoa' : 'Seca';
   $('#num').textContent = n ?? '…'; $('#frase').textContent = (n === 1 ? 'casa' : 'casas') + (fase === 'chuva' ? ' debaixo d’água' : n === 1 ? ' alagada na última chuva' : ' alagadas na última chuva');
   $('#foi').textContent = v.g.fora === 1 ? 'família foi embora' : 'famílias foram embora'; $('#fora').textContent = v.g.fora;
   $('#monte').className = m ? '' : 'nada'; $('#monte').textContent = m ? `Entulho na rua: ${m}. O cano perde ${Math.round(A.entope(v) * 100)}%.` : 'Sem entulho na rua.';
   $('#verba i').style.width = Math.min(100, verba / Math.max(G.VERBA, verba) * 100) + '%'; $('#sobra').textContent = verba;
   document.querySelectorAll('[data-verbo]').forEach(b => { b.setAttribute('aria-pressed', b.dataset.verbo === verbo); b.disabled = fase !== 'seca'; });
   $('#desfaz').disabled = fase !== 'seca' || !acoes.some(a => a[0] === ano);
-  $('#chove').textContent = fase === 'chuva' ? 'Pular para o fim' : fase === 'fim' ? 'Ver o balanço' : of ? 'Responda à proposta antes' : 'Fazer chover'; $('#chove').disabled = !!of; $('#repete').disabled = fase !== 'seca' || !hist.length;
+  $('#chove').textContent = fase === 'chuva' ? 'Pular para o fim' : fase === 'fim' ? 'Ver o balanço' : fase === 'bonus' ? 'Agora é só olhar.' : of ? 'Responda à proposta antes' : 'Fazer chover'; $('#chove').disabled = !!of || fase === 'bonus'; $('#lingua').disabled = fase === 'chuva' || fase === 'bonus'; guia(); $('#repete').disabled = fase !== 'seca' || !hist.length;
   const max = Math.max(1, ...hist.flatMap(h => [h.n, h.fora])), ini = Math.max(0, hist.length - 20);
   $('#hist').replaceChildren(...hist.slice(ini).map((h, i) => { const s = document.createElement('span'); s.title = `Ano ${ini + i + 1}: ${plural(h.n, 'casa alagada', 'casas alagadas')}, ${plural(h.fora, 'família fora', 'famílias fora')}, ${V.relogio(h.dia)} por dia, ${Math.round(h.grau)}°`; for (const [q, cl] of [[h.n, 'agua'], [h.fora, 'fora']]) { const e = document.createElement('i'); e.className = cl; e.style.height = Math.max(2, q / max * 44) + 'px'; s.append(e); } return s; }));
   $('#hist').setAttribute('aria-label', hist.map((h, i) => `ano ${i + 1}: ${h.n} alagadas, ${h.fora} fora`).join('; ') || 'Sem chuvas ainda'); $('#hbox').hidden = !hist.length;
@@ -264,12 +273,39 @@ function responder(sim) {
 }
 function desfaz() { if (fase !== 'seca' || acoes.at(-1)?.[0] !== ano) return; acoes.pop(); refaz(); redesenha(); estaciona(); Som.toc(4, .8); guarda(); painel(false); dica(); }
 
+// ---------- bonus ----------
+let evento = null;
+function bonus(qual) {
+  if (fase !== 'seca' || v.prop || v.bonusAno === ano) return; Som.acorda(); escutando = null; const c = perto ? id((camX + JAN / 2) / P | 0, (camY + JAN / 2) / P | 0) : id(14 + hash(ano, acoes.length, 71) * 68 | 0, 14 + hash(ano, acoes.length, 72) * 68 | 0);
+  const a = G.obra(v, qual, c); if (!a.ok) return diz(a.texto, 4000); acoes.push([ano, qual, c]); guarda(); fase = 'bonus'; evento = { id: qual, c, onde: a.onde, ninho: a.ninho, t: 0, texto: a.texto }; vez.fill(0); redesenha(); const t0 = performance.now() / 1000; for (let k = 0; k < NN; k++) if (vez[k]) vez[k] = t0 + B.quando(evento, k % N, k / N | 0);
+  Som.bonus(qual); painel(); diz(BONUS.find(b => b.id === qual).nome + '.', 60000);
+}
+function passaBonus(dt) { evento.t += dt; if (evento.t < B.DURA[evento.id]) return; const x = evento.texto; evento = null; fase = 'seca'; estaciona(); viajantes = []; painel(); diz(x, 12000); }
+document.querySelectorAll('[data-bonus]').forEach(b => b.onclick = () => bonus(b.dataset.bonus));
+
+// ---------- tutorial ----------
+let passo = -1, guiaCel = null, desde = 0, anoGuia = 0, ouviu = false;
+const visto = () => { try { return localStorage.getItem('garoa-guia'); } catch { return '1'; } }, feitas = q => Math.max(0, acoes.slice(desde).filter(a => a[1] === q).length);
+function vaiPasso(n) {
+  passo = n < PASSOS.length ? n : -1; guiaCel = null; desde = acoes.length; anoGuia = ano; ouviu = false; if (passo < 0 || n > 0) try { localStorage.setItem('garoa-guia', '1'); } catch { /* aparece de novo */ }
+  if (passo === 1 && perto) longe();
+  if (PASSOS[passo]?.verbo === 'reformar') { const l = v.predios.filter((p, i) => p.tipo === 'vazio' && v.vivo[i] && !v.refo[i]).sort((a, b) => Math.hypot(a.x - 48, a.y - 48) - Math.hypot(b.x - 48, b.y - 48)); if (l.length) { guiaCel = new Set(R.celulasDe(l[0])); vai(l[0].x + 1, l[0].y + 1); } }
+  painel(false);
+}
+function guia() {
+  let p = PASSOS[passo]; if (p && passo) { const q = { ouviu, noMeio: perto && R.regiao(id((camX + JAN / 2) / P | 0, (camY + JAN / 2) / P | 0)) === 4, choveu: ano > anoGuia && fase !== 'chuva' }; if (p.verbo ? feitas(p.verbo) >= p.n : p.ok?.(q)) { Som.toc(3, .7); return vaiPasso(passo + 1); } }
+  const ultimoP = passo === PASSOS.length - 1, mostra = !!p && fase !== 'chuva' && fase !== 'bonus' && (!v.prop || ultimoP); $('#guia').hidden = !mostra;
+  document.querySelectorAll('.guia').forEach(e => e.classList.remove('guia')); if (!mostra) return; const b = p.alvo ? $(p.alvo) : p.verbo && verbo !== p.verbo ? $(`[data-verbo=${p.verbo}]`) : null; b?.classList.add('guia');
+  $('#passo').hidden = !passo || ultimoP; $('#passo').textContent = `Passo ${passo} de ${PASSOS.length - 2}`; $('#guiaTitulo').textContent = p.titulo; $('#guiaTexto').textContent = p.texto; $('#guiaSim').hidden = !p.sim; if (p.sim) $('#guiaSim').textContent = p.sim; $('#guiaNao').hidden = ultimoP; $('#guiaNao').textContent = passo ? 'Pular tutorial' : 'Já sei jogar'; $('#guiaConta').textContent = p.verbo ? `${feitas(p.verbo)}/${p.n}` : '';
+}
+$('#guiaSim').onclick = () => vaiPasso(passo + 1); $('#guiaNao').onclick = () => vaiPasso(99); $('#tutorial').onclick = () => { if (fase === 'seca') vaiPasso(1); };
+
 // ---------- a chuva ----------
 let rever = null, resto = 0, rapido = false, lembra = null;
 function chover(repetir) {
   if (fase !== 'seca' || (v.prop && !repetir)) return; Som.acorda(); escutando = null; garoa = false; mudancas = []; lembra = null; rapido = false; if (sujo) contas();
   if (repetir) { rever = v; v = valeEm(ano - 1); redesenha(); }
-  estaciona(); fase = 'chuva'; sim = A.novaChuva(v); resto = 0; painel(); diz(repetir ? 'A última chuva, de novo.' : 'Agora é só olhar.');
+  estaciona(); fase = 'chuva'; sim = A.novaChuva(v); resto = 0; Som.trovao(); painel(); diz(repetir ? 'A última chuva, de novo.' : 'Agora é só olhar.');
 }
 function acabou() {
   const n = A.casasAlagadas(sim), antes = hist.length ? hist.at(-1).n : ultima ? A.casasAlagadas(ultima) : n, denovo = !!rever; let r = null; ultima = sim; marca(sim); destino(sim); sim = null; fase = 'seca';
@@ -296,9 +332,15 @@ const FIM = {
 };
 function balanco() {
   const h = hist.at(-1), f = G.final(v, h), d = $('#fim'); if (d.open || fase === 'chuva') return; $('#fimNome').textContent = FIM[f][0]; $('#fimTexto').textContent = FIM[f][1]; $('#fimQuando').textContent = `Depois de ${plural(hist.length, 'ano', 'anos')}`;
-  $('#fimTabela').replaceChildren(...[['Casas alagadas', G.N0, h.n], ['Famílias fora', 0, h.fora], ['Tempo por dia', V.relogio(G.HOJE), V.relogio(h.dia)], ['Região mais quente', Math.round(G.QUENTE) + '°', Math.round(h.grau) + '°'], ['Bichos', 0, v.bichos], ['Propostas aceitas', 0, v.aceitas.length]].map(l => { const e = document.createElement('tr'); l.forEach((q, i) => e.append(Object.assign(document.createElement(i ? 'td' : 'th'), { textContent: q }))); return e; }));
-  $('#segue').textContent = v.cassado ? 'Olhar a cidade' : 'Continuar a cidade'; d.showModal();
+  $('#fimTabela').replaceChildren(...[['Casas alagadas', G.N0, h.n], ['Famílias fora', 0, h.fora], ['Tempo por dia', V.relogio(G.HOJE), V.relogio(h.dia)], ['Região mais quente', Math.round(G.QUENTE) + '°', Math.round(h.grau) + '°'], ['Bichos', 0, v.bichos], ['Propostas aceitas', 0, v.aceitas.length], ...(v.bonus ? [['Bônus soltos', 0, v.bonus]] : [])].map(l => { const e = document.createElement('tr'); l.forEach((q, i) => e.append(Object.assign(document.createElement(i ? 'td' : 'th'), { textContent: q }))); return e; }));
+  $('#segue').textContent = v.cassado ? 'Olhar a cidade' : 'Continuar a cidade'; regua(); d.showModal();
 }
+// a regua do antes e depois, e a imagem para guardar
+const retrato = w => { const c = document.createElement('canvas'), g = c.getContext('2d'), d = g.createImageData(N, N); c.width = c.height = N; D.cidade(w); for (let k = 0; k < NN; k++) { d.data[k * 4] = cor[k * 3]; d.data[k * 4 + 1] = cor[k * 3 + 1]; d.data[k * 4 + 2] = cor[k * 3 + 2]; d.data[k * 4 + 3] = 255; } g.putImageData(d, 0, 0); return c; };
+let fotos = null; const corta = () => { const c = $('#regua'), g = c.getContext('2d'), x = Math.round($('#onderegua').value / 100 * N); g.drawImage(fotos[1], 0, 0); if (x) g.drawImage(fotos[0], 0, 0, x, N, 0, 0, x, N); g.fillStyle = '#f0bf3a'; g.fillRect(x - 2, 0, 4, N); };
+function regua() { const c = $('#regua'); c.width = c.height = N; fotos = [retrato(G.novaCidade()), retrato(v)]; $('#onderegua').value = 50; corta(); }
+$('#onderegua').oninput = corta;
+$('#salva').onclick = () => { const c = document.createElement('canvas'), g = c.getContext('2d'), m = 24, w = N * 1.5; c.width = w * 2 + m * 3; c.height = w + m * 2 + 92; g.fillStyle = '#eeece4'; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = 'high'; fotos.forEach((f, i) => g.drawImage(f, m + i * (w + m), m, w, w)); g.fillStyle = '#1b1d22'; g.font = '600 40px Plex, sans-serif'; g.fillText(`GAROA: ${$('#fimNome').textContent}`, m, w + m + 62); g.font = '400 26px Plex, sans-serif'; g.textAlign = 'right'; g.fillText($('#fimQuando').textContent, c.width - m, w + m + 60); const a = document.createElement('a'); a.download = 'garoa.png'; a.href = c.toDataURL('image/png'); a.click(); };
 $('#segue').onclick = () => $('#fim').close();
 $('#volta').onclick = () => { const a = Math.max(1, ano - G.MANDATO); $('#fim').close(); acoes = acoes.filter(q => q[0] < a); hist = hist.slice(0, a - 1); ano = a; comeca(); guarda(); };
 $('#nova').onclick = () => { $('#fim').close(); $('#zera').click(); };
@@ -322,13 +364,15 @@ cv.onpointermove = e => { if (arrasta) { const q = S / cv.getBoundingClientRect(
   dica(); };
 addEventListener('pointerup', () => { pincel = null; arrasta = null; }); cv.onpointercancel = () => pincel = null; cv.onpointerleave = () => { foco = null; dica(); onde(); };
 document.querySelectorAll('[data-verbo]').forEach(b => { b.onclick = () => { verbo = b.dataset.verbo; avisoT = 0; painel(); dica(); }; icone(b.querySelector('canvas'), b.dataset.verbo); b.querySelector('b').textContent = R.CUSTO[b.dataset.verbo]; });
-const ouvir = l => { if (fase !== 'seca' && l) return; if (l && l !== lupa) escuta = 0; escutando = l; for (const [b, q] of LUPAS) b.classList.toggle('sim', l === q); if (l) { Som.acorda(); diz(l === 'rio' ? 'Três córregos no cano e o leito antigo do rio, antes de ser retificado. As linhas são a altura.' : l === 'aluguel' ? 'Verde tem folga, amarelo está no limite, vermelho sai este ano. Azul é protegida. Branco já saiu.' : l === 'calor' ? 'O chão numa tarde de verão. Azul e verde são frescos; laranja e vermelho passam de 43°.' : 'Verde anda, amarelo aperta, vermelho parou. Azul é faixa de ônibus, branco é trilho.', l === 'rio' ? 2500 : 5000); } };
+const ouvir = l => { if (fase !== 'seca' && l) return; if (l && l !== lupa) escuta = 0; escutando = l; for (const [b, q] of LUPAS) b.classList.toggle('sim', l === q); if (!l && passo === 1 && ouviu) guia(); if (l) { Som.acorda(); if (l === 'rio') ouviu = true; diz(l === 'rio' ? 'Três córregos no cano e o leito antigo do rio, antes de ser retificado. As linhas são a altura.' : l === 'aluguel' ? 'Verde tem folga, amarelo está no limite, vermelho sai este ano. Azul é protegida. Branco já saiu.' : l === 'calor' ? 'O chão numa tarde de verão. Azul e verde são frescos; laranja e vermelho passam de 43°.' : 'Verde anda, amarelo aperta, vermelho parou. Azul é faixa de ônibus, branco é trilho.', l === 'rio' ? 2500 : 5000); } };
 const LUPAS = [[$('#escuta'), 'rio'], [$('#aluguel'), 'aluguel'], [$('#transito'), 'transito'], [$('#calor'), 'calor']];
 for (const [b, q] of LUPAS) { b.onpointerdown = e => { b.setPointerCapture(e.pointerId); mira = perto ? [camX + JAN / 2, camY + JAN / 2] : [N / 2, N / 2]; ouvir(q); }; b.onpointerup = b.onpointercancel = b.onblur = () => ouvir(null); b.oncontextmenu = e => e.preventDefault(); b.onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); e.stopPropagation(); ouvir(q); } }; b.onkeyup = () => ouvir(null); }
 $('#chove').onclick = () => { if (fase === 'fim') balanco(); else if (fase === 'chuva') rapido = true; else chover(false); };
+const cheia = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => diz('O navegador não deixou abrir em tela cheia.', 4000)); };
+$('#cheia').onclick = cheia; $('#cheia').hidden = !document.fullscreenEnabled; document.addEventListener('fullscreenchange', () => { const s = !!document.fullscreenElement; document.documentElement.classList.toggle('cheia', s); $('#cheia').textContent = s ? 'Sair da tela cheia' : 'Tela cheia'; });
 $('#repete').onclick = () => chover(true); $('#desfaz').onclick = desfaz;
-$('#som').onclick = () => { Som.acorda(); $('#som').textContent = Som.alterna() ? 'Som ligado' : 'Som desligado'; };
-$('#zera').onclick = () => { if (fase === 'chuva' || !confirm('Voltar ao ano 1 e perder esta cidade?')) return; acoes = []; ano = 1; hist = []; garoa = false; comeca(); guarda(); };
+$('#som').onclick = () => { Som.acorda(); $('#som').textContent = ['Tudo ligado', 'Sem trilha', 'Sem som'][Som.alterna()]; }; $('#lingua').onclick = troca; $('#lingua').textContent = idioma === 'en' ? 'Português' : 'English';
+$('#zera').onclick = () => { if (fase === 'chuva' || fase === 'bonus' || !confirm(tr('Voltar ao ano 1 e perder esta cidade?'))) return; acoes = []; ano = 1; hist = []; garoa = false; comeca(); guarda(); };
 // clique de mouse nao prende o foco: a barra de espaco continua sendo escutar
 document.addEventListener('click', e => { if (e.detail) e.target.closest?.('button')?.blur(); });
 addEventListener('keydown', e => {
@@ -339,6 +383,7 @@ addEventListener('keydown', e => {
   else if (e.key === 'a') { if (!e.repeat) ouvir('aluguel'); }
   else if (e.key === 't') { if (!e.repeat) ouvir('transito'); }
   else if (e.key === 'q') { if (!e.repeat) ouvir('calor'); }
+  else if (e.key === 'f') { if (!e.repeat) cheia(); }
   else if (e.key === 'm') perto ? longe() : vai((camX + JAN / 2) / P, (camY + JAN / 2) / P);
   else if ('12345678'.includes(e.key)) document.querySelectorAll('[data-verbo]')[e.key - 1].click();
   else if (e.key === 'z') desfaz(); else if (e.key === 'c') chover(false);
@@ -359,14 +404,17 @@ function comeca() {
 }
 function relembra() { const ate = performance.now() + Math.max(14, Math.min(70, passoT * 450)); while (performance.now() < ate && lembra.t < A.DURACAO) for (let i = 0; i < 6; i++) A.passo(lembra); if (lembra.t >= A.DURACAO) { ultima = lembra; lembra = null; marca(ultima); destino(ultima); painel(); } }
 comeca();
-let ant = 0; const RITMO = A.DURACAO / 26;
+let ant = 0, somT = 0; const RITMO = A.DURACAO / 26;
 function vive(ms) {
   requestAnimationFrame(vive); const dt = Math.min(.1, (ms - ant) / 1000); if (dt < .036) return; ant = ms; passoT = dt;
   if (lembra) relembra(); if (sujo && ms > sujo && !pincel) contas();
   if (sim) { resto += dt * RITMO / A.DT; if (rapido) { const ate = performance.now() + 45; resto = 0; while (sim.t < A.DURACAO && performance.now() < ate) A.passo(sim); } for (; resto >= 1 && sim.t < A.DURACAO; resto--) A.passo(sim); boia(sim, dt); painelChuva(); $('#hora').style.width = sim.t / A.DURACAO * 100 + '%'; }
-  if (!sim) { trafega(dt); passeia(dt); if (zoo[3]?.veio && Math.random() < dt / 14) Som.canta(); if (mudancas.length) anda(dt); }
-  let agua = 0; if (sim) for (let c = 0; c < L * L; c++) agua += Math.abs(sim.qx[c]); Som.ambiente(sim ? A.pulso(sim.t) / 1.57 : garoa ? .1 : 0, escutando ? .5 : Math.min(1, agua / 900));
+  if (!sim) { trafega(dt); passeia(dt); if (zoo[3]?.veio && !evento && Math.random() < dt / 14) Som.canta(); if (evento) passaBonus(dt); else { if (zoo[1]?.veio && Math.random() < dt / 11) Som.coaxa(); if (traf.dia > 150 && Math.random() < dt * (traf.dia - 150) / 260) Som.buzina(); } if (mudancas.length) anda(dt); }
+  let agua = 0; if (sim) for (let c = 0; c < L * L; c++) agua += Math.abs(sim.qx[c]); if (sim && Math.random() < dt / 9 * A.pulso(sim.t)) Som.trovao();
+  if ((somT -= dt) < 0) { somT = .2; let q = 0; if (perto) for (const c of R.CORREGO) if (v.chao[c] === 'rio' && Math.abs((c % L + .5) * P - camX - JAN / 2) < JAN / 2 && Math.abs(((c / L | 0) + .5) * P - camY - JAN / 2) < JAN / 2) q++; const h = hist.at(-1), claro = !h ? 0 : Math.max(0, Math.min(1, .34 * (1 - h.n / G.N0) + .33 * (G.HOJE - h.dia) / 30 + .33 * (G.QUENTE - h.grau) / 2.6)), chuva = sim ? A.pulso(sim.t) / 1.57 : garoa ? .1 : 0;
+    Som.ambiente(chuva, escutando ? .5 : Math.min(1, agua / 900), sim ? 0 : Math.min(1, q / 12), sim || evento ? .1 : Math.max(.12, Math.min(1, (traf.dia - 110) / 60))); Som.musica(garoa ? 1 : claro, chuva > .15 ? chuva : 0); }
   quadro(ms / 1000); if (sim && sim.t >= A.DURACAO) { acabou(); $('#hora').style.width = 0; } if (!sim && avisoT && ms > avisoT) { avisoT = 0; dica(); }
 }
+if (!acoes.length && ano === 1 && !visto()) vaiPasso(0);
 requestAnimationFrame(vive);
-window.garoaTeste = { faz: (b, c) => { verbo = b; return faz(c); }, get estado() { return { ano, verba, fase, hist: hist.map(h => h.n + '/' + h.fora), fora: v.g.fora, dia: V.relogio(traf.dia), elev: v.elev.filter(Boolean).length, andando: viajantes.length, avisos: avisadas.length, entulho: R.montes(v), grau: quente?.max, perto, apoio: Math.round(v.apoio), prop: v.prop && PROPOSTAS[v.prop.i].id, aceitas: v.aceitas.length, bichos: v.bichos, cassado: v.cassado, acoes: acoes.length, garoa }; }, quadro, ate(t) { while (sim && sim.t < t) A.passo(sim); }, responder, balanco, get zoo() { return zoo.map(b => [b.nome, b.tem, b.meta]); }, vai, longe, ano(faca) { faca?.(); chover(false); this.ate(A.DURACAO); acabou(); return this.estado; }, get v() { return v; } };
+window.garoaTeste = { bonus, adianta(s) { if (evento) { evento.t = s; for (let k = 0; k < NN; k++) if (vez[k]) vez[k] -= s; } }, faltam, vaiPasso, get passo() { return passo; }, faz: (b, c) => { verbo = b; return faz(c); }, get estado() { return { ano, verba, fase, hist: hist.map(h => h.n + '/' + h.fora), fora: v.g.fora, dia: V.relogio(traf.dia), elev: v.elev.filter(Boolean).length, andando: viajantes.length, avisos: avisadas.length, entulho: R.montes(v), grau: quente?.max, perto, apoio: Math.round(v.apoio), prop: v.prop && PROPOSTAS[v.prop.i].id, aceitas: v.aceitas.length, bichos: v.bichos, cassado: v.cassado, acoes: acoes.length, garoa }; }, quadro, ate(t) { while (sim && sim.t < t) A.passo(sim); }, responder, balanco, get zoo() { return zoo.map(b => [b.nome, b.tem, b.meta]); }, vai, longe, ano(faca) { faca?.(); chover(false); this.ate(A.DURACAO); acabou(); return this.estado; }, get v() { return v; } };

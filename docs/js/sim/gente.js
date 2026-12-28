@@ -4,6 +4,7 @@ import { V, transito } from './viagem.js';
 import { calor } from './calor.js';
 import { sorteia, responde } from './propostas.js';
 import { vePorPerto } from './bichos.js';
+import { BONUS, solta, nojo } from './bonus.js';
 import { L, novaTerra, hash, aplica, envelhece, regiao, trilhoPronto, ELEV_X, ELEV_Y } from './terreno.js';
 export const REGRA = { jardim: 4, rio: 5, teto: 75, alaga: 22, sobe: 14, desce: 9, folga: 50, volta: 30, longe: 10, luz: 8, trilho: 8, sombra: .8, torre: 45 };
 export const VERBA = 110, PISO = 55, FRESCO = 43.5; // obras por ano na cidade inteira; o calor que ainda se aguenta
@@ -37,7 +38,7 @@ function perto(v) {
     const cx = x | 0, cy = y | 0; let tr = false; for (let k = -3; k <= 3 && !tr; k++) tr = !!((cy + k >= 0 && cy + k < L && trilhoPronto(v, (cy + k) * L + cx)) || (cx + k >= 0 && cx + k < L && trilhoPronto(v, cy * L + cx + k)));
     if (tr) b += REGRA.trilho;
     for (const [a, c] of torres) b += REGRA.torre * Math.max(0, 1 - Math.hypot(a - x, c - y) / 9);
-    return { b: Math.min(REGRA.teto, Math.max(0, b - (v.g.base?.[n] || 0))), s };
+    return { b: Math.min(REGRA.teto, Math.max(0, b - (v.g.base?.[n] || 0))) - (v.pragas.length ? nojo(v, x, y) : 0), s };
   });
 }
 // para onde o aluguel vai no proximo ano
@@ -70,6 +71,7 @@ export const HOJE = transito(inicio).dia, QUENTE = calor(inicio).max;
 export const desfecho = (casas, v, dia, grau) => casas > SECO ? null : v.g.fora > TOLERA ? 'condominio' : dia > V.limite ? 'travada' : dia >= HOJE ? 'mesmo' : grau > FRESCO ? 'estufa' : 'garoa';
 export function obra(v, verbo, c) {
   if (verbo === 'aceitar' || verbo === 'recusar') return responde(v, verbo === 'aceitar');
+  if (BONUS.some(b => b.id === verbo)) return solta(v, verbo, c);
   const n = v.dono[c], a = aplica(v, verbo, c); if (a.ok && verbo === 'reformar') reforma(v, n); return a;
 }
 

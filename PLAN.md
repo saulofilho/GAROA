@@ -117,6 +117,7 @@ docs/js/sim/   regras puras, sem tela, com semente fixa (roda igual no Node e no
   gente.js     aluguel, mudança, expulsão, apoio, eleição e finais
   propostas.js quem bate na porta: o que oferece e o que faz no mapa
   bichos.js    a condição de cada bicho
+  bonus.js     os seis desastres
 docs/js/tela/  canvas 2D, sprites, camadas, painel
 tools/         robôs que jogam e testes
 ```
@@ -279,6 +280,29 @@ ganhando, nos anos 16 e 19; aceitar duas propostas ganha no ano 15, e aceitar as
 **A observar jogando:** a eleição só derruba quem quase não age. Aceitar duas propostas adianta a vitória em um ano; se
 parecer sem custo, elas precisam deixar marca maior. Nenhum robô trouxe a lontra: o entulho segura.
 
+## Som, tutorial, inglês e bônus (fase 6)
+
+- **Som:** tudo sintetizado. A trilha é dark ambient (zumbido grave, sala enorme, metal ao longe) e clareia com a cidade. Por
+  cima: motor e buzina, que somem com o trânsito; córrego aberto de perto; sapo, sabiá, trovão e pedra. O botão alterna entre tudo, sem
+  trilha e sem som.
+- **Tutorial:** oito passos na região do Elevado, na cidade de verdade. Aparece na primeira visita e pode ser pulado.
+- **Inglês:** o jogo é escrito em português e `textos.js` troca cada frase na tela. Abre no idioma do navegador; `?lang=en` força.
+- **Antes e depois:** no balanço, uma régua compara o ano 1 com agora e salva um PNG. GIF ficou de fora.
+- **Tela cheia:** botão ou tecla F.
+
+**Bônus.** Um desastre por ano, só se o jogador quiser. Ninguém perde a casa, custa 6 de apoio e o balanço conta.
+
+| bônus | o que faz |
+|---|---|
+| Invasão alienígena | leva 6 prédios vazios, sem deixar entulho |
+| Furacão | cruza a cidade, derruba árvores e galpões |
+| Terremoto | racha o cano, abre trechos do córrego, derruba prédio vazio e, se for perto, o Elevado; muito entulho |
+| Chuva de granizo | mata mudas, desfolha árvores, entope bueiros |
+| Infestação de ratos | sai do entulho; o aluguel em volta cai por 2 anos |
+| Ataque de baratas | sai do córrego que ainda está no cano; o aluguel em volta cai por 2 anos |
+
+Um robô que só solta bônus perde a primeira eleição. As regras normais não mudaram.
+
 ## Fatos que calibram
 
 Vieram de resumos de busca (28/12/2026). **Conferir cada um na fonte original antes de aparecer no jogo.**
@@ -302,7 +326,7 @@ Vieram de resumos de busca (28/12/2026). **Conferir cada um na fonte original an
 | 3 (construída, falta você jogar) | Viagem: ônibus, trilho, carro, o Elevado | tirar pista funciona só na ordem certa |
 | 4 (construída, falta você jogar) | Mapa inteiro 96 x 96, nove regiões, calor e árvores que crescem | uma partida de 20 anos fecha |
 | 5 (construída, falta você jogar) | Propostas, eleições, bichos, finais, robôs de equilíbrio | três estratégias ganham |
-| 6 | Som, tutorial no primeiro vale, inglês, antes e depois, README, Pages | no ar |
+| 6 (construída, falta você jogar e ligar o Pages) | Som, tutorial no primeiro vale, inglês, antes e depois, README, Pages | no ar |
 
 A fase 1 decide tudo: se ver a água mudar de caminho não for gostoso, o resto não salva. Custa pouco descobrir.
 
