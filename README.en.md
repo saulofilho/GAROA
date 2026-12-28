@@ -6,7 +6,7 @@
 
 *Garoa* is the soft drizzle São Paulo used to be known for. At the start of the game it only storms.
 
-![The title screen: a green road sign with the name GAROA and the menu, the gray city on one side and the open river with trees on the other](img/abertura.webp)
+![The title screen in pixel art: a drizzly night, neon signs reflected on wet asphalt, a Beetle, the moon behind the buildings and the green sign with the menu beside an open stream](img/abertura.webp)
 
 | Year 1 | Year 15 |
 | --- | --- |

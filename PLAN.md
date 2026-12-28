@@ -333,7 +333,7 @@ Pedido do usuário.
 
 Pedido do usuário, com SimCity de 1989 e Micropolis como referência. Só o espírito: nenhum desenho, código ou nome deles entra aqui.
 
-- **Abertura** (`tela/capa.js`): placa de estrada em 16 cores. Continuar, Nova cidade (pede confirmação se há partida), Tipo de mapa e idioma. Volta pelo Menu, em "Tela inicial".
+- **Abertura** (`tela/capa.js`): placa de estrada numa noite de garoa. A cena é pintada por `tools/capa.mjs` (luz, reflexo no asfalto, 56 cores com pontilhado) e vira `docs/capa-noite.webp`; chuva, pingos, vaga-lumes e o neon que falha são animados na hora. Continuar, Nova cidade (pede confirmação se há partida), Tipo de mapa e idioma. Volta pelo Menu, em "Tela inicial".
 - **Cinco mapas** (`tela/estilos.js`): Calçada (padrão), Disquete (novo), Carta, Candeia e Guia de ruas. A escolha fica em `garoa-mapa` e não muda regra nem partida salva.
 - **Como pinta:** fora da Calçada, a cidade é uma folha de 16 pixels por célula, refeita só onde houve obra. Na chuva, a folha é refeita aos poucos com a água do momento.
 

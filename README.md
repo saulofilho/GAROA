@@ -4,7 +4,7 @@
 
 **[Jogar](https://saulofilho.github.io/GAROA/)** · no navegador, sem instalar nada · [README in English](README.en.md)
 
-![A abertura: uma placa verde de estrada com o nome GAROA e o menu, a cidade cinza de um lado e o rio aberto com árvores do outro](img/abertura.webp)
+![A abertura em pixel art: noite de garoa, letreiros de neon refletidos no asfalto molhado, um fusca, a lua atrás dos prédios e a placa verde com o menu ao lado de um córrego aberto](img/abertura.webp)
 
 | Ano 1 | Ano 15 |
 | --- | --- |
