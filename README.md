@@ -6,13 +6,30 @@
 
 No navegador, sem instalar nada.
 
-![A abertura em pixel art: noite de garoa, letreiros de neon refletidos no asfalto molhado, um fusca, a lua atrás dos prédios e a placa verde com o menu ao lado de um córrego aberto](img/abertura.webp)
+![A abertura em pixel art: noite de garoa, letreiros de neon refletidos no asfalto molhado, um cupê vermelho, a lua atrás dos prédios e a placa verde com o menu ao lado de um córrego aberto](img/abertura.webp)
 
 | No primeiro dia | Depois de 8 anos |
 | --- | --- |
 | ![O mapa da capital no começo: cinza e marrom no meio, verde só nas pontas](img/antes.webp) | ![A mesma cidade no fim: córregos azuis abertos na zona leste, faixas de ônibus vermelhas no centro e bichos de volta](img/depois.webp) |
 
 O mapa é o da capital: o contorno oficial, os 96 distritos em 12 regiões, o Tietê, o Pinheiros, o Tamanduateí, 17 córregos enterrados, as represas, as avenidas, o Minhocão, o trem e o metrô.
+
+As regiões têm nome inventado:
+
+| no jogo | lembra |
+| --- | --- |
+| Peru Longe | Perus |
+| Norte Perdido | Zona Norte |
+| Centrão | Centro |
+| Solapa | Lapa |
+| Sem Pinheiros | Pinheiros |
+| Cobra Criada | Butantã |
+| Grito Rouco | Ipiranga |
+| Penhasco | Penha |
+| Itaquase | Itaquera |
+| Santo Amargo | Santo Amaro |
+| Cadê o Campo | Campo Limpo |
+| Graja-Uau | Grajaú |
 
 ## Como se joga
 

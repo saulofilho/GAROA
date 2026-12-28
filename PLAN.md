@@ -382,3 +382,7 @@ Pedido: mapa real da capital, cidade que já começa no caos, prefeito em tempo 
 Para olhar depois de jogar: duração (8 anos a 1x dão cerca de 20 minutos, sem contar pausas e temporais), se a Câmara cobra demais, se dá tempo de clicar nas motos, e se o Betoneira precisa de ajuda.
 
 Medido em 2026-12-28: quebrar uma rua só muda a viagem em até 1 minuto para melhor na maioria dos casos, e em até 33 para pior. A meta fica a 2 minutos do começo, então um clique de sorte já acende o verde; ela funciona mais como "não deixe piorar" até o mês 96. Se jogando parecer fácil, apertar `VIAGEM` em `gente.js` e rodar os robôs de novo.
+
+Depois do lançamento, a pedido, em 2026-12-28:
+- **Nomes das regiões:** inventados e bem-humorados, cada um lembrando o lugar (Peru Longe, Norte Perdido, Centrão, Solapa, Sem Pinheiros, Cobra Criada, Grito Rouco, Penhasco, Itaquase, Santo Amargo, Cadê o Campo, Graja-Uau). Os 96 distritos seguem com o nome real, porque definem o jeito de cada bairro.
+- **Carros da abertura:** `tools/carros.mjs` modela cupê, cunha e sedã em 3D e traça raio a raio, com lataria que espelha o neon. Para refazer: `node tools/capa.mjs folha.png` e `cwebp -lossless`.

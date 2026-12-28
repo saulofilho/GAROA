@@ -3,7 +3,7 @@
 export const PASSOS = [
   { titulo: 'Primeira vez aqui?', texto: 'Você assumiu a prefeitura hoje. A cidade já alaga, já ferve e já tem rato. O tempo corre, e tudo piora sozinho.', sim: 'Aprender jogando' },
   { titulo: 'Por que alaga?', texto: 'Há córregos correndo dentro de canos, embaixo da rua. Segure O chão para ver.', alvo: '#escuta', ok: q => q.ouviu },
-  { titulo: 'Chegue perto', texto: 'Clique no Centro.', ok: q => q.noMeio },
+  { titulo: 'Chegue perto', texto: 'Clique no Centrão.', ok: q => q.noMeio },
   { titulo: 'Abra o córrego', texto: 'Escolha Abrir rio e clique em 2 pontos do pontilhado azul. Se não houver um por perto, arraste o mapa com a Mão.', verbo: 'abrir', n: 2 },
   { titulo: 'Quebre o asfalto', texto: 'Escolha Quebrar e clique em 2 pedaços de cimento. A chuva passa a entrar no chão.', verbo: 'quebrar', n: 2 },
   { titulo: 'Guarde lugar para quem mora aqui', texto: 'Bairro melhor fica mais caro. Escolha Reformar e clique no prédio que pisca: ele vira moradia de aluguel protegido.', verbo: 'reformar', n: 1 },

@@ -10,7 +10,7 @@ export function hash(a, b = 0, c = 0) {
 }
 export const dentro = c => DISTRITO[c] >= 0, regiao = c => DISTRITO[c] < 0 ? -1 : DO_DISTRITO[DISTRITO[c]], distrito = c => DISTRITOS[DISTRITO[c]] || '';
 export const DENTRO = Int32Array.from({ length: TUDO }, (_, c) => c).filter(dentro);
-export const CENTRO = REGIOES.indexOf('Centro');
+export const CENTRO = REGIOES.indexOf('Centrão');
 // onde escrever o nome de cada regiao: o meio da parte que tem gente
 export const MEIO = REGIOES.map((_, z) => { let a = 0, b = 0, n = 0; for (const c of DENTRO) if (regiao(c) === z && (c / L | 0) < 112) { a += c % L; b += c / L | 0; n++; } return [a / n + .5, b / n + .5]; });
 

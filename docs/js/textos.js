@@ -1,6 +1,6 @@
 // O jogo e escrito em portugues. Aqui mora o ingles e quem troca um pelo outro na tela.
 // A chave e a frase em portugues com # no lugar de cada numero e @ no lugar de cada regiao.
-const REG = Object.fromEntries('Perus|Lapa|Pinheiros|Butantã|Ipiranga|Penha|Itaquera|Santo Amaro|Campo Limpo|Grajaú'.split('|').map(n => [n, n])); REG['Zona Norte'] = 'North Side'; REG.Centro = 'Downtown';
+const REG = { 'Peru Longe': 'Far Turkey', 'Norte Perdido': 'Lost North', 'Centrão': 'Deal Central', 'Solapa': 'Washaway', 'Sem Pinheiros': 'No Pines', 'Cobra Criada': 'Old Snake', 'Grito Rouco': 'Hoarse Cry', 'Penhasco': 'The Cliff', 'Itaquase': 'Almost There', 'Santo Amargo': 'Saint Bitter', 'Cadê o Campo': 'Fieldless', 'Graja-Uau': 'Lake Wow' };
 const RR = new RegExp(Object.keys(REG).join('|'), 'g'), NUM = /\d+(?:[.,]\d+)?/g;
 const MESES = { janeiro: 'January', fevereiro: 'February', março: 'March', abril: 'April', maio: 'May', junho: 'June', julho: 'July', agosto: 'August', setembro: 'September', outubro: 'October', novembro: 'November', dezembro: 'December' };
 const DATA = new RegExp(`(${Object.keys(MESES).join('|')}) de (\\d+)`, 'g'), DATE = new RegExp(`(${Object.values(MESES).join('|')}) \\d+`, 'g');
@@ -666,7 +666,7 @@ Sem resposta em 7 meses, vale a segunda opção.|With no answer in 7 months, the
 Sem resposta em 1 mês, vale a segunda opção.|With no answer in 1 month, the second option applies.
 Segue uma avenida por até 16 células.|Follows an avenue for up to 16 cells.
 Fica pronto em 7 meses.|Ready in 7 months.
-Clique para chegar perto: Lapa.|Click to get closer: Lapa.
+Clique para chegar perto: Solapa.|Click to get closer: Washaway.
 Repasse do estado, preso por 7 meses|State funds, held for 7 months
 Repasse do estado, preso por 1 mês|State funds, held for 1 month
 Viaturas livres este mês: 7.|Patrol cars free this month: 7.
@@ -776,7 +776,7 @@ Você assumiu a prefeitura hoje.|You took over city hall today.
 A cidade já alaga, já ferve e já tem rato.|The city already floods, already boils and already has rats.
 O tempo corre, e tudo piora sozinho.|Time runs, and everything gets worse on its own.
 Há córregos correndo dentro de canos, embaixo da rua.|There are streams running inside pipes, under the street.
-Clique no Centro.|Click Downtown.
+Clique no Centrão.|Click Deal Central.
 Se não houver um por perto, arraste o mapa com a Mão.|If there is none nearby, drag the map with the Hand.
 Escolha Quebrar e clique em 2 pedaços de cimento.|Pick Break and click 2 patches of concrete.
 Acenda a rua|Light the street
@@ -799,9 +799,9 @@ Honestidade|Honesty
 Chega com caixa cheio e com a Câmara no bolso.|Arrives with full coffers and the Council in his pocket.
 Toda obra sai 35% mais cara, o verde custa ainda mais, o roubo cresce depressa e o nome dele aparece em gravação.|Every job costs 35% more, greenery costs even more, theft grows fast and his name turns up on recordings.
 Vinte quarteirões de jardim viram estacionamento.|Twenty blocks of garden become parking.
-Lapa, há 1 mês.|Lapa, for 1 month.
-Lapa, há 3 meses.|Lapa, for 3 months.
-Lapa, desde este mês.|Lapa, since this month.
+Solapa, há 1 mês.|Washaway, for 1 month.
+Solapa, há 3 meses.|Washaway, for 3 months.
+Solapa, desde este mês.|Washaway, since this month.
 crime 50|crime 50
 40°|40°
 7 casas alagadas|7 flooded homes
@@ -842,7 +842,7 @@ R$ 8 mi saíram do caixa para uma empresa aberta ontem.|R$ 8M left the coffers f
 A empresa é de um assessor de vereador.|The company belongs to a councillor's aide.
 Voltaram R$ 4 mi.|R$ 4M came back.
 Quatro vereadores ficaram ofendidos.|Four councillors took offence.
-Em Lapa, a ronda só sai com R$ 8 mi por fora.|In Lapa, the patrol only goes out for R$ 8M on the side.
+Em Solapa, a ronda só sai com R$ 8 mi por fora.|In Washaway, the patrol only goes out for R$ 8M on the side.
 Sem isso, a rua fica por conta das motos.|Without it, the street belongs to the motorbikes.
 Calar por R$ 14 mi|Hush it up for R$ 14M
 Aceitar: R$ 55 mi|Accept: R$ 55M
@@ -857,7 +857,20 @@ A campanha abre em 1 mês.|The campaign opens in 1 month.
 Índice de crime|Crime index
 Milhões desviados|Millions diverted
 Projetos da Câmara aceitos|Council projects accepted
-Cinco vereadores romperam com você.|Five councillors broke with you.`;
+Cinco vereadores romperam com você.|Five councillors broke with you.
+Revisar: R$ 5 mi|Overhaul: R$ 5M
+96% das ruas no escuro|96% of the streets in the dark
+1 prédio abandonado|1 abandoned building
+6 prédios abandonados|6 abandoned buildings
+1 família expulsa|1 family pushed out
+3 famílias expulsas|3 families pushed out
+1 caçamba de entulho na rua|1 skip of rubble in the street
+2 caçambas de entulho na rua|2 skips of rubble in the street
+Abrir base: R$ 12 mi|Open a base: R$ 12M
+Abrir a quadra à noite: R$ 10 mi|Open the court at night: R$ 10M
+Chamar a corregedoria: R$ 20 mi|Call internal affairs: R$ 20M
+0 de 8 bases abertas.|0 of 8 bases open.
+Base com delegacia comprada protege pouco; acima de 65%, atrapalha.|A base with a station on the take protects little; above 65%, it gets in the way.`;
 const EN = new Map(PARES.trim().split('\n').map(l => { const i = l.indexOf('|'); return [chave(l.slice(0, i)), l.slice(i + 1).replace(DATE, '~').replace(new RegExp(Object.values(REG).join('|'), 'g'), '@').replace(NUM, '#')]; }));
 export const faltam = new Set();
 function uma(s) { const q = EN.get(chave(s)); if (q == null) return null; const d = s.match(DATA) || [], t = s.replace(DATA, '~'), n = t.match(NUM) || [], r = t.match(RR) || []; let i = 0, j = 0, k = 0; return q.replace(/~/g, () => (d[k++] ?? '').replace(DATA, (_, m, a) => MESES[m] + ' ' + a)).replace(/#/g, () => (n[i++] ?? '').replace(',', '.')).replace(/@/g, () => REG[r[j++]] ?? ''); }

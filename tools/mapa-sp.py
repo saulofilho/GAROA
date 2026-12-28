@@ -27,18 +27,18 @@ def lados(e):
     return r
 cont = [xy(p) for p in json.load(open(f'{G}/sp.json'))['features'][0]['geometry']['coordinates'][0]]
 CONT = [list(zip(cont, cont[1:]))]
-DIST = '''Perus:Anhanguera Perus Jaraguá Pirituba São_Domingos
-Zona Norte:Brasilândia Freguesia_do_Ó Cachoeirinha Casa_Verde Limão Mandaqui Santana Tucuruvi Tremembé Jaçanã Vila_Medeiros Vila_Maria Vila_Guilherme
-Centro:Bela_Vista Bom_Retiro Brás Cambuci Consolação Liberdade Pari República Santa_Cecília Sé
-Lapa:Lapa Barra_Funda Perdizes Vila_Leopoldina Jaguara Jaguaré
-Pinheiros:Pinheiros Alto_de_Pinheiros Itaim_Bibi Jardim_Paulista
-Butantã:Butantã Morumbi Raposo_Tavares Rio_Pequeno Vila_Sônia
-Ipiranga:Vila_Mariana Moema Saúde Cursino Sacomã Ipiranga Jabaquara
-Penha:Mooca Belém Tatuapé Água_Rasa Carrão Vila_Formosa Aricanduva Vila_Matilde Penha Cangaíba Artur_Alvim Vila_Prudente São_Lucas Sapopemba
-Itaquera:Itaquera Cidade_Líder José_Bonifácio Parque_do_Carmo Ponte_Rasa Ermelino_Matarazzo São_Miguel Jardim_Helena Vila_Jacuí Itaim_Paulista Vila_Curuçá Guaianases Lajeado Cidade_Tiradentes São_Mateus São_Rafael Iguatemi
-Santo Amaro:Santo_Amaro Campo_Belo Campo_Grande Cidade_Ademar Pedreira
-Campo Limpo:Campo_Limpo Capão_Redondo Vila_Andrade Jardim_São_Luís Jardim_Ângela
-Grajaú:Socorro Cidade_Dutra Grajaú Parelheiros Marsilac'''.split('\n')
+DIST = '''Peru Longe:Anhanguera Perus Jaraguá Pirituba São_Domingos
+Norte Perdido:Brasilândia Freguesia_do_Ó Cachoeirinha Casa_Verde Limão Mandaqui Santana Tucuruvi Tremembé Jaçanã Vila_Medeiros Vila_Maria Vila_Guilherme
+Centrão:Bela_Vista Bom_Retiro Brás Cambuci Consolação Liberdade Pari República Santa_Cecília Sé
+Solapa:Lapa Barra_Funda Perdizes Vila_Leopoldina Jaguara Jaguaré
+Sem Pinheiros:Pinheiros Alto_de_Pinheiros Itaim_Bibi Jardim_Paulista
+Cobra Criada:Butantã Morumbi Raposo_Tavares Rio_Pequeno Vila_Sônia
+Grito Rouco:Vila_Mariana Moema Saúde Cursino Sacomã Ipiranga Jabaquara
+Penhasco:Mooca Belém Tatuapé Água_Rasa Carrão Vila_Formosa Aricanduva Vila_Matilde Penha Cangaíba Artur_Alvim Vila_Prudente São_Lucas Sapopemba
+Itaquase:Itaquera Cidade_Líder José_Bonifácio Parque_do_Carmo Ponte_Rasa Ermelino_Matarazzo São_Miguel Jardim_Helena Vila_Jacuí Itaim_Paulista Vila_Curuçá Guaianases Lajeado Cidade_Tiradentes São_Mateus São_Rafael Iguatemi
+Santo Amargo:Santo_Amaro Campo_Belo Campo_Grande Cidade_Ademar Pedreira
+Cadê o Campo:Campo_Limpo Capão_Redondo Vila_Andrade Jardim_São_Luís Jardim_Ângela
+Graja-Uau:Socorro Cidade_Dutra Grajaú Parelheiros Marsilac'''.split('\n')
 nomes, reg = [], []
 for r, l in enumerate(DIST):
     for d in l.split(':')[1].split(): nomes.append(d.replace('_', ' ')); reg.append(r)

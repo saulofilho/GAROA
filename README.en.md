@@ -8,13 +8,30 @@ In the browser, nothing to install.
 
 *Garoa* is the soft drizzle São Paulo used to be known for. At the start of the game it only storms.
 
-![The title screen in pixel art: a drizzly night, neon signs reflected on wet asphalt, a Beetle, the moon behind the buildings and the green sign with the menu beside an open stream](img/abertura.webp)
+![The title screen in pixel art: a drizzly night, neon signs reflected on wet asphalt, a red coupe, the moon behind the buildings and the green sign with the menu beside an open stream](img/abertura.webp)
 
 | On day one | After 8 years |
 | --- | --- |
 | ![The map of the city at the start: gray and brown in the middle, green only at the ends](img/antes.webp) | ![The same city at the end: blue open streams in the east, red bus lanes downtown and animals back](img/depois.webp) |
 
 The map is the real São Paulo: the official outline, its 96 districts in 12 regions, the Tietê, Pinheiros and Tamanduateí rivers, 17 buried streams, the reservoirs, the avenues, the Minhocão viaduct, the train and the metro.
+
+The regions have made-up names:
+
+| in English | in Portuguese | stands for |
+| --- | --- | --- |
+| Far Turkey | Peru Longe | Perus |
+| Lost North | Norte Perdido | Zona Norte |
+| Deal Central | Centrão | Centro |
+| Washaway | Solapa | Lapa |
+| No Pines | Sem Pinheiros | Pinheiros |
+| Old Snake | Cobra Criada | Butantã |
+| Hoarse Cry | Grito Rouco | Ipiranga |
+| The Cliff | Penhasco | Penha |
+| Almost There | Itaquase | Itaquera |
+| Saint Bitter | Santo Amargo | Santo Amaro |
+| Fieldless | Cadê o Campo | Campo Limpo |
+| Lake Wow | Graja-Uau | Grajaú |
 
 ## How to play
 

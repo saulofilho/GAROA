@@ -1,6 +1,6 @@
 // Pinta a imagem da abertura: noite de garoa, neon no asfalto molhado e o corrego ja aberto.
 // A cena e calculada em luz e depois cai numa paleta de 56 cores, com pontilhado. Saida: PNG com 4 quadros do chao.
-import { writeFileSync } from 'node:fs'; import { deflateSync, crc32 } from 'node:zlib';
+import { writeFileSync } from 'node:fs'; import { deflateSync, crc32 } from 'node:zlib'; import { carro } from './carros.mjs';
 const W = 800, H = 450, VX = 310, VY = 262, F = 420, CAM = 2.4, MURO = 8.5, QUADROS = 4;
 const C = new Float32Array(W * H * 3), E = new Float32Array(W * H * 3);
 const hash = (a, b = 0, c = 0) => { let n = Math.imul(a | 0, 374761393) ^ Math.imul(b | 0, 668265263) ^ Math.imul(c | 0, 2147483647 ^ 91138233); n = Math.imul(n ^ n >>> 13, 1274126177); n = Math.imul(n ^ n >>> 15, 2246822519); return ((n ^ n >>> 16) >>> 0) / 4294967296; };
@@ -134,22 +134,14 @@ function chao(f) {
     const lamp = Math.exp(-((X - 1.6) ** 2) / 9 - ((z - 17) ** 2) / 60); c = soma(c, [255, 176, 96], lamp * .1 * (.6 + hash(x, y, 270) * .8)); const o = (y * W + x) * 3; for (let k = 0; k < 3; k++) { C[o + k] = c[k]; E[o + k] = 0; }
   }
 }
-// ---------- fusca, visto de tras ----------
-function fusca(cx, by, w, cor, aceso, k, f) {
-  const h = w * .86, T = c => vez(c, 1), px = [];
-  const corpo = (u, v) => { if (v < 0) return 0; const teto = v > .46 ? .7 * Math.pow(Math.max(0, 1 - ((v - .46) / .54) ** 2.5), .5) : .7, par = Math.hypot((Math.abs(u) - .7) / .3, (v - .32) / .25) < 1; return Math.abs(u) < teto && v > .1 ? 1 : par ? 2 : 0; };
-  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const u = (i + .5) / w * 2 - 1, v = 1 - (j + .5) / h, a = Math.abs(u), x = cx - w / 2 + i, y = by - h + j; let c = null, e = 0;
-    if (v < .22 && a > .56 && a < .84) c = vez([14, 14, 24], 1 + (a < .6 ? .8 : 0)); if (v < .12 && a <= .56 && v > .06) c = [7, 7, 16];
-    const q = corpo(u, v); if (q) { const nx = q === 2 && a > .62 ? cl((u - Math.sign(u) * .7) / .3, -1, 1) : u / .8, ny = q === 2 && a > .7 ? (v - .32) / .25 : v > .5 ? (v - .5) / .5 : (v - .3) * 1.1; let g = .52 + ny * .42 + nx * .1 + (noise(u * 5, v * 9, k) - .5) * .06; const ceu = sm(.5, .62, v) * (1 - sm(.62, .8, v)); c = vez(cor, g); c = soma(c, [96, 116, 220], .24 * cl(ny * .8 + nx * .45)); c = soma(c, [255, 74, 92], .6 * cl(-nx - .52) * (1.1 - v * .4)); c = soma(c, QUENTE, .22 * cl(-nx - .1)); if (nx > .86) c = soma(c, [130, 150, 240], .4); if (Math.abs(v - .455) < .008 && a < .7) c = vez(c, .4); if (q === 1 && v < .46 && Math.abs(a - .4 - (v < .3 ? 0 : (v - .3) * .3)) < .014) c = vez(c, .38);
-      if (a < .3 && v > .4 && v < .54 && (v * 62 | 0) % 2 === 0 && Math.abs(a - .15) < .11) c = vez(c, .32); if (v > .97 || (q === 1 && v > .5 && corpo(u, v + .02) === 0)) c = soma(c, [150, 170, 255], .4);
-      const jw = ((a / .46) ** 3.2 + (Math.abs(v - .735) / .13) ** 3.2); if (jw < 1) { c = soma([10, 12, 30], [90, 60, 150], .5 * sm(.3, .9, noise(u * 3 + v * 4, v * 2, k + 1))); if (u + v * .8 > .36 && u + v * .8 < .52) c = soma(c, [140, 160, 240], .4); if (v < .7 && Math.hypot((a - .2) / .1, (v - .63) / .09) < 1) c = [8, 8, 20]; } else if (jw < 1.5) c = [150, 156, 190]; }
-    const l = ((a - .71) / .085) ** 2 + ((v - .43) / .085) ** 2; if (l < 1) { c = aceso ? lerp([255, 36, 34], [255, 170, 120], cl(.7 - l * 1.7)) : [150, 34, 34]; e = aceso ? 2.4 : .1; } else if (l < 1.5) c = [186, 188, 206];
-    if (v > .155 && v < .225 && a < .97) { c = rampa(['#3a3e66', '#e8ecff', '#8088b8', '#2a2c4c'].map(hex), (.225 - v) / .07); if (u < -.2) c = soma(c, [190, 50, 60], .3); } if (a > .32 && a < .36 && v > .14 && v < .29) c = [196, 200, 226];
-    if (a < .19 && v > .25 && v < .345) { c = [206, 206, 178]; if (w > 60 && v > .275 && v < .32 && (u * 40 + 40 | 0) % 3 && hash(u * 26 + 40, 9) < .75) c = [60, 56, 70]; e = aceso ? .1 : 0; }
-    if (c) px.push([x, y, c, e]); }
-  // sombra e reflexo no chao
-  for (let i = -w * .56; i < w * .56; i++) for (let j = -w * .05; j < w * .07; j++) if ((i / (w * .56)) ** 2 + (j / (w * .07)) ** 2 < 1) put(cx + i, by + j - 1, vez(pega(cx + i, by + j - 1), .16)); for (const [x, y, c, e] of px) { const yy = 2 * by - y + w * .02, d = (yy - by) / h, on = (noise(x * .1, yy * .5 + f * 3.1, 300) - .5) * 10 * d; if (hash(x, yy, 301 + f) < .8 - d * .3) luz(x + on, yy, c, (e > 1 ? 1 : .28) * (1 - d * .7)); if (e > 1) for (let s = 1; s < 5; s++) luz(x + on * 1.6, yy + s * w * .09, c, .8 * (1 - s / 5.5) * (hash(x, yy + s, 302 + f) < .7 ? 1 : .2)); }
-  for (const [x, y, c, e] of px) put(x, y, T(c), e);
+// ---------- carros ----------
+const CENA = { W, H, VX, VY, F, cam: CAM }, CARROS = [
+  { modelo: 'seda', cor: hex('#c08a3a'), X: -3.9, z: 26 }, { modelo: 'cupe', cor: hex('#3456c8'), X: -3.9, z: 19 }, { modelo: 'cunha', cor: hex('#c4c8dc'), X: -3.85, z: 12.6 },
+  { modelo: 'cupe', cor: hex('#d8261e'), X: -1.55, z: 6.9, giro: .4, aceso: true }].map(c => carro(c, CENA));
+function estaciona({ cheio, espelho, sombra }, f) {
+  for (const [x, y, k] of sombra) put(x, y, vez(pega(x, y), k));
+  for (const [x, y, c, e, a] of espelho) { const on = (noise(x * .08, y * .5 + f * 3.1, 300) - .5) * 9; if (hash(x, y, 301 + f) < .82) luz(x + on, y, c, (e > .8 ? 1.5 : .5) * a); if (e > .8) for (let s = 1; s < 8; s++) luz(x + on * 1.6, y + s * 6, c, .85 * a * (1 - s / 8.5) * (hash(x, y + s, 302 + f) < .7 ? 1 : .2)); }
+  for (const [x, y, c, e, a] of cheio) put(x, y, lerp(pega(x, y), c, a), e * a);
 }
 // ---------- frente da cena ----------
 function frente(f) {
@@ -171,7 +163,7 @@ function revela() { const s = new Uint8Array(W * H); for (let y = 0; y < H; y++)
 const T0 = 262, alt = H + (QUADROS - 1) * (H - T0), folha = new Uint8Array(W * alt), seco = C.slice(), nq = +process.argv[3] || QUADROS;
 for (let f = 0; f < nq; f++) {
   C.set(seco); E.fill(0); chao(f);
-  for (const [X, z, c, k] of [[-3.95, 27, '#8a6a5a', 5], [-3.95, 19.5, '#c8b48c', 6], [-3.95, 13.6, '#b23a34', 7]]) fusca(sx(X, z), sy(0, z), F * 1.62 / z, hex(c), false, k, f); fusca(sx(-.75, 7.4), sy(0, 7.4), F * 1.62 / 7.4, hex('#46b4b4'), true, 8, f); frente(f); brilha(.8);
+  for (const c of CARROS) estaciona(c, f); frente(f); brilha(.8);
   const s = revela(); if (!f) folha.set(s); else folha.set(s.subarray(T0 * W), (H + (f - 1) * (H - T0)) * W);
 }
 const parte = (t, d) => { const b = Buffer.alloc(12 + d.length); b.writeUInt32BE(d.length); b.write(t, 4); d.copy(b, 8); b.writeUInt32BE(crc32(b.subarray(4, 8 + d.length)), 8 + d.length); return b; }, A = nq === 1 ? H : alt;
