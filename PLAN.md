@@ -136,7 +136,7 @@ Abre em `localhost:9643` (`docs/index.html`). Uma célula tem 10 m; o vale tem 3
 
 `node tools/teste.mjs` confere o volume de água e joga quinze robôs em paralelo (uns 5 segundos).
 
-**Ainda simplificado:** quebrar rua não atrapalha o trânsito; isso é da fase 3. Os números de chuva, cano, solo e
+**Ainda simplificado:** os números de chuva, cano, solo e
 aluguel foram ajustados para o jogo, não medidos em São Paulo. Jardim no alto rende pouco contra a enchente, ao
 contrário do que este plano supunha: rever na fase 4, com o espigão de verdade.
 
@@ -168,6 +168,33 @@ lindo e sem quem morava lá. Dá para sair dele reformando.
 
 **A observar jogando:** quem reforma cedo quase não sofre expulsão. Se ficar fácil, encarecer a reforma ou cortar vagas.
 
+## Viagem (fase 3)
+
+O Centro fica a leste, fora do mapa. Cada família escolhe carro ou transporte pelo tempo, e o tempo depende de quanta
+gente escolheu o mesmo caminho. Outras 640 viagens só atravessam o vale.
+
+- **Faixa de ônibus (1 obra, 4 células):** tira o ônibus do congestionamento e uma pista do carro.
+- **Trilho (24 obras, 3 anos):** uma rua horizontal inteira. Durante a obra a rua vira canteiro; depois é grama.
+- **Elevado (4 trechos, 6 obras cada):** o primeiro trecho derrubado fecha a pista toda, e o resto vira passeio. Cada
+  trecho que sai deixa 10 caçambas e devolve 1 obra por ano de manutenção.
+- **Quebrar rua** agora pesa: a viagem fica mais longa.
+- **Aluguel:** sobe perto do trilho e onde o Elevado saiu da janela.
+- **Apoio:** acima de 3h por dia, cada 5 minutos tiram 1 obra do ano seguinte.
+- **Ver trânsito** (segurar o botão ou a tecla T): verde anda, amarelo aperta, vermelho parou.
+
+| cidade | tempo por dia |
+|---|---|
+| como está | 2h45 |
+| sem Elevado, sem transporte | 3h07 |
+| faixa na avenida, depois sem Elevado | 2h43 |
+| trilho, depois sem Elevado | 2h30 |
+
+**Finais:** a garoa agora pede também viagem mais curta que a do começo. Sem casa alagada mas com mais de 3h por dia, a
+cidade travou; entre 2h45 e 3h, ninguém chega mais cedo.
+
+**A observar jogando:** uma faixa inteira custa 8 obras, ganha 5 minutos e já basta para a garoa. Se ficar fácil, pedir
+um ganho maior. Os minutos foram ajustados para o jogo, não medidos na rua.
+
 ## Fatos que calibram
 
 Vieram de resumos de busca (28/12/2026). **Conferir cada um na fonte original antes de aparecer no jogo.**
@@ -188,7 +215,7 @@ Vieram de resumos de busca (28/12/2026). **Conferir cada um na fonte original an
 | 0 (feita) | Mood board: um quarteirão no ano 0 e no ano 20, em 2 direções visuais | você escolhe nome e visual |
 | **1 (construída, falta você jogar)** | **Protótipo de um vale:** 32 x 32, um córrego enterrado, chuva, e só derrubar, quebrar asfalto e abrir rio | dá vontade de fazer chover de novo |
 | 2 (construída, falta você jogar) | Gente e apoio: moradia, aluguel, expulsão, verba, entulho | derrubar tudo perde |
-| 3 | Viagem: ônibus, trilho, carro, o Elevado | tirar pista funciona só na ordem certa |
+| 3 (construída, falta você jogar) | Viagem: ônibus, trilho, carro, o Elevado | tirar pista funciona só na ordem certa |
 | 4 | Mapa inteiro 96 x 96, nove regiões, calor e árvores que crescem | uma partida de 20 anos fecha |
 | 5 | Propostas, eleições, bichos, finais, robôs de equilíbrio | três estratégias ganham |
 | 6 | Som, tutorial no primeiro vale, inglês, antes e depois, README, Pages | no ar |

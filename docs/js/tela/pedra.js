@@ -44,12 +44,18 @@ export const le = (c, k) => { const w = PESO[k]; return c[w[0]] * w[4] + c[w[1]]
 export const temArvore = (v, c) => v.chao[c] === 'jardim' && v.dono[c] < 0 && v.idade[c] > 0 && hash(c, 77) < .42;
 // a cidade seca: cor de cada pedra (com sombra) e se ela e telhado
 export function cidade(v) {
-  const cor = new Array(N * N), alto = new Float32Array(N * N), teto = new Uint8Array(N * N);
+  const cor = new Array(N * N), alto = new Float32Array(N * N), ponte = new Uint8Array(N * N), teto = new Uint8Array(N * N);
   const rua = (x, y) => x >= 0 && y >= 0 && x < L && y < L && (v.chao[id(x, y)] === 'rua' || v.chao[id(x, y)] === 'avenida');
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
     const x = i / P | 0, y = j / P | 0, a = i % P, b = j % P, c = id(x, y), k = j * N + i, h = hash(i, j, 4), d = v.dono[c], ch = v.chao[c];
-    let q;
-    if (d >= 0) {
+    let q; const tr = v.via[c] && ch !== 'jardim' ? v.trilho.find(t => t.y === y) : null, inteiro = v.elev.every(Boolean);
+    if (y === 16 && v.elev[x >> 3]) { // o Elevado, visto de cima
+      teto[k] = 1; alto[k] = 6; const ponta = (i % (8 * P) === 0 && !v.elev[(x >> 3) - 1] && x) || (i % (8 * P) === 8 * P - 1 && !v.elev[(x >> 3) + 1] && x < L - 1);
+      q = ponta ? K.telha : b === 0 || b === 4 ? K.branco : inteiro ? (b === 2 && i % 6 < 3 ? K.prata : K.preto) : h < .05 ? K.amar : h < .09 ? K.verm : h < .5 ? K.cinza : K.prata; // fechado, vira passeio
+    } else if (tr) { ponte[k] = 1; q = tr.falta > 0 ? ((i + j) % 6 < 3 ? K.amar : K.preto) : b === 1 || b === 3 ? K.branco : b === 2 ? (i % 2 ? K.barroE : K.verdeE) : h < .5 ? K.verde : K.verdeE; }
+    else if (ch === 'rio' && v.via[c] && (v.via[c] === 1 ? ([5, 10, 22, 27].includes(y) ? b > 0 && b < 4 : a > 0 && a < 4) : (y === 15 && (b === 1 || b === 2)) || (y === 17 && (b === 2 || b === 3)))) { ponte[k] = 1; q = v.faixa[c] ? K.telha : h < .3 ? K.cinza : K.grafite2; }
+    else if (v.faixa[c] && ch !== 'rio') { const hor = [5, 10, 15, 16, 17, 22, 27].includes(y); q = (hor ? b === 0 || b === 4 : a === 0 || a === 4) && (hor ? i : j) % 4 < 2 ? K.branco : h < .15 ? K.telha2 : K.telha; }
+    else if (d >= 0) {
       const p = v.predios[d], u = i - p.x * P, w = j - p.y * P, W = p.w * P - 1, H = p.h * P - 1, m = Math.min(u, w, W - u, H - w);
       if (p.tipo === 'casa') {
         if (a === 4 || b === 4) q = h < .3 ? K.cinza : K.grafite2;
@@ -83,7 +89,7 @@ export function cidade(v) {
     const f = (esc ? .62 : 1) * (.9 + .13 * Math.min(1, le(v.alt, k) / 11));
     cor[k] = [cor[k][0] * f, cor[k][1] * f, cor[k][2] * f];
   }
-  return { cor, teto };
+  return { cor, teto, ponte };
 }
 export function moldura(q) { const i = q % S, j = q / S | 0, a = Math.min(i, j, S - 1 - i, S - 1 - j); return a === 0 || a === 4 ? K.preto : a === 1 || a === 3 ? K.branco : (i + j) % 6 < 3 ? K.preto : K.branco; }
 export const curva = (() => { let m; return alt => m || (m = Uint8Array.from({ length: N * N }, (_, k) => { const n = q => Math.floor(le(alt, q) / 1.4), i = k % N; return (i < N - 1 && n(k) !== n(k + 1)) || (k + N < N * N && n(k) !== n(k + N)) ? 1 : 0; })); })();

@@ -1,7 +1,8 @@
 // Quem mora no vale, quanto paga e quem precisa sair.
 // O aluguel sobe quando o lugar melhora. Quem recebe o segundo aviso vai embora, a nao ser que haja moradia protegida.
+import { V, transito } from './viagem.js';
 import { L, novoVale, hash, aplica } from './terreno.js';
-export const REGRA = { jardim: 4, rio: 5, teto: 75, alaga: 22, sobe: 14, desce: 9, folga: 50, volta: 6, longe: 10 };
+export const REGRA = { jardim: 4, rio: 5, teto: 75, alaga: 22, sobe: 14, desce: 9, folga: 50, volta: 6, longe: 10, luz: 8, trilho: 8 };
 
 export function novaCidade() {
   const v = novoVale();
@@ -26,6 +27,8 @@ function perto(v) {
     if (!v.g.fam[n] || v.g.prot[n]) return null; const [x, y] = meio(p); let b = 0, s = 0;
     for (const [a, c, q] of bons) { const d = Math.hypot(a - x, c - y); if (d < 4.5) b += q * (1 - d / 5.5); }
     for (const [a, c] of prot) s = Math.max(s, 1 - Math.hypot(a - x, c - y) / 9);
+    if (Math.abs(y - 16.5) < 3.6 && !v.elev[Math.min(3, x >> 3)]) b += REGRA.luz; // sem viaduto na janela
+    if (v.trilho.some(t => t.falta <= 0 && Math.abs(t.y + .5 - y) < 4)) b += REGRA.trilho;
     return { b: Math.min(REGRA.teto, b), s };
   });
 }
@@ -50,7 +53,9 @@ export function viraAno(v, alagou) {
   r.foi = r.sairam.reduce((s, x) => s + x[1], 0);
   return r;
 }
-export const verbaDoAno = r => Math.max(12, 24 - Math.ceil((r?.foi || 0) / 2)); // vizinho expulso nao apoia obra
+// vizinho expulso ou preso no transito nao apoia obra; cada trecho de Elevado derrubado poupa manutencao
+export const verbaDoAno = (r, v, dia) => Math.max(12, 24 + v.elev.filter(e => !e).length - Math.ceil((r?.foi || 0) / 2) - Math.max(0, Math.floor((dia - V.limite) / 5)));
 export const TOLERA = 10;
-export const desfecho = (casas, v) => casas ? null : v.g.fora <= TOLERA ? 'garoa' : 'condominio';
+export const desfecho = (casas, v, dia) => casas ? null : v.g.fora > TOLERA ? 'condominio' : dia > V.limite ? 'travada' : dia >= HOJE ? 'mesmo' : 'garoa';
+export const HOJE = transito(novaCidade()).dia; // a garoa pede viagem mais curta que a do comeco
 export function obra(v, verbo, c) { const n = v.dono[c], a = aplica(v, verbo, c); if (a.ok && verbo === 'reformar') reforma(v, n); return a; }
