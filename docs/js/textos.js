@@ -858,6 +858,12 @@ A campanha abre em 1 mês.|The campaign opens in 1 month.
 Milhões desviados|Millions diverted
 Projetos da Câmara aceitos|Council projects accepted
 Cinco vereadores romperam com você.|Five councillors broke with you.
+Instalar o app|Install the app
+Toque em Compartilhar e depois em Adicionar à Tela de Início.|Tap Share, then Add to Home Screen.
+No menu Arquivo, escolha Adicionar ao Dock.|In the File menu, choose Add to Dock.
+Abra o menu do navegador e toque em Instalar app.|Open the browser menu and tap Install app.
+Procure Instalar no menu do navegador.|Look for Install in the browser menu.
+Se não houver, abra o jogo no Chrome ou no Edge.|If it is not there, open the game in Chrome or Edge.
 Revisar: R$ 5 mi|Overhaul: R$ 5M
 96% das ruas no escuro|96% of the streets in the dark
 1 prédio abandonado|1 abandoned building

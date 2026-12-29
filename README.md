@@ -4,7 +4,7 @@
 
 **Governe se puder.** Você assume a prefeitura de uma São Paulo que já alaga, já ferve e já assusta. O tempo corre, o dinheiro acaba, os vereadores roubam, e a cidade só melhora se você abrir rio, plantar sombra e acender rua mais depressa do que ela piora.
 
-No navegador, sem instalar nada.
+No navegador, sem instalar nada. Se quiser, dá para instalar como app em **Instalar o app**, na abertura ou no Menu; depois da primeira visita, ele abre sem internet.
 
 ![A abertura em pixel art: noite de garoa, letreiros de neon refletidos no asfalto molhado, um cupê vermelho, a lua atrás dos prédios e a placa verde com o menu ao lado de um córrego aberto](img/abertura.webp)
 
@@ -149,6 +149,12 @@ node tools/teste.mjs
 
 ```bash
 node tools/teste-idioma.mjs
+```
+
+Conferir se o app guarda tudo o que precisa para abrir sem internet:
+
+```bash
+node tools/teste-app.mjs
 ```
 
 Pôr robôs para governar 8 anos:

@@ -4,7 +4,7 @@
 
 **Govern it if you can.** You become mayor of a São Paulo that already floods, already boils and already scares people. Time runs, money runs out, councillors steal, and the city only gets better if you open rivers, plant shade and light streets faster than it falls apart.
 
-In the browser, nothing to install.
+In the browser, nothing to install. If you like, install it as an app with **Install the app**, on the title screen or in the Menu; after the first visit it opens without internet.
 
 *Garoa* is the soft drizzle São Paulo used to be known for. At the start of the game it only storms.
 
@@ -151,6 +151,12 @@ node tools/teste.mjs
 
 ```bash
 node tools/teste-idioma.mjs
+```
+
+Check that the app keeps everything it needs to open offline:
+
+```bash
+node tools/teste-app.mjs
 ```
 
 Let robots govern for 8 years:
