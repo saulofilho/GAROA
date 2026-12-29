@@ -20,6 +20,7 @@ import { tr, vigia, troca, idioma, faltam } from './textos.js';
 import { ESTILOS, DESENHO, tapado, W as FW, A as FA, T as FT } from './tela/estilos.js';
 import * as Capa from './tela/capa.js';
 import { instala } from './tela/app.js';
+import { planeta } from './tela/planeta.js';
 import { letreiro } from '../moodboard/calcada.js';
 const { L, H, TUDO, id, hash } = R, { K, P, MOLD, SW, SH, E, N, NH, cor, teto, ponte } = D;
 const $ = s => document.querySelector(s), calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -615,7 +616,7 @@ function vitrine() { // cinco pedacos da mesma cidade, cada um num desenho
   document.querySelectorAll('.mapas').forEach(l => { if (!l.children.length) l.append(...Object.entries(DESENHO).map(([k, d]) => { const b = cria('button', {}, cria('canvas'), cria('strong', { textContent: d.nome }), cria('span', { textContent: d.frase })); b.dataset.mapa = k; b.onclick = () => { trocaMapa(k); Som.toc(4, 1); }; return b; })); });
   for (const k in DESENHO) { let c = null; document.querySelectorAll(`[data-mapa=${k}] canvas`).forEach(e => { if (!c) { Capa.amostra(c = e, k, v); return; } e.width = c.width; e.height = c.height; e.getContext('2d').drawImage(c, 0, 0); }); } Capa.solta(); trocaMapa(mapa);
 }
-instala();
+instala(); PREENCHE.planeta = planeta();
 // ---------- a abertura ----------
 const capa = $('#capa'); let certeza = false;
 function menuCapa(lista) { certeza = false; $('#opcoes').hidden = lista; $('#escolheMapa').hidden = !lista; const c = $('#continua'); c.hidden = !comecou; c.textContent = v.fim ? 'Ver como acabou' : `Continuar em ${data(v.mes)}`; $('#novaCidade').textContent = 'Nova cidade'; $('#tipos').textContent = 'Tipo de mapa'; if (lista) $('#escolheMapa button').focus(); }

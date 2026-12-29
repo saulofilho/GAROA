@@ -133,6 +133,18 @@ The [map study](https://saulofilho.github.io/GAROA/estudo/) (in Portuguese) show
 
 The tutorial has seven steps and takes place in the real city. The game is in Portuguese and English; the button is on the title screen and in the Menu. Your game is saved only in your browser.
 
+## Who is playing
+
+The **Planet** window shows, on a globe, how many people have the game open right now and from which part of the world. The place is approximate: it comes from the device's time zone. The game does not ask for your location, has no sign-up, and the server stores nothing; it only counts who is connected.
+
+The server lives in `servidor/` and runs on the free plan of Cloudflare Workers. To see the window on your computer, start the local version and open the game on localhost:
+
+```bash
+node tools/planeta-local.mjs
+```
+
+To publish it, run `npx wrangler deploy` inside `servidor/` and put the address it gives you, with `wss` instead of `https`, in `SERVIDOR`, in `docs/js/tela/planeta.js`. While that address is empty, the window does not show on the site.
+
 ## Inside
 
 Plain JavaScript, no dependencies and no build step. The rules live in `docs/js/sim`, apart from the screen. All sound is synthesized on the spot.
@@ -151,6 +163,12 @@ node tools/teste.mjs
 
 ```bash
 node tools/teste-idioma.mjs
+```
+
+Check the count of who is playing (runs the server right here, no account):
+
+```bash
+node tools/teste-planeta.mjs
 ```
 
 Check that the app keeps everything it needs to open offline:

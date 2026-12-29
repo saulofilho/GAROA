@@ -1,0 +1,15 @@
+// Onde fica cada fuso horario: le a tabela publica do tz (zone.tab) e grava docs/js/tela/zonas.js. Uso: node tools/zonas.mjs
+import { readFileSync, writeFileSync } from 'node:fs';
+const grau = s => { const sinal = s[0] === '-' ? -1 : 1, d = s.slice(1), lon = d.length === 5 || d.length === 7, a = lon ? 3 : 2; return Math.round(sinal * (+d.slice(0, a) + d.slice(a, a + 2) / 60) * 10) / 10; };
+const l = readFileSync('/usr/share/zoneinfo/zone.tab', 'utf8').split('\n').filter(x => x && x[0] !== '#').map(x => { const [pais, onde, zona] = x.split('\t'), [, la, lo] = /^([+-]\d+)([+-]\d+)$/.exec(onde); return [zona, pais, grau(la), grau(lo)].join(' '); }).sort();
+writeFileSync(new URL('../docs/js/tela/zonas.js', import.meta.url), `// Fuso, pais, latitude, longitude. Feito por tools/zonas.mjs a partir do zone.tab (tz database, dominio publico).
+const LISTA = \`${l.join('\n')}\`;
+// nomes antigos que alguns navegadores ainda usam
+const ANTIGOS = { 'Asia/Calcutta': 'Asia/Kolkata', 'Asia/Saigon': 'Asia/Ho_Chi_Minh', 'Asia/Katmandu': 'Asia/Kathmandu', 'Asia/Rangoon': 'Asia/Yangon', 'Europe/Kiev': 'Europe/Kyiv', 'America/Buenos_Aires': 'America/Argentina/Buenos_Aires', 'America/Cordoba': 'America/Argentina/Cordoba', 'America/Mendoza': 'America/Argentina/Mendoza', 'America/Catamarca': 'America/Argentina/Catamarca', 'America/Jujuy': 'America/Argentina/Jujuy', 'America/Indianapolis': 'America/Indiana/Indianapolis', 'America/Louisville': 'America/Kentucky/Louisville', 'America/Godthab': 'America/Nuuk', 'Atlantic/Faeroe': 'Atlantic/Faroe', 'Pacific/Truk': 'Pacific/Chuuk', 'Pacific/Ponape': 'Pacific/Pohnpei', 'Pacific/Enderbury': 'Pacific/Kanton', 'Africa/Asmera': 'Africa/Asmara' };
+// como se escreve o nome da cidade, quando o fuso perde o acento
+export const CIDADE = { 'Sao Paulo': 'São Paulo', Belem: 'Belém', Cuiaba: 'Cuiabá', Maceio: 'Maceió', Araguaina: 'Araguaína', Eirunepe: 'Eirunepé', Santarem: 'Santarém', Noronha: 'Fernando de Noronha', Bogota: 'Bogotá', Asuncion: 'Asunción' };
+export const EM_PT = { 'New York': 'Nova York', 'London': 'Londres', 'Lisbon': 'Lisboa', 'Berlin': 'Berlim', 'Tokyo': 'Tóquio', 'Rome': 'Roma', 'Moscow': 'Moscou', 'Brussels': 'Bruxelas', 'Amsterdam': 'Amsterdã', 'Vienna': 'Viena', 'Warsaw': 'Varsóvia', 'Prague': 'Praga', 'Athens': 'Atenas', 'Stockholm': 'Estocolmo', 'Copenhagen': 'Copenhague', 'Zurich': 'Zurique', 'Seoul': 'Seul', 'Shanghai': 'Xangai', 'Singapore': 'Singapura', 'Mexico City': 'Cidade do México', 'Johannesburg': 'Joanesburgo', 'Jerusalem': 'Jerusalém', 'Istanbul': 'Istambul', 'Kolkata': 'Calcutá', 'Bucharest': 'Bucareste', 'Budapest': 'Budapeste', 'Helsinki': 'Helsinque', 'Montevideo': 'Montevidéu', 'Guayaquil': 'Guaiaquil', 'Kyiv': 'Kiev', 'Tehran': 'Teerã', 'Baghdad': 'Bagdá', 'Algiers': 'Argel' };
+export const ZONAS = new Map(LISTA.split('\\n').map(l => { const [z, pais, la, lo] = l.split(' '); return [z, { pais, la: +la, lo: +lo }]; }));
+export const acha = z => ZONAS.has(z) ? z : ZONAS.has(ANTIGOS[z]) ? ANTIGOS[z] : null;
+`);
+console.log(l.length, l.find(x => x.includes('Sao_Paulo')), l.find(x => x.includes('Tokyo')));

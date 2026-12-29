@@ -1,0 +1,11 @@
+// A contagem de quem joga funciona? Liga o servidor aqui, conecta varios jogadores, derruba alguns e tenta entrar errado.
+import { abre } from './planeta-local.mjs'; import { ZONAS, acha } from '../docs/js/tela/zonas.js'; import { isLand } from '../docs/js/tela/terra.js';
+let erros = 0; const ok = (c, t) => { console.log((c ? 'ok    ' : 'ERRO  ') + t); if (!c) erros++; }, espera = t => new Promise(r => setTimeout(r, t));
+const P = 9655, s = await abre(P), liga = (z, origem = 'https://saulofilho.github.io') => new Promise(r => { const w = new WebSocket(`ws://127.0.0.1:${P}/?z=${encodeURIComponent(z)}`, { headers: { Origin: origem } }); w.onmessage = e => { if (e.data !== 'oi') w.ultimo = JSON.parse(e.data); else w.oi = true; }; w.onopen = () => r(w); w.onclose = e => { w.fechou = e.code; r(null); }; w.onerror = () => r(null); });
+const j = await Promise.all(['America/Sao_Paulo', 'America/Sao_Paulo', 'Asia/Tokyo', 'Europe/Lisbon', '<img src=x>', 'x'.repeat(90)].map(z => liga(z))); await espera(1300);
+ok(j[0].ultimo?.n === 6 && j[0].ultimo.zonas['America/Sao_Paulo'] === 2 && j[0].ultimo.zonas['Asia/Tokyo'] === 1, 'conta seis pessoas, duas em Sao Paulo'); ok(j[0].ultimo.zonas['?'] === 2, 'fuso inventado vira lugar desconhecido');
+ok(await liga('Asia/Tokyo', 'https://outro.site') === null, 'outro site nao entra'); j[2].close(); j[3].close(); await espera(1300); ok(j[0].ultimo.n === 4 && !j[0].ultimo.zonas['Asia/Tokyo'], 'quem fecha o jogo sai da conta');
+j[0].send('oi'); await espera(100); ok(j[0].oi, 'sinal de vida responde'); for (const f of s.ctx.fios) { f.dado.t -= 200e3; } await s.sala.alarm(); await espera(200); ok(j[0].ultimo.n === 1, 'quem ficou calado cai, quem deu sinal fica');
+j[0].send('mensagem'); await espera(200); ok(j[0].fechou === 1008, 'ninguem manda recado para os outros'); s.fecha();
+const seco = [...ZONAS.values()].filter(z => [0, 2, -2].some(a => [0, 2, -2].some(b => isLand(z.lo + a, z.la + b)))).length; ok(ZONAS.size > 400 && seco / ZONAS.size > .7, `${ZONAS.size} fusos, ${Math.round(seco / ZONAS.size * 100)}% em terra no globo (o resto e ilha pequena)`);
+const velho = Intl.supportedValuesOf('timeZone').filter(z => !acha(z)); ok(velho.length < 25, `${velho.length} nomes de fuso sem lugar: ${velho}`); process.exit(erros ? 1 : 0);

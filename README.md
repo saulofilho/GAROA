@@ -131,6 +131,18 @@ O [estudo do mapa](https://saulofilho.github.io/GAROA/estudo/) mostra a mesma ci
 
 O tutorial tem sete passos e acontece na cidade de verdade. O jogo está em português e inglês; o botão fica na abertura e no Menu. A partida fica salva só no seu navegador.
 
+## Quem está jogando
+
+A janela **Planeta** mostra num globo quantas pessoas estão com o jogo aberto agora e de que parte do mundo. O lugar é aproximado: vem do fuso horário do aparelho. O jogo não pede localização, não usa cadastro e o servidor não grava nada; ele só conta quem está conectado.
+
+O servidor fica em `servidor/` e roda no plano grátis do Cloudflare Workers. Para ver a janela no seu computador, ligue a versão local e abra o jogo em localhost:
+
+```bash
+node tools/planeta-local.mjs
+```
+
+Para publicar, rode `npx wrangler deploy` dentro de `servidor/` e ponha o endereço que ele der, trocando `https` por `wss`, em `SERVIDOR`, em `docs/js/tela/planeta.js`. Enquanto esse endereço estiver vazio, a janela não aparece no site.
+
 ## Por dentro
 
 JavaScript puro, sem dependências nem etapa de build. As regras ficam em `docs/js/sim`, separadas da tela. Todo som é sintetizado na hora.
@@ -149,6 +161,12 @@ node tools/teste.mjs
 
 ```bash
 node tools/teste-idioma.mjs
+```
+
+Conferir a contagem de quem está jogando (liga o servidor aqui mesmo, sem conta):
+
+```bash
+node tools/teste-planeta.mjs
 ```
 
 Conferir se o app guarda tudo o que precisa para abrir sem internet:

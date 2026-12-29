@@ -13,7 +13,7 @@ const ler = f => readFileSync(new URL('../docs/' + f, import.meta.url), 'utf8');
 let n = 0; const ve = s => { n++; traduz(String(s)); }, frase = s => /^[A-ZÁÉÍÓÚÂÊÔ][^=<>{};$]*[a-zà-ú.?!°%]$/.test(s) && /[a-zà-ú]{3}/.test(s) && !/^(BUTTON|Arrow|Enter|Escape|English|Português|Plex|MacIntel|Uint|Int|Float|Pode)/.test(s);
 // ---------- o que esta escrito nos arquivos ----------
 const h = ler('index.html').replace(/<(style|script|head)[^]*?<\/\1>/g, ''); for (const m of h.slice(h.indexOf('<header')).matchAll(/>([^<>]+)</g)) ve(m[1]); for (const m of h.matchAll(/(?:title|aria-label)="([^"]+)"/g)) ve(m[1]);
-for (const f of ['js/jogo.js', 'js/tela/app.js', 'js/sim/gente.js', 'js/sim/crime.js', 'js/sim/eleicao.js', 'js/sim/trens.js', 'js/sim/crises.js', 'js/sim/terreno.js']) {
+for (const f of ['js/jogo.js', 'js/tela/app.js', 'js/tela/planeta.js', 'js/sim/gente.js', 'js/sim/crime.js', 'js/sim/eleicao.js', 'js/sim/trens.js', 'js/sim/crises.js', 'js/sim/terreno.js']) {
   const s = ler(f).replace(/^\s*\/\/.*$/gm, ''); for (const m of s.matchAll(/'([^'\n]{3,})'/g)) if (frase(m[1].trim())) ve(m[1].trim());
   for (const m of s.matchAll(/`((?:[^`$]|\$\{(?:[^{}`]|`[^`]*`)*\})+)`/g)) { // as frases com variavel, no singular e no plural
     if (!/^[A-ZÁÉÍÓÚÂÊÔ]/.test(m[1]) || !/[a-zà-ú]{3}/.test(m[1].replace(/\$\{[^}]*\}/g, ''))) continue;

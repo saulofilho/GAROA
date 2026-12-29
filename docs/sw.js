@@ -5,7 +5,7 @@ const ARQUIVOS = ['./', 'app.webmanifest', 'app/icone-64.png', 'app/icone-192.pn
   'moodboard/calcada.js', 'moodboard/planta.js', 'moodboard/fonts/ibm-plex-sans-latin-400-normal.woff2', 'moodboard/fonts/ibm-plex-sans-latin-600-normal.woff2',
   'js/jogo.js', 'js/textos.js',
   ...['agua', 'bichos', 'calor', 'crime', 'crises', 'eleicao', 'gente', 'mapa', 'prefeitos', 'propostas', 'sp', 'terreno', 'trens', 'viagem'].map(n => `js/sim/${n}.js`),
-  ...['app', 'bonus', 'capa', 'estilos', 'guia', 'pedra', 'personagens', 'som', 'trens'].map(n => `js/tela/${n}.js`)];
+  ...['app', 'bonus', 'capa', 'estilos', 'guia', 'pedra', 'planeta', 'personagens', 'som', 'terra', 'trens', 'zonas'].map(n => `js/tela/${n}.js`)];
 self.addEventListener('install', e => e.waitUntil(caches.open(CAIXA).then(c => c.addAll(ARQUIVOS.map(a => new Request(a, { cache: 'reload' })))).then(() => self.skipWaiting())));
 // outros projetos dividem este endereco: so mexe no que e deste
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(n => n.startsWith('garoa-jogo-') && n !== CAIXA).map(n => caches.delete(n)))).then(() => self.clients.claim())));

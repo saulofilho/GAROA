@@ -858,6 +858,15 @@ A campanha abre em 1 mês.|The campaign opens in 1 month.
 Milhões desviados|Millions diverted
 Projetos da Câmara aceitos|Council projects accepted
 Cinco vereadores romperam com você.|Five councillors broke with you.
+Planeta|Planet
+Globo com os lugares de onde as pessoas estão jogando.|Globe with the places people are playing from.
+Arraste para girar.|Drag to turn it.
+Só você está jogando agora.|You are the only one playing right now.
+# pessoas estão jogando agora.|# people are playing right now.
+Sem internet, não dá para ver quem mais joga.|Without internet, there is no way to see who else is playing.
+Procurando outros prefeitos.|Looking for other mayors.
+O lugar é aproximado: vem do fuso horário do aparelho.|The place is approximate: it comes from the device's time zone.
+O jogo não pede localização e não guarda quem jogou.|The game does not ask for your location and does not keep who played.
 Instalar o app|Install the app
 Toque em Compartilhar e depois em Adicionar à Tela de Início.|Tap Share, then Add to Home Screen.
 No menu Arquivo, escolha Adicionar ao Dock.|In the File menu, choose Add to Dock.
