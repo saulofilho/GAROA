@@ -861,6 +861,9 @@ Cinco vereadores romperam com você.|Five councillors broke with you.
 Planeta|Planet
 Globo com os lugares de onde as pessoas estão jogando.|Globe with the places people are playing from.
 Arraste para girar.|Drag to turn it.
+Em implementação|Under construction
+A contagem de quem está jogando ainda não funciona.|The count of who is playing does not work yet.
+Por enquanto, o globo mostra só você.|For now, the globe shows only you.
 Só você está jogando agora.|You are the only one playing right now.
 # pessoas estão jogando agora.|# people are playing right now.
 Sem internet, não dá para ver quem mais joga.|Without internet, there is no way to see who else is playing.

@@ -143,7 +143,7 @@ The server lives in `servidor/` and runs on the free plan of Cloudflare Workers.
 node tools/planeta-local.mjs
 ```
 
-To publish it, run `npx wrangler deploy` inside `servidor/` and put the address it gives you, with `wss` instead of `https`, in `SERVIDOR`, in `docs/js/tela/planeta.js`. While that address is empty, the window does not show on the site.
+To publish it, run `npx wrangler deploy` inside `servidor/` and put the address it gives you, with `wss` instead of `https`, in `SERVIDOR`, in `docs/js/tela/planeta.js`. While that address is empty, the window says the count is under construction and the globe shows only you.
 
 ## Inside
 

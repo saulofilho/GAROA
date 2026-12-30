@@ -141,7 +141,7 @@ O servidor fica em `servidor/` e roda no plano grátis do Cloudflare Workers. Pa
 node tools/planeta-local.mjs
 ```
 
-Para publicar, rode `npx wrangler deploy` dentro de `servidor/` e ponha o endereço que ele der, trocando `https` por `wss`, em `SERVIDOR`, em `docs/js/tela/planeta.js`. Enquanto esse endereço estiver vazio, a janela não aparece no site.
+Para publicar, rode `npx wrangler deploy` dentro de `servidor/` e ponha o endereço que ele der, trocando `https` por `wss`, em `SERVIDOR`, em `docs/js/tela/planeta.js`. Enquanto esse endereço estiver vazio, a janela avisa que a contagem está em implementação e o globo mostra só você.
 
 ## Por dentro
 

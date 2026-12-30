@@ -1,8 +1,9 @@
 // Quem esta jogando agora, num globo de pixels. O lugar vem do fuso do aparelho; nada de localizacao nem de cadastro.
 import { isLand } from './terra.js'; import { ZONAS, CIDADE, EM_PT, acha } from './zonas.js'; import { idioma } from '../textos.js';
 const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-// endereco do servidor (servidor/planeta.js). Vazio no site publicado: a janela nao aparece
-const SERVIDOR = LOCAL ? 'ws://localhost:9644' : '';
+// endereco do servidor (servidor/planeta.js). Vazio no site publicado: a janela avisa que a contagem esta em obras
+// (em localhost, ?obras mostra como fica no site)
+const SERVIDOR = LOCAL && !/[?&]obras/.test(location.search) ? 'ws://localhost:9644' : '';
 const N = 168, C = N / 2, R = 72, RAD = Math.PI / 180, BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16);
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // ---------- o chao da Terra, 2 graus por ladrilho ----------
@@ -43,7 +44,7 @@ function globo(t) {
 const gente = { ligado: false, n: 0, zonas: {} }; let fio = null, tenta = 0, espera = 0, sinal = 0, sumiu = 0, avisa = () => {};
 const meuFuso = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { return ''; } }, minha = () => acha(meuFuso());
 function liga() {
-  clearTimeout(espera); if (fio || document.hidden || navigator.onLine === false) return; const w = fio = new WebSocket(`${SERVIDOR}/?z=${encodeURIComponent(minha() || '')}`);
+  clearTimeout(espera); if (!SERVIDOR || fio || document.hidden || navigator.onLine === false) return; const w = fio = new WebSocket(`${SERVIDOR}/?z=${encodeURIComponent(minha() || '')}`);
   w.onopen = () => { clearInterval(sinal); sinal = setInterval(() => w.send('oi'), 30e3); };
   w.onmessage = e => { if (e.data === 'oi') return; try { const r = JSON.parse(e.data); if (!Number.isInteger(r.n) || typeof r.zonas !== 'object') return; gente.ligado = true; gente.n = r.n; gente.zonas = r.zonas; tenta = 0; avisa(); } catch { /* recado estranho */ } };
   w.onclose = () => { if (fio !== w) return; clearInterval(sinal); fio = null; gente.ligado = false; gente.zonas = {}; gente.n = 0; avisa(); espera = setTimeout(liga, Math.min(300e3, 4e3 * 2 ** tenta++) * (.7 + Math.random() * .6)); };
@@ -53,11 +54,12 @@ const desliga = () => { const w = fio; clearTimeout(espera); w?.close(); };
 const PAIS = (() => { try { const d = new Intl.DisplayNames([idioma === 'en' ? 'en' : 'pt-BR'], { type: 'region' }); return p => d.of(p); } catch { return p => p; } })(), nome = z => { const c = z.split('/').pop().replace(/_/g, ' '); return CIDADE[c] || (idioma === 'pt' && EM_PT[c]) || c; };
 export function paises(zonas) { const m = new Map(); let fora = 0; for (const [q, n] of Object.entries(zonas)) { const z = acha(q); if (!z) { fora += n; continue; } const p = ZONAS.get(z).pais, r = m.get(p) || { pais: p, n: 0, zonas: [] }; r.n += n; r.zonas.push([z, n]); m.set(p, r); } return { lista: [...m.values()].sort((a, b) => b.n - a.n || PAIS(a.pais).localeCompare(PAIS(b.pais))), fora }; }
 export function planeta() {
-  const jan = document.querySelector('[data-janela=planeta]'), bot = document.querySelector('[data-abre=planeta]'); if (!SERVIDOR) { bot.hidden = true; return () => {}; }
+  const jan = document.querySelector('[data-janela=planeta]'), bot = document.querySelector('[data-abre=planeta]');
   const cv = jan.querySelector('canvas'), frase = jan.querySelector('#quantos'), lista = jan.querySelector('#paises'), eu = minha(); cv.width = cv.height = N; ctx = cv.getContext('2d'); img = ctx.createImageData(N, N); if (eu) { const p = ZONAS.get(eu); lon = p.lo; lat = Math.max(-35, Math.min(35, p.la * .7)); }
+  jan.querySelector('#obras').hidden = !!SERVIDOR; if (!SERVIDOR && eu) gente.zonas = { [eu]: 1 }; // sem servidor, o globo mostra so voce
   avisa = () => {
     bot.lastElementChild.textContent = gente.ligado ? gente.n : ''; if (jan.hidden) return;
-    frase.textContent = gente.ligado ? (gente.n < 2 ? 'Só você está jogando agora.' : `${gente.n} pessoas estão jogando agora.`) : navigator.onLine === false ? 'Sem internet, não dá para ver quem mais joga.' : 'Procurando outros prefeitos.';
+    frase.hidden = !SERVIDOR; frase.textContent = gente.ligado ? (gente.n < 2 ? 'Só você está jogando agora.' : `${gente.n} pessoas estão jogando agora.`) : navigator.onLine === false ? 'Sem internet, não dá para ver quem mais joga.' : 'Procurando outros prefeitos.';
     const { lista: l, fora } = paises(gente.zonas), li = (a, n, b, z) => { const e = document.createElement(z ? 'button' : 'div'), s = document.createElement('strong'), q = document.createElement('b'), p = document.createElement('span'); s.textContent = a; q.textContent = n; p.textContent = b; e.append(s, q, p); if (z) e.onclick = () => { const o = ZONAS.get(z); vai = [o.lo, Math.max(-50, Math.min(50, o.la * .8))]; solta = performance.now(); }; const r = document.createElement('li'); r.append(e); return r; };
     lista.replaceChildren(...l.slice(0, 40).map(p => { const z = p.zonas.sort((a, b) => b[1] - a[1]); return li(PAIS(p.pais), p.n, z.slice(0, 3).map(([q]) => nome(q) + (q === eu ? (idioma === 'en' ? ' (you)' : ' (você)') : '')).join(', ') + (z.length > 3 ? ` +${z.length - 3}` : ''), z[0][0]); }), ...(fora ? [li(idioma === 'en' ? 'Somewhere' : 'Em algum lugar', fora, '')] : []));
   };
