@@ -92,6 +92,15 @@ O trem e o metrô estão há anos sem revisão. Primeiro dão pane, depois pegam
 
 ![Um trem fora do trilho, com os vagões espalhados ao lado da via](img/trens.webp)
 
+### Epidemia de crack
+
+Em algum momento do mandato, gente doente passa a dormir na calçada de uma região. Prédio abandonado, rua escura e família expulsa fazem crescer. Há duas respostas:
+
+- **Mandar a polícia** é barato e sai na TV, mas metade das pessoas só muda para a região vizinha, e o crime sobe nas duas. Na terceira vez, nem a TV aparece.
+- **Cuidar** custa mais, tira um pouco de apoio no começo e leva meses. Com um prédio reformado na região, anda bem mais rápido, e no fim a calçada esvazia.
+
+Se ela continuar cheia no fim dos 8 anos, a garoa não volta, mesmo com as cinco metas verdes. A piada aqui é com o poder público: no jogo, essas pessoas não são praga nem alvo de clique. Quem fala por elas é Jussara da Van, agente de saúde.
+
 Nove bichos e insetos só voltam quando o mapa permite.
 
 ## Eleição

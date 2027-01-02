@@ -96,6 +96,15 @@ The train and the metro have gone years without an overhaul. First they break do
 
 Nine animals and insects only come back when the map allows it.
 
+### Crack epidemic
+
+At some point in the term, sick people start sleeping on the sidewalk of one district. Abandoned buildings, dark streets and evicted families make it grow. There are two answers:
+
+- **Send the police** is cheap and gets on TV, but half the people just move to the next district, and crime rises in both. By the third time, not even TV shows up.
+- **Provide care** costs more, loses a little support at first and takes months. With a renovated building in the district it goes much faster, and in the end the sidewalk empties.
+
+If it is still full after 8 years, the drizzle does not come back, even with all five goals green. The joke here is on the authorities: in the game these people are not pests, nor something to click on. Jussara of the Van, a health worker, speaks for them.
+
 ## Election
 
 There is an election halfway through. The campaign opens six months before: three rallies, one promise on TV and the count, region by region. A broken promise costs support.

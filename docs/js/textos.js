@@ -77,6 +77,41 @@ Invasão alienígena|Alien invasion
 Furacão|Hurricane
 Terremoto|Earthquake
 Chuva de granizo|Hailstorm
+Epidemia de crack|Crack epidemic
+Epidemia de crack em @.|Crack epidemic in @.
+Há gente doente dormindo na calçada.|Sick people are sleeping on the sidewalk.
+Jussara da Van, Agente de saúde|Jussara of the Van, Health worker
+Jussara da Van|Jussara of the Van
+Agente de saúde|Health worker
+Eu sei o nome de cada um que dorme aqui.|I know the name of everyone who sleeps here.
+Quem manda a tropa não sabe nenhum.|Whoever sends the troops knows none.
+@: # pessoas na calçada.|@: # people on the sidewalk.
+Mês que vem, mais #.|Next month, # more.
+Mês que vem, menos #.|Next month, # fewer.
+A equipe está lá, e há moradia reformada na região.|The team is there, and the district has renovated housing.
+A equipe está lá.|The team is there.
+Reforme um prédio na região: com chave na mão, anda mais rápido.|Convert a building in the district: with a key in hand, it goes faster.
+O que empurra: # prédio abandonado e #% das ruas no escuro.|What drives it: # abandoned building and #% of streets in the dark.
+O que empurra: # prédios abandonados e #% das ruas no escuro.|What drives it: # abandoned buildings and #% of streets in the dark.
+Equipe na rua|Team on the street
+Cuidar: R$ 12 mi|Provide care: R$ 12M
+Mandar a polícia: R$ 4 mi|Send the police: R$ 4M
+Mandar a polícia: espere # mês|Send the police: wait # month
+Mandar a polícia: espere # meses|Send the police: wait # months
+A equipe já está lá.|The team is already there.
+A equipe de saúde chegou, com van, comida e quarto.|The health team arrived, with a van, food and a room.
+O jornal chamou de gasto.|The newspaper called it wasteful.
+A operação saiu na TV.|The raid was on TV.
+Outra operação, e a TV nem veio.|Another raid, and TV did not even come.
+Metade da calçada foi a pé para @.|Half the sidewalk walked over to @.
+Em @, a calçada esvaziou sem ninguém apanhar.|In @, the sidewalk emptied without anyone being beaten.
+Quem morava nela agora tem chave.|Those who lived on it now have a key.
+Garoa para alguns|Drizzle for some
+As cinco metas ficaram verdes e a calçada continuou cheia.|All five goals turned green and the sidewalk stayed full.
+Faltou chamar quem dorme nela.|Nobody thought of those who sleep there.
+Gente na calçada|People on the sidewalk
+Pragas|Pests
+Pessoas na calçada|People on the sidewalk
 Infestação de ratos|Rat infestation
 Ataque de baratas|Cockroach attack
 Um bônus por ano.|One bonus a year.

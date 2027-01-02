@@ -32,6 +32,13 @@ const linha = (x0, x1, y) => Array.from({ length: x1 - x0 + 1 }, (_, i) => [x0 +
 
 // ---------- retratos, 48 x 48 ----------
 const QUEM = {
+  // Jussara da Van: agente de saude. Lenco amarelo, colete azul, cracha e uma garrafa de cafe
+  saude(T) {
+    T.bola(24, 52, 20, 17, 'azul').caixa(17, 36, 14, 12, 'branco', .5).bola(14, 43, 6, 8, 'azul').bola(34, 43, 6, 8, 'azul'); T.traco(24, 30, 24, 36, 4, 'moreno');
+    T.bola(24, 20, 13, 14, 'preto').bola(24, 21, 10.5, 12, 'moreno', { luz: .1 }).bola(24, 9, 13, 7, 'verm', { luz: .1 }).bola(36, 12, 4, 3, 'verm').pinta([[17, 7], [22, 5], [27, 7], [32, 6], [20, 10], [26, 11], [31, 10]], 'branco', 4).pinta(linha(12, 36, 14), 'verm', 0);
+    T.olho(19.5, 20, 2.4, 'preto', 0, 0).olho(28.5, 20, 2.4, 'preto', 0, 0).pinta([...linha(17, 21, 16), ...linha(27, 31, 16)], 'preto', 1).bola(24, 24, 2, 1.6, 'moreno', { luz: .2 }).pinta(linha(20, 28, 28), 'verm', 1).pinta(linha(21, 27, 29), 'branco', 4);
+    T.caixa(26, 39, 7, 6, 'branco', .8).pinta([[29, 40], [29, 41], [29, 42], [29, 43], [28, 41], [30, 41], [28, 42], [30, 42]], 'verde', 2); T.caixa(5, 33, 7, 12, 'verm', .5).caixa(6, 30, 5, 3, 'prata', .6).bola(9, 45, 4, 3, 'moreno');
+  },
   // Dona Cascuda: sindica do esgoto. Bobes no lugar das antenas de baixo, cigarro, brinco e molho de chaves
   barata(T) {
     T.bola(24, 52, 21, 18, 'casco').bola(24, 47, 13, 10, 'casco', { luz: .12 });
@@ -104,6 +111,7 @@ const QUEM = {
   },
 };
 export const FICHA = {
+  saude: ['Jussara da Van', 'Agente de saúde', 'Eu sei o nome de cada um que dorme aqui. Quem manda a tropa não sabe nenhum.', ''],
   barata: ['Dona Cascuda', 'Síndica do esgoto', 'Moro aqui desde antes do asfalto. Quem sobe à noite sou eu, quem paga condomínio é você.', 'Sai do córrego que ainda está no cano. O aluguel em volta cai por 2 anos.'],
   rato: ['Tonico Ratazana', 'Corretor de entulho', 'Caçamba na porta? Vista privilegiada. Em dois anos eu derrubo qualquer aluguel.', 'Sai do entulho mais perto do alvo. O aluguel em volta cai por 2 anos.'],
   alien: ['Fiscal Zorb', 'Vistoria interplanetária', 'Prédio vazio com gente na rua. No meu planeta isso é crime. Vou recolher as provas.', 'Leva os 6 prédios vazios mais perto do alvo, sem deixar entulho.'],

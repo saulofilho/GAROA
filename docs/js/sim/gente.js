@@ -8,6 +8,7 @@ import { base, campanha, cobra, pesquisa, retrato } from './eleicao.js';
 import { roda, revisa, atraso, custoRevisao } from './trens.js';
 import { CRISES, nojo, alastra } from './crises.js';
 import { novoCrime, mesDeCrime, media as crimeMedio, policia, MENSAL_BASE, BASES } from './crime.js';
+import { mesDaRua, rua, gente as naRua, OPERACAO, CUIDAR, MENSAL_CUIDAR, CHEIA } from './rua.js';
 import { PREFEITOS } from './prefeitos.js';
 import { L, H, TUDO, DENTRO, CORREGO, novaTerra, hash, aplica, avalia, cresce, regiao, trilhoPronto, ELEV, montes, CUSTO, REGIOES } from './terreno.js';
 export { PREFEITOS };
@@ -21,7 +22,7 @@ export function novaCidade(prefeito = 0, semente = 1) {
   v.g = { fam: [], aluguel: [], renda: [], aviso: [], sairam: [], prot: {}, fora: 0 }; v.predios.forEach((p, n) => { v.g.fam[n] = p.casa ? p.andares : 0; });
   v.g.base = perto(v).map(q => q?.b || 0);
   v.predios.forEach((p, n) => { v.g.aluguel[n] = 100; v.g.renda[n] = Math.round(108 + REGRA.folga * hash(n, 41) + Math.min(11, v.alt[p.y * L + p.x]) * 2) + (p.tipo === 'mansao' ? 90 : 0); v.g.aviso[n] = 0; v.g.sairam[n] = 0; });
-  Object.assign(v, { prefeito, semente, dado: 0, mes: 0, caixa: pf.caixa, apoio: pf.apoio, camara: pf.camara, gula: pf.gula, repasse: 0, roubado: 0, vermelho: 0, crise: 0, agua: 40, comicios: [], promessa: null, mandatos: 1, carta: null, viu: [], aceitas: [], usou: {}, ult: null, hist: [], alagou: {}, fim: null, contas: null, crises: 0, viaturas: 3, temporal: 0 });
+  Object.assign(v, { prefeito, semente, dado: 0, mes: 0, caixa: pf.caixa, apoio: pf.apoio, camara: pf.camara, gula: pf.gula, repasse: 0, roubado: 0, vermelho: 0, crise: 0, agua: 40, comicios: [], promessa: null, mandatos: 1, carta: null, viu: [], aceitas: [], usou: {}, ult: null, hist: [], alagou: {}, fim: null, contas: null, crises: 0, viaturas: 3, temporal: 0, focos: [] });
   // a cidade ja chega no caos: lixo na rua, rato, barata e um sentimento geral de que alguem sumiu com o dinheiro
   for (const c of DENTRO) if (v.dono[c] < 0 && (v.via[c] || v.chao[c] === 'lote') && v.chao[c] !== 'canal' && hash(c, semente, 90) < .034) v.entulho[c] = 1 + (hash(c, 92) * 3 | 0);
   v.crime = novoCrime(v); const m = DENTRO.filter(c => v.entulho[c]), a = m[hash(semente, 93) * m.length | 0], b = hash(semente, 94) * (CORREGO.length - 14) | 0;
@@ -71,7 +72,7 @@ export const ALAGA0 = [0, 14, 0, 4, 0, 4, 0, 2, 3, 0, 4, 0], N0 = ALAGA0.reduce(
 export const preco = (v, verbo, custo) => { const p = PREFEITOS[v.prefeito], verde = ['abrir', 'plantar', 'quebrar'].includes(verbo) ? p.verde : 1; return Math.round(custo * verde * (1 + p.sobre + v.gula * .003) * 10) / 10; };
 // o extrato do mes, em milhoes: o que entra, o que a cidade gasta so para ficar de pe, e o que some no caminho
 export function extrato(v) {
-  const imposto = 46 * (1 - v.g.fora / FAMILIAS) * (.82 + .0032 * v.apoio), repasse = v.repasse ? 0 : 7, conta = 13.5 + .15 * (v.mes / 12) * (v.mes / 12) + Math.min(8, montes(v) * .012) + crimeMedio(v) * .045 + MENSAL_BASE * v.crime.base.reduce((a, b) => a + b, 0) + v.pragas.length * .4 + 1.5 * v.trens.filter(t => t.falha).length;
+  const imposto = 46 * (1 - v.g.fora / FAMILIAS) * (.82 + .0032 * v.apoio), repasse = v.repasse ? 0 : 7, conta = 13.5 + .15 * (v.mes / 12) * (v.mes / 12) + Math.min(8, montes(v) * .012) + crimeMedio(v) * .045 + MENSAL_BASE * v.crime.base.reduce((a, b) => a + b, 0) + v.pragas.length * .4 + MENSAL_CUIDAR * v.focos.filter(f => f.cuida).length + 1.5 * v.trens.filter(t => t.falha).length;
   const roubo = (imposto + repasse) * (.06 + .42 * v.gula / 100); return { imposto, repasse, conta, roubo, saldo: imposto + repasse - conta - roubo };
 }
 
@@ -87,6 +88,7 @@ export function obra(v, verbo, c) {
   if (verbo === 'aceitar' || verbo === 'recusar') return responde(v, verbo === 'aceitar');
   if (verbo === 'comicio' || verbo === 'promessa') { if (verbo === 'comicio' && v.caixa < 6) return nao('Não há dinheiro para isto.'); return paga(campanha(v, verbo, c, emCampanha(v))); }
   if (verbo === 'revisao') { if (custoRevisao(v.trens[c]) > v.caixa) return nao('Não há dinheiro para isto.'); return paga(revisa(v, c)); }
+  if (verbo === 'operacao' || verbo === 'cuidar') { const f = verbo === 'operacao' ? faltaEsperar(v, verbo) : 0; if (f) return nao('Ainda é cedo para repetir isto.'); if ((verbo === 'operacao' ? OPERACAO : CUIDAR) > v.caixa) return nao('Não há dinheiro para isto.'); const a = rua(v, verbo, c); if (a.ok && verbo === 'operacao') v.usou.operacao = v.mes; return paga(a); }
   if (ORDENS.includes(verbo)) { const w = { crime: structuredClone(v.crime), camara: v.camara }, a = policia(w, verbo, c); if (!a.ok) return a; if (a.custo > v.caixa) return nao('Não há dinheiro para isto.'); v.crime = w.crime; v.camara = w.camara; return paga(a); }
   if (verbo in CAMARA) {
     const f = faltaEsperar(v, verbo); if (f) return nao('Ainda é cedo para repetir isto.'); if (CAMARA[verbo] > v.caixa) return nao('Não há dinheiro para isto.'); v.usou[verbo] = v.mes; v.caixa -= CAMARA[verbo];
@@ -136,7 +138,7 @@ const CHOVE = [.8, .75, .6, .28, .12, .08, .06, .07, .2, .4, .5, .7]; // a chanc
 export const anoDe = v => v.mes / 12 | 0;
 const entre = x => Math.max(-1, Math.min(1, x));
 // o que a cidade acha, de 0 a 100. O apoio anda devagar para la
-export const humor = (v, h) => prende(56 + 15 * (1 - 2 * Math.min(1, v.agua / 42)) + 14 * entre((HOJE - h.dia) / 22) + 10 * entre((QUENTE - h.grau) / 2.4) + 16 * entre((CRIME0 - h.crime) / 18) + 1.2 * v.bichos - 22 * Math.min(1, v.g.fora / (TOLERA * 2)) - Math.min(8, 2 * v.pragas.length) - Math.min(7, montes(v) / 60) - (v.caixa < 0 ? 6 : 0));
+export const humor = (v, h) => prende(56 + 15 * (1 - 2 * Math.min(1, v.agua / 42)) + 14 * entre((HOJE - h.dia) / 22) + 10 * entre((QUENTE - h.grau) / 2.4) + 16 * entre((CRIME0 - h.crime) / 18) + 1.2 * v.bichos - 22 * Math.min(1, v.g.fora / (TOLERA * 2)) - Math.min(8, 2 * v.pragas.length) - Math.min(12, naRua(v) / 25) - Math.min(7, montes(v) / 60) - (v.caixa < 0 ? 6 : 0));
 // as cinco metas da garoa
 export const metas = (v, h) => [['agua', v.agua <= SECO, Math.round(v.agua)], ['fora', v.g.fora <= TOLERA, v.g.fora], ['dia', h.dia <= VIAGEM, h.dia], ['grau', h.grau <= FRESCO, h.grau], ['crime', h.crime <= MEDO, Math.round(h.crime)]];
 export const olha = v => ({ dia: transito(v).dia, grau: calor(v).max, crime: crimeMedio(v) });
@@ -155,7 +157,7 @@ export function viraMes(v, h = olha(v)) {
   somaGula(v, .4 * pf.ritmo); { const x = sorte(v), quer = 6 + v.apoio * .42; if (x < .7) somaCamara(v, v.camara > quer ? -1 : v.camara < quer - 2 ? 1 : 0); } const y = anoDe(v); // vereador segue pesquisa
   for (let i = 0; i < 4 + y; i++) { const c = DENTRO[sorte(v) * DENTRO.length | 0]; if (v.dono[c] < 0 && v.via[c] && v.chao[c] !== 'jardim' && v.chao[c] !== 'canal') v.entulho[c] += 1 + (sorte(v) * 2 | 0); }
   for (const c of DENTRO) if (v.luz[c] && hash(c, v.mes, v.semente) < .004) v.luz[c] = 0;
-  for (const t of v.trilho) t.falta--; if (v.mes % 4 === 0) cresce(v, v.mes); alastra(v); r.falhas = roda(v, () => sorte(v)); r.roubos = mesDeCrime(v, () => sorte(v), pf.ritmo);
+  for (const t of v.trilho) t.falta--; if (v.mes % 4 === 0) cresce(v, v.mes); alastra(v); r.falhas = roda(v, () => sorte(v)); r.roubos = mesDeCrime(v, () => sorte(v), pf.ritmo); r.rua = mesDaRua(v, () => sorte(v));
   if (v.mes % 6 === 0) r.aluguel = viraAluguel(v);
   // o que cai do ceu, do cano ou do espaco
   if (v.mes === 1 || sorte(v) < CHOVE[(v.mes - 1) % 12]) r.chuva = v.mes === 1 ? 112 : mmDoMes(v, sorte(v)); else v.agua *= .985;
@@ -177,11 +179,11 @@ export function solta(v, qual, c) {
 }
 // como a historia acaba no mes 96
 export const DEMAIS = 5;
-export function final(v, h) { if (v.aceitas.length >= DEMAIS) return 'mais'; const m = Object.fromEntries(metas(v, h).map(([n, ok]) => [n, ok])); return !m.agua ? 'enchente' : !m.fora ? 'condominio' : !m.crime ? 'medo' : !m.dia ? 'travada' : !m.grau ? 'estufa' : 'garoa'; }
+export function final(v, h) { if (v.aceitas.length >= DEMAIS) return 'mais'; const m = Object.fromEntries(metas(v, h).map(([n, ok]) => [n, ok])); return !m.agua ? 'enchente' : !m.fora ? 'condominio' : !m.crime ? 'medo' : !m.dia ? 'travada' : !m.grau ? 'estufa' : naRua(v) >= CHEIA ? 'calcada' : 'garoa'; }
 
 // ---------- guardar e abrir ----------
 const FORA = ['alt']; // o relevo nunca muda
 export function guarda(v) { const o = {}; for (const [k, x] of Object.entries(v)) if (!FORA.includes(k)) o[k] = ArrayBuffer.isView(x) ? { t: x.constructor.name, d: aperta(x) } : k === 'chao' ? { t: 'chao', d: aperta(x) } : x; return JSON.stringify(o); }
 const aperta = a => { const r = []; let n = 0; for (let i = 0; i < a.length; i++) { n++; if (a[i] !== a[i + 1]) { r.push(a[i], n); n = 0; } } return r; }, solto = d => { const r = []; for (let i = 0; i < d.length; i += 2) for (let k = 0; k < d[i + 1]; k++) r.push(d[i]); return r; };
 const TIPOS_A = { Uint8Array, Int8Array, Int16Array, Float32Array, Float64Array };
-export function abre(s) { const o = JSON.parse(s), v = { alt: novaTerra().alt }; for (const [k, x] of Object.entries(o)) v[k] = x && x.t === 'chao' ? solto(x.d) : x && TIPOS_A[x.t] ? TIPOS_A[x.t].from(solto(x.d)) : x; for (const k of ['aluguel', 'renda']) v.g[k] = v.g[k].map(Number); return v; }
+export function abre(s) { const o = JSON.parse(s), v = { alt: novaTerra().alt }; for (const [k, x] of Object.entries(o)) v[k] = x && x.t === 'chao' ? solto(x.d) : x && TIPOS_A[x.t] ? TIPOS_A[x.t].from(solto(x.d)) : x; v.focos ||= []; /* partida de antes da epidemia */ for (const k of ['aluguel', 'renda']) v.g[k] = v.g[k].map(Number); return v; }

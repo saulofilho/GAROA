@@ -5,6 +5,7 @@ import * as V from './sim/viagem.js';
 import { calor } from './sim/calor.js';
 import { BICHOS, vePorPerto } from './sim/bichos.js';
 import { CRISES } from './sim/crises.js';
+import * as Rua from './sim/rua.js';
 import * as Crime from './sim/crime.js';
 import { PREFEITOS } from './sim/prefeitos.js';
 import { LINHAS, TIPOS, risco, tipoDe, custoRevisao } from './sim/trens.js';
@@ -175,6 +176,17 @@ function poePragas(t) {
     if (T % 1.2 < .8) for (let k = 0; k < 40; k++) poe(x + Math.cos(k * .157) * 7 | 0, y + Math.sin(k * .157) * 7 | 0, K.verm); // o ninho
   } else for (const c of p.cano) for (let q = 0; q < 4; q++) { const u = T * .6 + hash(c, q, 5) * 9, X = (c % L + .5 + Math.sin(u + q) * .9) * P | 0, Y = ((c / L | 0) + .5 + Math.cos(u * 1.3 + q) * .9) * P | 0; poe(X, Y, BARATA); poe(X + 1, Y, BARATA); poe(X + (q & 1 ? 2 : -1), Y, K.preto); }
 }
+// a calcada da epidemia: uma barraca para cada dez pessoas, e a van branca quando ha cuidado. Ninguem aqui e alvo de clique
+const LARANJA = [222, 118, 44], LONA = [K.azulC, K.azul, LARANJA, K.azulC, K.prata], calcadas = new Map();
+function barracas(f) { let l = calcadas.get(f.c); if (!l) calcadas.set(f.c, l = R.DENTRO.filter(c => v.via[c] && v.dono[c] < 0 && Math.hypot(c % L - f.c % L, (c / L | 0) - (f.c / L | 0)) < 9).sort((a, b) => Math.hypot(a % L - f.c % L, (a / L | 0) - (f.c / L | 0)) - Math.hypot(b % L - f.c % L, (b / L | 0) - (f.c / L | 0)))); return l; }
+function poeRua(t) {
+  for (const f of v.focos) {
+    const l = barracas(f), n = Math.min(l.length, Math.ceil(f.n / 10));
+    for (let q = 0; q < n; q++) { const c = l[q], x = (c % L) * P + (hash(c, 3) * (P - 4) | 0), y = (c / L | 0) * P + (hash(c, 9) * (P - 3) | 0) + 2, k = LONA[hash(c, 8) * LONA.length | 0];
+      poe(x + 1, y - 2, k); poe(x + 2, y - 2, k); for (let i = 0; i < 4; i++) for (let j = -1; j < 1; j++) poe(x + i, y + j, i === 2 && !j ? K.preto : k); if (q % 3 === 0) { poe(x + 5, y - 1 + (calmo || Math.sin(t + q) > -.6 ? 0 : 1), K.barro2); poe(x + 5, y, K.branco); } }
+    if (f.cuida) { const x = (f.c % L) * P - 3, y = (f.c / L | 0) * P - 5; for (let j = 0; j < 5; j++) for (let i = 0; i < 9; i++) poe(x + i, y + j, j === 4 ? (i === 1 || i === 7 ? K.preto : null) || K.cinza : i > 6 && j && j < 3 ? K.azulC : (i === 3 && j < 4) || (j === 1 && i > 1 && i < 5) ? K.verdeE : K.branco); }
+  }
+}
 let assaltos = []; const DURA_ROUBO = 9;
 // duas pessoas numa moto e alguem correndo atras; o aro vermelho e onde clicar
 function rotaMoto(c) { const r = [c]; for (let i = 0, d = [1, -1, L, -L][hash(c, 6) * 4 | 0]; i < 7; i++) { const k = r.at(-1), op = [d, 1, -1, L, -L].find(q => q !== -d && V.pista(v, k + q) && !r.includes(k + q)); if (op == null) break; r.push(k + op); d = op; } return r; }
@@ -205,7 +217,7 @@ function pinta(q, r, g, b) {
 // a moldura da cidade de longe: uma vez so, em pedra
 const moldada = (() => { const c = document.createElement('canvas'), m = D.tesselar(SW, SH), g = c.getContext('2d'); c.width = SW * E; c.height = SH * E; const d = g.createImageData(c.width, c.height); for (let q = 0; q < SW * SH; q++) { const i = q % SW, j = q / SW | 0; if (i >= MOLD && j >= MOLD && i < SW - MOLD && j < SH - MOLD) continue; const z = D.moldura(q), w = .93 + hash(q, 5) * .14; for (let k = m.ini[q]; k < m.ini[q + 1]; k++) { const p = m.lista[k], u = m.junta[p], f = u === 1 ? w * .84 : u === 3 ? w * 1.07 : w; for (let n = 0; n < 3; n++) d.data[p * 4 + n] = u ? z[n] * f : z[n] * .22 + 47; d.data[p * 4 + 3] = 255; } } g.putImageData(d, 0, 0); return c; })();
 tamanho(); const inteira = document.createElement('canvas'); inteira.width = N; inteira.height = NH; const ictx = inteira.getContext('2d'), iimg = ictx.createImageData(N, NH); iimg.data.fill(255);
-const LARANJA = [222, 118, 44], CURVA = [128, 130, 132];
+const CURVA = [128, 130, 132];
 let sim = null, escuta = 0, escutando = null, lupa = 'rio', corCasa = [], avisadas = [], foco = null, mira = [N / 2, NH / 2], garoa = false, passoT = .04, breu = 0, quadroN = 0;
 let RR = 0, GG = 0, BB = 0, limpo = 0, quente = null;
 const prof = new Float64Array(TUDO), dx = new Float64Array(TUDO), dy = new Float64Array(TUDO);
@@ -214,7 +226,7 @@ function quadro(t) {
   quadroN++; sobre.fill(null); topo.fill(0);
   const s = sim, forca = s ? A.pulso(s.t) / 1.57 : 0, chovendo = s ? forca : 0;
   if (!s) { poeTrafego(); if (!evento) poeBichos(); }
-  if (!evento) poePragas(t); poeAssaltos(t);
+  if (!evento) { poePragas(t); poeRua(t); } poeAssaltos(t);
   Trem.desenha(v, t, desdeFalha, poe, !perto);
   if (evento) B.desenha(evento, evento.t, poe);
   for (const a of carros) { if (!s && a.rua) continue; const x = Math.round(a.x * P), y = Math.round(a.y * P), w = a.deitado ? 4 : 2, h = a.deitado ? 2 : 4; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const X = x + i, Y = y + j; if (X >= 0 && Y >= 0 && X < N && Y < NH && !teto[Y * N + X] && !tap[Y * N + X]) { const m = a.deitado ? i : j; sobre[Y * N + X] = m === 1 ? (a.cor === K.preto ? K.cinza : K.preto) : a.cor; } } }
@@ -373,7 +385,7 @@ function painel(logo = true) {
   const max = Math.max(1, ...v.hist.flatMap(h => [h.agua, h.crime])); $('#hist').replaceChildren(...v.hist.slice(-32).map(h => { const s = cria('span', { title: `${data(h.mes - 1)}: ${plural(h.agua, 'casa alagada', 'casas alagadas')}, crime ${h.crime}, apoio ${h.apoio}%` }); for (const [q, cl] of [[h.agua, 'agua'], [h.crime, 'fora']]) { const i = cria('i', { className: cl }); i.style.height = Math.max(2, q / max * 44) + 'px'; s.append(i); } return s; }));
   $('#hbox').hidden = !v.hist.length; $('#hchuva').hidden = !ultima; for (const j of janelas) if (!j.hidden) PREENCHE[j.dataset.janela]?.(); avisaNav(); onde(); guia();
 }
-const avisaNav = () => { const p = { trens: v.trens.some(t => t.falha), crises: v.pragas.length > 0, camara: v.crise > 0, policia: false, eleicao: G.emCampanha(v) }; for (const q in p) $(`[data-abre=${q}]`).classList.toggle('alerta', p[q]); };
+const avisaNav = () => { const p = { trens: v.trens.some(t => t.falha), crises: v.pragas.length > 0 || v.focos.length > 0, camara: v.crise > 0, policia: false, eleicao: G.emCampanha(v) }; for (const q in p) $(`[data-abre=${q}]`).classList.toggle('alerta', p[q]); };
 function destino(s) {
   const c = s.conta, tot = c.chuva + c.chegou, noRio = Math.max(0, c.rio - c.cano), partes = [[Math.max(0, tot - c.solo - c.cano - noRio), '#7f5433', 'ficou na rua, no rio e na represa'], [c.cano, '#85868a', 'desceu pelo cano'], [noRio, '#2b7fb0', 'saiu pelo rio, sem passar no cano'], [c.solo, '#3f8a4b', 'entrou no chão']];
   $('#destino').replaceChildren(...partes.map(([q, cor]) => { const e = cria('i'); e.style.cssText = `flex:${q / tot};background:${cor}`; return e; })); $('#legenda').replaceChildren(...partes.map(([q, cor, tx]) => { const m = cria('i'); m.style.background = cor; return cria('li', {}, m, `${Math.round(q / tot * 100)}% ${tx}`); }));
@@ -431,7 +443,11 @@ function policia() {
 const NOME_CRISE = Object.fromEntries(CRISES.map(q => [q.id, q.nome]));
 function crises() {
   const l = v.pragas.map(p => { const f = FICHA[p.tipo], c = cria('canvas'); mostra(c, p.tipo, 'visor'); const m = v.mes - p.mes; return cria('div', { className: 'visor' }, c, cria('div', {}, cria('strong', { textContent: f[0] }), cria('span', { textContent: f[1] }), cria('p', { textContent: `${R.REGIOES[R.regiao(p.c)]}, ${m ? 'há ' + plural(m, 'mês', 'meses') : 'desde este mês'}.` }), cria('p', { textContent: f[2] }), botao('Ver onde', () => { verbo = 'dedetizar'; painel(false); vai(p.c % L + .5, (p.c / L | 0) + .5); }))); });
-  $('#pragas').replaceChildren(...l); $('#semPraga').hidden = l.length > 0;
+  const causa = Crime.causas(v), r = v.focos.map(f => { const c = cria('canvas'), q = causa[f.z], m = Rua.ritmo(v, f, q), casa = Rua.temCasa(v, f.z), e = G.faltaEsperar(v, 'operacao'); mostra(c, 'saude', 'visor');
+    return cria('div', { className: 'visor' }, c, cria('div', {}, cria('strong', { textContent: 'Epidemia de crack' }), cria('span', { textContent: FICHA.saude.slice(0, 2).join(', ') }), cria('p', { textContent: `${R.REGIOES[f.z]}: ${f.n} pessoas na calçada. ${m > 0 ? `Mês que vem, mais ${m}.` : `Mês que vem, menos ${-m}.`}` }), cria('p', { textContent: FICHA.saude[2] }),
+      cria('p', { textContent: f.cuida ? (casa ? 'A equipe está lá, e há moradia reformada na região.' : 'A equipe está lá. Reforme um prédio na região: com chave na mão, anda mais rápido.') : `O que empurra: ${plural(q.vazios, 'prédio abandonado', 'prédios abandonados')} e ${Math.round(q.escuro * 100)}% das ruas no escuro.` }),
+      botao(f.cuida ? 'Equipe na rua' : `Cuidar: R$ ${Rua.CUIDAR} mi`, () => manda('cuidar', f.z), f.cuida || Rua.CUIDAR > v.caixa || !!v.fim), botao(e ? `Mandar a polícia: espere ${plural(e, 'mês', 'meses')}` : `Mandar a polícia: R$ ${Rua.OPERACAO} mi`, () => manda('operacao', f.z), !!e || Rua.OPERACAO > v.caixa || !!v.fim), botao('Ver onde', () => vai(f.c % L + .5, (f.c / L | 0) + .5)))); });
+  const titulo = textContent => cria('h3', { textContent }); $('#pragas').replaceChildren(...(r.length ? [titulo('Gente na calçada'), ...r] : []), ...(r.length && l.length ? [titulo('Pragas')] : []), ...l); $('#semPraga').hidden = l.length + r.length > 0;
   $('#jornal').replaceChildren(...jornal.map(j => { const e = cria('li', {}, cria('span', { textContent: data(j.mes) }), cria('p', { textContent: j.texto })); if (j.c != null) e.append(botao('Ver onde', () => vai(j.c % L + .5, (j.c / L | 0) + .5))); return e; }));
 }
 
@@ -509,7 +525,7 @@ function mudou(antes) { const r = []; for (let c = 0; c < TUDO; c++) if (v.chao[
 function vira() {
   if (sujo) contas(); const antes = Object.fromEntries(RETRATO.map(k => [k, v[k].slice()])), r = G.viraMes(v, medida), l = mudou(antes); v.viaturas = G.VIATURAS;
   filaE = r.crises.slice(); if (!filaE.length) { if (l.length > 24 || v.mes % 4 === 0) redesenha(); else for (const c of l) redesenha(c, 3); }
-  assalta(r.roubos); for (const f of r.falhas) { parou(f.i, f.tipo); noticia(AVISO[f.i][f.tipo], LINHAS[f.i].via[v.trens[f.i].falha.onde]); }
+  assalta(r.roubos); for (const q of r.rua) { calcadas.clear(); noticia(q.texto, q.c); } for (const f of r.falhas) { parou(f.i, f.tipo); noticia(AVISO[f.i][f.tipo], LINHAS[f.i].via[v.trens[f.i].falha.onde]); }
   if (r.aluguel) { const a = r.aluguel; muda(a.sairam); if (a.foi) noticia(`${plural(a.foi, 'família não conseguiu', 'famílias não conseguiram')} pagar o aluguel e saiu do bairro.`.replace('conseguiram pagar o aluguel e saiu', 'conseguiram pagar o aluguel e saíram'), (([n]) => v.predios[n].y * L + v.predios[n].x)(a.sairam[0])); else if (a.voltaram) noticia(`${plural(a.voltaram, 'família voltou', 'famílias voltaram')} para o bairro.`); else if (a.avisos) noticia(`O bairro melhorou e ${plural(a.avisos, 'endereço recebeu', 'endereços receberam')} aviso de aluguel.`); }
   if (r.venceu) noticia(`O prazo acabou. ${r.venceu.texto}`); if (r.promessa != null) noticia(r.promessa ? 'Promessa cumprida: mais 8 de apoio.' : 'Promessa quebrada: menos 12 de apoio.');
   chuvaMarcada = v.fim ? 0 : r.chuva; if (v.mes % 12 === 0) lembraAno(); painel(); v.temporal = chuvaMarcada; guarda();
@@ -525,6 +541,7 @@ const FIM = {
   garoa: ['Cidade da garoa', 'Choveu a tarde inteira e ninguém subiu no telhado. A água achou o caminho antigo, e quem morava aqui continua aqui. É só garoa.'],
   condominio: ['Condomínio-parque', 'O rio corre limpo, o jardim está lindo e a portaria não conhece ninguém que morava aqui.'],
   travada: ['Cidade travada', 'Melhorou tudo, menos chegar em casa. Tem fila até para ver o rio.'],
+  calcada: ['Garoa para alguns', 'As cinco metas ficaram verdes e a calçada continuou cheia. Faltou chamar quem dorme nela.'],
   estufa: ['Estufa', 'A água foi embora e a sombra não chegou. Árvore não aceita prazo de mandato.'],
   medo: ['Todo mundo atrás da grade', 'A cidade secou, esfriou e se trancou. Depois das oito, só as motos andam na rua.'],
   mais: ['Mais do mesmo', 'Você disse sim para quase todo mundo. Tem pista nova, vaga nova e torre nova. É a cidade que você recebeu, com outra placa.'],
@@ -535,7 +552,7 @@ const FIM = {
 };
 function balanco() {
   const h = v.hist.at(-1), d = $('#fim'); if (d.open || !v.fim || !h) return; const [nome, texto] = FIM[v.fim]; $('#fimNome').textContent = nome; $('#fimTexto').textContent = texto; $('#fimQuando').textContent = `Depois de ${plural(v.mes, 'mês', 'meses')} de governo`;
-  $('#fimTabela').replaceChildren(...[['Casas alagadas', G.novaCidade().agua, h.agua], ['Famílias fora', 0, h.fora], ['Tempo por dia', V.relogio(G.HOJE), V.relogio(h.dia)], ['Região mais quente', Math.round(G.QUENTE) + '°', Math.round(h.grau) + '°'], ['Índice de crime', G.CRIME0, h.crime], ['Bichos', 0, v.bichos], ['Milhões desviados', 0, Math.round(v.roubado)], ['Projetos da Câmara aceitos', 0, v.aceitas.length], ['Crises', 0, v.crises]].map(l => cria('tr', {}, ...l.map((q, i) => cria(i ? 'td' : 'th', { textContent: q })))));
+  $('#fimTabela').replaceChildren(...[['Casas alagadas', G.novaCidade().agua, h.agua], ['Famílias fora', 0, h.fora], ['Tempo por dia', V.relogio(G.HOJE), V.relogio(h.dia)], ['Região mais quente', Math.round(G.QUENTE) + '°', Math.round(h.grau) + '°'], ['Índice de crime', G.CRIME0, h.crime], ['Pessoas na calçada', 0, Rua.gente(v)], ['Bichos', 0, v.bichos], ['Milhões desviados', 0, Math.round(v.roubado)], ['Projetos da Câmara aceitos', 0, v.aceitas.length], ['Crises', 0, v.crises]].map(l => cria('tr', {}, ...l.map((q, i) => cria(i ? 'td' : 'th', { textContent: q })))));
   $('#volta').hidden = !janeiro(); regua(); d.showModal(); d.focus(); d.scrollTop = 0;
 }
 
